@@ -1,5 +1,12 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { ApiPaginated, Reservation, ReservationStatus } from "@shared/api-types";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+  ApiPaginated,
+  ApiSuccess,
+  Reservation,
+  ReservationStatus,
+  ReservationUpdate,
+  Therapist,
+} from "@shared/api-types";
 import { apiClient } from "@/lib/api/client";
 
 // The dashboard's month calendar uses ["reservations", "month", ...], so refreshing
@@ -35,3 +42,36 @@ export const useReservations = (filter: ReservationsFilter) =>
         .data,
     placeholderData: keepPreviousData,
   });
+
+// Active physiotherapists who are free for a whole session at that moment. The
+// reservation itself is left out, so its own physiotherapist still counts as free.
+export const useFreeTherapists = (scheduledAt: string, reservationId: string, enabled: boolean) =>
+  useQuery({
+    enabled,
+    queryKey: ["therapists", "free", scheduledAt, reservationId],
+    queryFn: async () =>
+      (
+        await apiClient.get<ApiSuccess<Therapist[]>>("/therapists/free", {
+          params: { scheduledAt, excludeReservationId: reservationId },
+        })
+      ).data.data,
+  });
+
+// After a change, refresh every reservations list (and the dashboard calendar), the
+// dashboard counts, and who is free.
+export const useReservationMutations = () => {
+  const queryClient = useQueryClient();
+  const onSettled = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: RESERVATIONS_KEY }),
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      queryClient.invalidateQueries({ queryKey: ["therapists", "free"] }),
+    ]);
+  return {
+    update: useMutation({
+      mutationFn: async ({ id, input }: { id: string; input: ReservationUpdate }) =>
+        (await apiClient.put<ApiSuccess<Reservation>>(`/reservations/${id}`, input)).data.data,
+      onSettled,
+    }),
+  };
+};
