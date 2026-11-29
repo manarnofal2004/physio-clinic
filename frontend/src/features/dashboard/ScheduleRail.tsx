@@ -12,7 +12,7 @@ import { TherapistAvatar } from "@/features/therapists/TherapistAvatar";
 import { useMonthSessions } from "./api";
 import { clinicDay, clinicTime } from "./format";
 
-// A day in the calendar, with a small honey dot when it has sessions, and today in yellow.
+// A day in the calendar, with a small honey dot when it has sessions, and a honey ring on today.
 const DayWithDot = (props: PickerDayProps & { marked?: Set<string> }) => {
   const { marked, day, outsideCurrentMonth, ...other } = props;
   const has =
@@ -39,17 +39,10 @@ const DayWithDot = (props: PickerDayProps & { marked?: Set<string> }) => {
           },
           "&.Mui-selected::after": { bgcolor: "primary.contrastText" },
         }),
-        // Today is the one yellow day: a ring when another day is chosen, filled when
-        // it is the chosen one.
-        "&[aria-current=date]": {
+        // Today has a honey ring, so it stays easy to find when another day is chosen.
+        "&[aria-current=date]:not(.Mui-selected)": {
           border: 2,
-          borderColor: "accent.main",
-        },
-        "&[aria-current=date].Mui-selected": {
-          bgcolor: "accent.main",
-          color: "accent.contrastText",
-          "&:hover, &:focus": { bgcolor: "accent.dark" },
-          "&::after": { bgcolor: "accent.contrastText" },
+          borderColor: "warning.main",
         },
       }}
     />

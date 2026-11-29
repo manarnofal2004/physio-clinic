@@ -76,7 +76,6 @@ export const PublicNavbar = () => {
   const bookButton = (
     <Button
       variant="contained"
-      color="accent"
       size="small"
       href={`/#${BOOKING_ID}`}
       onClick={() => setMenuOpen(false)}

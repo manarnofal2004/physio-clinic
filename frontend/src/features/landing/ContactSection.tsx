@@ -215,14 +215,14 @@ export const ContactSection = () => {
           </Stack>
         </Box>
 
-        {/* The live map in a pale yellow frame, like the gallery photo and the chat. In dark mode the map's colours are
+        {/* The live map in a pale olive frame. In dark mode the map's colours are
             turned around so it is not a bright square on the dark page. */}
         <Box
           sx={{
             position: "relative",
             p: "10px",
             borderRadius: "24px",
-            bgcolor: "background.sun",
+            bgcolor: "action.selected",
           }}
         >
           {/* Our own pin in the middle of the map: a bubble with the logo saying

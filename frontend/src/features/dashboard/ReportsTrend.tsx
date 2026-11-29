@@ -35,7 +35,7 @@ export const RangeToggle = ({
 };
 
 // Reports per month as rounded olive bars over the last 6 or 12 months. This month is
-// still running, so its bar is yellow and the legend says "so far": a short bar there
+// still running, so its bar is honey and the legend says "so far": a short bar there
 // is not a drop. Hovering shows the month and its number; a hidden table repeats the
 // data for screen readers.
 export const ReportsTrend = ({
@@ -49,7 +49,7 @@ export const ReportsTrend = ({
   const theme = useTheme();
   const shown = data.slice(-months);
   const primary = theme.palette.primary.main;
-  const accent = theme.palette.accent.main;
+  const honey = theme.palette.warning.main;
 
   if (data.every((d) => d.count === 0)) return <EmptyState title={t("dashboard.overTime.empty")} />;
 
@@ -80,7 +80,7 @@ export const ReportsTrend = ({
               colorMap: {
                 type: "ordinal",
                 values: shown.map((d) => d.month),
-                colors: shown.map((_, i) => (i === shown.length - 1 ? accent : primary)),
+                colors: shown.map((_, i) => (i === shown.length - 1 ? honey : primary)),
               },
             },
           ]}
@@ -92,7 +92,7 @@ export const ReportsTrend = ({
         />
       </Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mt: 0.5 }}>
-        <Box sx={{ width: 10, height: 10, borderRadius: "3px", bgcolor: "accent.main" }} />
+        <Box sx={{ width: 10, height: 10, borderRadius: "3px", bgcolor: "warning.main" }} />
         <Typography variant="caption" color="text.secondary">
           {t("dashboard.overTime.soFar")}
         </Typography>

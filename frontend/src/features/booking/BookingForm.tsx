@@ -280,7 +280,6 @@ export const BookingForm = () => {
       <Button
         type="submit"
         variant="contained"
-        color="accent"
         size="large"
         loading={isSubmitting}
         sx={{ alignSelf: { sm: "flex-start" }, px: 4 }}

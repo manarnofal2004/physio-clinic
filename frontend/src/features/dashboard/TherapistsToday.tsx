@@ -49,12 +49,12 @@ const statusOf = (
 // The order on the panel: busy first, then free, then later today, done, off.
 const ORDER: Status["kind"][] = ["inSession", "free", "startsAt", "finished", "off"];
 
-// The colour of the small dot before each status. Yellow marks the one state that
+// The colour of the small dot before each status. Honey marks the one state that
 // needs attention at a glance (someone is with a patient right now).
 const DOT: Record<Status["kind"], string> = {
-  inSession: "accent.main",
+  inSession: "warning.main",
   free: "primary.main",
-  startsAt: "warning.main",
+  startsAt: "text.secondary",
   finished: "text.disabled",
   off: "text.disabled",
 };

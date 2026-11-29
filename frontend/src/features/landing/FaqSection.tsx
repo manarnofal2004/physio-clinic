@@ -131,9 +131,10 @@ export const FaqSection = () => {
           // A shade darker than the page, so it reads as a chat window.
           bgcolor: (th) => (th.palette.mode === "light" ? "#ede3d1" : th.palette.background.paper),
           overflow: "hidden",
-          // A pale yellow frame, like the mat around the gallery photo and the hero wave.
+          // A pale olive frame, the colour of the bubbles, like the mat around the
+          // gallery photo.
           border: "10px solid",
-          borderColor: "background.sun",
+          borderColor: "action.selected",
           boxSizing: "border-box",
           minHeight: { md: "calc(100svh - 240px)" },
           display: "flex",
