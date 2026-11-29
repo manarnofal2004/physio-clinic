@@ -63,6 +63,10 @@ export const DayPage = ({
   const { t } = useTranslation();
   const theme = useTheme();
   const light = theme.palette.mode === "light";
+  // Pencil lines on the paper, and the honey margin line. The colour goes inside each
+  // border, so the responsive borders below keep it.
+  const rule = `1px solid ${light ? "rgba(60, 50, 20, 0.16)" : "rgba(231, 236, 223, 0.14)"}`;
+  const margin = `2px solid ${light ? "rgba(154, 107, 31, 0.45)" : "rgba(224, 180, 95, 0.4)"}`;
   const now = clinicMinutes(overview.now);
   const free = new Map(
     slots.filter((s) => s.scheduledAt > overview.now).map((s) => [s.time, s] as const),
@@ -83,21 +87,32 @@ export const DayPage = ({
   return (
     <Box
       sx={{
-        filter: "drop-shadow(0 12px 22px rgba(60, 50, 20, 0.18))",
+        position: "relative",
         transform: "rotate(-0.6deg)",
-        maxWidth: 980,
+        maxWidth: 1060,
         mx: "auto",
       }}
     >
+      {/* The paper and its shadow on their own layer under the writing: a drop-shadow
+          filter on the writing itself made Chrome drop parts of the Arabic text. */}
       <Box
+        aria-hidden
         sx={{
+          position: "absolute",
+          inset: 0,
+          filter: "drop-shadow(0 12px 22px rgba(60, 50, 20, 0.18))",
           // The same torn paper as the gallery sheet and the appointment card.
           backgroundImage: `url(/images/${light ? "paper" : "paper-dark"}.webp)`,
           backgroundSize: "100% 100%",
           backgroundRepeat: "no-repeat",
-          px: { xs: 2.5, md: 6 },
-          pt: { xs: 3.5, md: 4.5 },
-          pb: { xs: 4, md: 5 },
+        }}
+      />
+      <Box
+        sx={{
+          position: "relative",
+          px: { xs: 2.5, md: 5 },
+          pt: { xs: 3.5, md: 3.5 },
+          pb: { xs: 4, md: 3.5 },
         }}
       >
         {/* The page's heading in pen, and a note in the corner. */}
@@ -109,14 +124,14 @@ export const DayPage = ({
             justifyContent: "space-between",
             columnGap: 3,
             rowGap: 0.5,
-            mb: 2,
+            mb: { xs: 2, md: 4 },
           }}
         >
           <Typography
             component="p"
             sx={{
               fontFamily: HAND,
-              fontSize: { xs: "2rem", md: "2.6rem" },
+              fontSize: { xs: "2rem", md: "2.3rem" },
               lineHeight: 1.1,
               color: "primary.dark",
             }}
@@ -135,19 +150,31 @@ export const DayPage = ({
           </Box>
         </Box>
 
-        {/* The ruled lines: one row per hour, the hour in the margin. */}
-        <Box role="list" aria-label={t("availability.pageLabel")} sx={{ position: "relative" }}>
+        {/* Phones: a ruled line per hour, the hour in the margin. Wider screens: the page
+            turned into a planner, a column per hour with its quarters under it, so the
+            whole day fits on one screen. */}
+        <Box
+          role="list"
+          aria-label={t("availability.pageLabel")}
+          sx={{
+            position: "relative",
+            display: { md: "grid" },
+            gridTemplateColumns: { md: `repeat(${HOURS.length}, minmax(0, 1fr))` },
+          }}
+        >
           {HOURS.map((hour) => (
             <Box
               key={hour}
               role="listitem"
               sx={{
                 display: "grid",
-                gridTemplateColumns: { xs: "34px repeat(4, 1fr)", md: "56px repeat(4, 1fr)" },
+                gridTemplateColumns: { xs: "34px repeat(4, 1fr)", md: "1fr" },
+                gridTemplateRows: { md: "auto repeat(4, 38px)" },
                 alignItems: "center",
-                minHeight: { xs: 42, md: 46 },
-                borderBottom: "1px solid",
-                borderColor: light ? "rgba(60, 50, 20, 0.16)" : "rgba(231, 236, 223, 0.14)",
+                minHeight: { xs: 42 },
+                // Ruled lines: under each row on phones, between the columns on wider screens.
+                borderBottom: { xs: rule, md: 0 },
+                borderInlineEnd: { md: hour === LAST_HOUR ? 0 : rule },
               }}
             >
               {/* The hour, written in the margin, with the margin line after it. */}
@@ -159,9 +186,12 @@ export const DayPage = ({
                   alignSelf: "stretch",
                   display: "flex",
                   alignItems: "center",
-                  borderInlineEnd: "2px solid",
-                  borderColor: light ? "rgba(154, 107, 31, 0.45)" : "rgba(224, 180, 95, 0.4)",
-                  marginInlineEnd: { xs: "8px", md: "16px" },
+                  justifyContent: { md: "center" },
+                  // The margin line: beside the hour on phones, under it on wider screens.
+                  borderInlineEnd: { xs: margin, md: 0 },
+                  borderBottom: { md: margin },
+                  marginInlineEnd: { xs: "8px", md: 0 },
+                  mb: { md: 0.5 },
                 }}
               >
                 <bdi dir="ltr">{hour}</bdi>
@@ -178,7 +208,7 @@ export const DayPage = ({
                     component="span"
                     sx={{
                       fontFamily: '"Caveat", cursive',
-                      fontSize: { xs: "1.3rem", md: "1.55rem" },
+                      fontSize: { xs: "1.3rem", md: "1.4rem" },
                       lineHeight: 1,
                       fontVariantNumeric: "tabular-nums",
                     }}
@@ -236,26 +266,32 @@ export const DayPage = ({
             </Box>
           ))}
 
-          {/* Now: a dashed honey line across the page. */}
+          {/* Now: a dashed honey line, across the rows on phones and down through the
+              hour columns on wider screens, at the point the clock has reached. */}
           {showNow && (
             <Box
               aria-hidden
               sx={{
                 position: "absolute",
-                insetInlineStart: { xs: 34, md: 56 },
-                insetInlineEnd: 0,
-                top: `${nowTop}%`,
-                borderTop: "2px dashed",
-                borderColor: "warning.main",
                 pointerEvents: "none",
+                borderColor: "warning.main",
+                // Phones: across the page, after the margin.
+                insetInlineStart: { xs: 34, md: `${nowTop}%` },
+                insetInlineEnd: { xs: 0, md: "auto" },
+                top: { xs: `${nowTop}%`, md: 0 },
+                bottom: { md: 0 },
+                borderTop: { xs: "2px dashed", md: 0 },
+                borderInlineStart: { md: "2px dashed" },
               }}
             >
               <Typography
                 component="span"
                 sx={{
                   position: "absolute",
-                  insetInlineEnd: 0,
-                  top: -26,
+                  insetInlineEnd: { xs: 0, md: "auto" },
+                  insetInlineStart: { md: 6 },
+                  top: { xs: -26, md: -30 },
+                  whiteSpace: "nowrap",
                   fontFamily: HAND,
                   fontSize: "1.2rem",
                   color: "warning.dark",
