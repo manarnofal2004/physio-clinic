@@ -77,6 +77,7 @@ export const en = {
     allProgress: "All",
     from: "From",
     to: "To",
+    rangeError: "Must be on or after the From day",
     date: "Date",
     patient: "Patient",
     therapist: "Physiotherapist",

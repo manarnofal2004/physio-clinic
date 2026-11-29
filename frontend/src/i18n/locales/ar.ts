@@ -78,6 +78,7 @@ export const ar: Translation = {
     allProgress: "الكل",
     from: "من",
     to: "إلى",
+    rangeError: "يجب أن يكون في يوم «من» أو بعده",
     date: "التاريخ",
     patient: "المريض",
     therapist: "الأخصائي",
