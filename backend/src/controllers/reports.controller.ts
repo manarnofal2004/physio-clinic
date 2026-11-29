@@ -86,12 +86,12 @@ export const exportReportsXlsx: RequestHandler = async (req, res) => {
       { header: "Session notes", width: 34, value: (r) => r.sessionNotes, wrap: true },
       {
         header: "Progress",
-        width: 12,
+        width: 14,
         value: (r) => PROGRESS_LABEL[r.progress],
         tone: (r) =>
           r.progress === "worse" ? "accent" : r.progress === "improving" ? "good" : undefined,
       },
-      { header: "Files", width: 8, value: (r) => r.attachments.length },
+      { header: "Files", width: 10, value: (r) => r.attachments.length },
     ],
   });
   sendXlsx(res, `reports-${new Date().toISOString().slice(0, 10)}.xlsx`, file);

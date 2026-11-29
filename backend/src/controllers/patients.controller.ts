@@ -68,8 +68,8 @@ export const exportPatientsXlsx: RequestHandler = async (req, res) => {
     columns: [
       { header: "Full name", width: 24, value: (p) => p.fullName },
       { header: "Phone", width: 16, value: (p) => p.phone },
-      { header: "Age", width: 7, value: (p) => p.age },
-      { header: "Gender", width: 10, value: (p) => (p.gender === "male" ? "Male" : "Female") },
+      { header: "Age", width: 9, value: (p) => p.age },
+      { header: "Gender", width: 12, value: (p) => (p.gender === "male" ? "Male" : "Female") },
       { header: "Condition", width: 26, value: (p) => p.condition, wrap: true },
       {
         header: "Status",

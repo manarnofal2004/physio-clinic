@@ -267,7 +267,9 @@ describe("GET /api/patients/export/xlsx", () => {
     expect(sheet.getRow(4).getCell(1).value).toBe("Full name");
     const row = sheet.getRow(5);
     expect(row.getCell(1).value).toBe("أحمد صالح");
-    expect(row.getCell(2).value).toBe("0599123456"); // text, so the 0 stays
+    // A number shown with 10 digits, so Excel keeps the leading 0 without a warning.
+    expect(row.getCell(2).value).toBe(599123456);
+    expect(row.getCell(2).numFmt).toBe("0000000000");
     expect(row.getCell(6).value).toBe("Completed");
   });
 });

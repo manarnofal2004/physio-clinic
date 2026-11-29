@@ -74,7 +74,16 @@ export async function toXlsx<T>({ title, subtitle, rows, columns }: Sheet<T>): P
   // The rows.
   rows.forEach((row, r) => {
     const line = sheet.getRow(HEADER_ROW + 1 + r);
-    line.height = 22;
+    // Excel doesn't grow a row for wrapped text by itself, so make room for the
+    // longest wrapped cell: about one line per column width of characters.
+    const lines = Math.max(
+      1,
+      ...columns.map((c) => {
+        const value = c.value(row);
+        return c.wrap && typeof value === "string" ? Math.ceil(value.length / (c.width - 2)) : 1;
+      }),
+    );
+    line.height = Math.max(22, lines * 15 + 7);
     const shaded = r % 2 === 1;
     columns.forEach((c, i) => {
       const cell = line.getCell(i + 1);
@@ -82,9 +91,13 @@ export async function toXlsx<T>({ title, subtitle, rows, columns }: Sheet<T>): P
       if (value instanceof Date) {
         cell.value = clinicDay(value);
         cell.numFmt = "dd mmm yyyy";
+      } else if (typeof value === "string" && /^0\d{5,14}$/.test(value)) {
+        // A phone like 0599123456: a number shown with its leading 0, so Excel keeps
+        // the 0 without marking the cell as "number stored as text".
+        cell.value = Number(value);
+        cell.numFmt = "0".repeat(value.length);
       } else {
-        // Text stays text, so a phone number keeps its leading 0 and a value starting
-        // with "=" is never run as a formula.
+        // Other text stays text, so a value starting with "=" is never run as a formula.
         cell.value = value ?? "";
       }
       const tone = c.tone?.(row);
@@ -95,7 +108,7 @@ export async function toXlsx<T>({ title, subtitle, rows, columns }: Sheet<T>): P
       };
       if (shaded) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: WASH } };
       cell.alignment = {
-        vertical: c.wrap ? "top" : "middle",
+        vertical: "middle",
         horizontal: "left",
         indent: 1,
         wrapText: Boolean(c.wrap),
