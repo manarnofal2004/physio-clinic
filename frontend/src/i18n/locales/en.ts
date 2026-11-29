@@ -351,6 +351,7 @@ export const en = {
       nonePast: "No past sessions yet",
       movedFrom: "Moved from {{when}}",
       yourNote: "Your note",
+      dayAndTime: "{{day}}, {{time}}",
       statuses: {
         pending: "Waiting for the clinic",
         accepted: "Confirmed",

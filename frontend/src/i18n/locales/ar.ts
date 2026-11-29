@@ -347,6 +347,7 @@ export const ar: Translation = {
       nonePast: "لا جلسات سابقة بعد",
       movedFrom: "نُقل من {{when}}",
       yourNote: "ملاحظتك",
+      dayAndTime: "{{day}}، {{time}}",
       statuses: {
         pending: "بانتظار العيادة",
         accepted: "مؤكدة",

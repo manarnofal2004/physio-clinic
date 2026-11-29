@@ -28,7 +28,11 @@ const clinicDayLabel = (iso: string, language: string) =>
 // time if the clinic moved it, and the note the patient wrote when booking.
 export const ReservationCard = ({ reservation: r }: { reservation: Reservation }) => {
   const { t, i18n } = useTranslation();
-  const when = (iso: string) => `${clinicDayLabel(iso, i18n.language)}, ${clinicTime(iso)}`;
+  const when = (iso: string) =>
+    t("portal.reservations.dayAndTime", {
+      day: clinicDayLabel(iso, i18n.language),
+      time: clinicTime(iso),
+    });
 
   return (
     <Box
