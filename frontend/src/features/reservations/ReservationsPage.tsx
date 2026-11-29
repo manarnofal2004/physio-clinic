@@ -8,9 +8,12 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { DateInput } from "@/components/form/DateInput";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { useNotify } from "@/components/notifications/useNotify";
+import { useAuth } from "@/features/auth/useAuth";
 import { clinicDay, clinicTime } from "@/features/dashboard/format";
 import { useTherapistOptions } from "@/features/users/api";
 import { useReservations, type ReservationsFilter } from "./api";
+import { ManageReservationDialog } from "./ManageReservationDialog";
 import { sessionDay } from "./format";
 import { ReservationStatusChip } from "./ReservationStatusChip";
 
@@ -29,6 +32,11 @@ export const ReservationsPage = () => {
   });
   const reservations = useReservations(filter);
   const therapists = useTherapistOptions();
+  const notify = useNotify();
+  const { user } = useAuth();
+  // Only staff who may accept, decline and reschedule can open a reservation.
+  const canManage = Boolean(user?.privileges.includes("reservations.manage"));
+  const [managing, setManaging] = useState<Reservation | null>(null);
   // Anything other than the default "from today on".
   const filtered = Boolean(
     filter.status || filter.therapistId || filter.to || filter.from !== today,
@@ -168,6 +176,7 @@ export const ReservationsPage = () => {
           rowsPerPage={filter.limit}
           onPageChange={(p) => setFilter((f) => ({ ...f, page: p + 1 }))}
           onRowsPerPageChange={(n) => setFilter((f) => ({ ...f, limit: n, page: 1 }))}
+          onRowClick={canManage ? setManaging : undefined}
           emptyState={
             reservations.isPending ? (
               <LoadingState label={t("common.loading")} />
@@ -181,6 +190,16 @@ export const ReservationsPage = () => {
               />
             )
           }
+        />
+      )}
+      {managing && (
+        <ManageReservationDialog
+          reservation={managing}
+          onClose={() => setManaging(null)}
+          onSaved={() => {
+            setManaging(null);
+            notify.success(t("reservationsAdmin.saved"));
+          }}
         />
       )}
     </Box>
