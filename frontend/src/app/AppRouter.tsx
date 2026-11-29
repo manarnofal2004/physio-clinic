@@ -1,37 +1,67 @@
-import type { ReactNode } from "react";
+import type { ComponentType } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router-dom";
+import { LoadingState } from "@/components/feedback/LoadingState";
 import { PanelLayout } from "@/components/layout/PanelLayout";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { adminNavItems } from "@/components/layout/adminNavItems";
-import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { PrivacyPage } from "@/features/privacy/PrivacyPage";
-import { BannersPage } from "@/features/banners/BannersPage";
-import { PatientsPage } from "@/features/patients/PatientsPage";
-import { PatientDetailsPage } from "@/features/patients/PatientDetailsPage";
-import { ReportDetailsPage } from "@/features/reports/ReportDetailsPage";
-import { ReportsPage } from "@/features/reports/ReportsPage";
-import { TherapistsPage } from "@/features/therapists/TherapistsPage";
-import { UsersPage } from "@/features/users/UsersPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { LandingPage } from "@/features/landing/LandingPage";
 import { PageNotReady } from "@/features/therapist/PageNotReady";
 import { TherapistHomePage } from "@/features/therapist/TherapistHomePage";
 import { TherapistLayout } from "@/features/therapist/TherapistLayout";
 import { therapistNavItems } from "@/features/therapist/therapistNavItems";
-import { MyProfilePage } from "@/features/portal/MyProfilePage";
-import { MyReportDetailsPage } from "@/features/portal/MyReportDetailsPage";
-import { MyReportsPage } from "@/features/portal/MyReportsPage";
-import { MyReservationsPage } from "@/features/portal/MyReservationsPage";
 import { portalNavItems } from "@/features/portal/portalNavItems";
 import { NotFoundPage } from "@/routes/NotFoundPage";
 
+// The pages behind the login are split into their own files, downloaded only when
+// someone opens them. So a visitor of the public site doesn't download the panels
+// and the dashboard charts. `page(load, "Name")` gives the router a `lazy` function
+// that loads the file and takes the component called Name from it.
+const page =
+  <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
+  async () => ({ Component: (await load())[name] });
+
+const Dashboard = page(() => import("@/features/dashboard/DashboardPage"), "DashboardPage");
+const Users = page(() => import("@/features/users/UsersPage"), "UsersPage");
+const Therapists = page(() => import("@/features/therapists/TherapistsPage"), "TherapistsPage");
+const Patients = page(() => import("@/features/patients/PatientsPage"), "PatientsPage");
+const PatientDetails = page(
+  () => import("@/features/patients/PatientDetailsPage"),
+  "PatientDetailsPage",
+);
+const Reports = page(() => import("@/features/reports/ReportsPage"), "ReportsPage");
+const ReportDetails = page(
+  () => import("@/features/reports/ReportDetailsPage"),
+  "ReportDetailsPage",
+);
+const Banners = page(() => import("@/features/banners/BannersPage"), "BannersPage");
+const MyProfile = page(() => import("@/features/portal/MyProfilePage"), "MyProfilePage");
+const MyReports = page(() => import("@/features/portal/MyReportsPage"), "MyReportsPage");
+const MyReportDetails = page(
+  () => import("@/features/portal/MyReportDetailsPage"),
+  "MyReportDetailsPage",
+);
+const MyReservations = page(
+  () => import("@/features/portal/MyReservationsPage"),
+  "MyReservationsPage",
+);
+
+// Shown while a page's file downloads when the site is opened straight on it.
+const PageLoading = () => {
+  const { t } = useTranslation();
+  return <LoadingState label={t("common.loading")} />;
+};
+const loading = <PageLoading />;
+
 // Therapist pages that are built; the rest show "not ready yet".
-const readyPages: Record<string, ReactNode> = {
-  "/therapist/dashboard": <DashboardPage />,
-  "/therapist/reports": <ReportsPage />,
-  "/therapist/patients": <PatientsPage />,
-  "/therapist/banners": <BannersPage />,
+const readyPages: Record<string, typeof Dashboard> = {
+  "/therapist/dashboard": Dashboard,
+  "/therapist/reports": Reports,
+  "/therapist/patients": Patients,
+  "/therapist/banners": Banners,
 };
 
 // Admin pages that are built ("/admin" is the dashboard).
@@ -56,26 +86,27 @@ const router = createBrowserRouter([
   },
   {
     element: <RequireAuth roles={["admin"]} />,
+    hydrateFallbackElement: loading,
     children: [
       {
         path: "/admin",
         element: <PanelLayout navItems={adminNavItems} />,
         children: [
           // Managing accounts is for admins only, and this whole branch is admin-only.
-          { path: "users", element: <UsersPage /> },
-          { path: "therapists", element: <TherapistsPage /> },
-          { path: "patients", element: <PatientsPage /> },
-          { path: "patients/:id", element: <PatientDetailsPage /> },
-          { path: "reports", element: <ReportsPage /> },
-          { path: "reports/:id", element: <ReportDetailsPage /> },
+          { path: "users", lazy: Users },
+          { path: "therapists", lazy: Therapists },
+          { path: "patients", lazy: Patients },
+          { path: "patients/:id", lazy: PatientDetails },
+          { path: "reports", lazy: Reports },
+          { path: "reports/:id", lazy: ReportDetails },
           // Pages in the menu that are not built yet say so, instead of "not found".
-          { index: true, element: <DashboardPage /> },
+          { index: true, lazy: Dashboard },
           ...adminNavItems
             .filter((item) => !builtAdminPages.includes(item.path))
             .map((item) => ({ path: item.path, element: <PageNotReady /> })),
           {
             element: <RequireAuth privilege="banners.manage" />,
-            children: [{ path: "banners", element: <BannersPage /> }],
+            children: [{ path: "banners", lazy: Banners }],
           },
         ],
       },
@@ -83,6 +114,7 @@ const router = createBrowserRouter([
   },
   {
     element: <RequireAuth roles={["therapist"]} />,
+    hydrateFallbackElement: loading,
     children: [
       {
         path: "/therapist",
@@ -95,14 +127,16 @@ const router = createBrowserRouter([
             .map((item) => ({
               element: <RequireAuth privilege={item.privilege} />,
               children: [
-                { path: item.path, element: readyPages[item.path] ?? <PageNotReady /> },
+                readyPages[item.path]
+                  ? { path: item.path, lazy: readyPages[item.path] }
+                  : { path: item.path, element: <PageNotReady /> },
                 // A report opened from the therapist's reports list.
                 ...(item.path === "/therapist/reports"
-                  ? [{ path: "/therapist/reports/:id", element: <ReportDetailsPage /> }]
+                  ? [{ path: "/therapist/reports/:id", lazy: ReportDetails }]
                   : []),
                 // A patient opened from the therapist's patients list.
                 ...(item.path === "/therapist/patients"
-                  ? [{ path: "/therapist/patients/:id", element: <PatientDetailsPage /> }]
+                  ? [{ path: "/therapist/patients/:id", lazy: PatientDetails }]
                   : []),
               ],
             })),
@@ -112,6 +146,7 @@ const router = createBrowserRouter([
   },
   {
     element: <RequireAuth roles={["patient"]} />,
+    hydrateFallbackElement: loading,
     children: [
       {
         path: "/portal",
@@ -119,10 +154,10 @@ const router = createBrowserRouter([
         children: [
           // "/portal" alone opens the profile.
           { index: true, element: <Navigate to="profile" replace /> },
-          { path: "profile", element: <MyProfilePage /> },
-          { path: "reports", element: <MyReportsPage /> },
-          { path: "reports/:id", element: <MyReportDetailsPage /> },
-          { path: "reservations", element: <MyReservationsPage /> },
+          { path: "profile", lazy: MyProfile },
+          { path: "reports", lazy: MyReports },
+          { path: "reports/:id", lazy: MyReportDetails },
+          { path: "reservations", lazy: MyReservations },
         ],
       },
     ],
