@@ -345,12 +345,14 @@ export const en = {
       book: "Book a session",
       upcoming: "Upcoming",
       past: "Past",
+      notGoingAhead: "Declined or cancelled",
       noneUpcoming: "No upcoming sessions",
       noneUpcomingHint:
         "Book a time while you are logged in, and it appears here while the clinic reviews it.",
       nonePast: "No past sessions yet",
       movedFrom: "Moved from {{when}}",
       yourNote: "Your note",
+      dayAndTime: "{{day}}, {{time}}",
       statuses: {
         pending: "Waiting for the clinic",
         accepted: "Confirmed",

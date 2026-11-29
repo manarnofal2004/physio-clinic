@@ -342,11 +342,13 @@ export const ar: Translation = {
       book: "احجز جلسة",
       upcoming: "القادمة",
       past: "السابقة",
+      notGoingAhead: "المرفوضة أو الملغاة",
       noneUpcoming: "لا جلسات قادمة",
       noneUpcomingHint: "احجز موعداً وأنت مسجّل الدخول، وسيظهر هنا بينما تراجعه العيادة.",
       nonePast: "لا جلسات سابقة بعد",
       movedFrom: "نُقل من {{when}}",
       yourNote: "ملاحظتك",
+      dayAndTime: "{{day}}، {{time}}",
       statuses: {
         pending: "بانتظار العيادة",
         accepted: "مؤكدة",
