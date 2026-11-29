@@ -206,16 +206,10 @@ export const ServicesSection = () => {
 
           <Button
             variant="contained"
+            color="accent"
             size="large"
             href="/#booking"
-            sx={{
-              mt: 4,
-              alignSelf: "flex-start",
-              px: 3.5,
-              bgcolor: "background.wash",
-              color: "primary.dark",
-              "&:hover": { bgcolor: "common.white" },
-            }}
+            sx={{ mt: 4, alignSelf: "flex-start", px: 3.5 }}
           >
             {t("landing.services.book")}
           </Button>
@@ -235,7 +229,7 @@ export const ServicesSection = () => {
           }}
         >
           <WaveClipPath id="service-wave" isRtl={isRtl} />
-          {/* A lighter band following the wave just outside the photo, as in the hero. */}
+          {/* A pale yellow band following the wave just outside the photo, as in the hero. */}
           <Box
             aria-hidden
             sx={{
@@ -245,7 +239,7 @@ export const ServicesSection = () => {
               bottom: 0,
               insetInlineEnd: 0,
               width: "calc(100% + 26px)",
-              bgcolor: "rgba(255, 255, 255, 0.22)",
+              bgcolor: "background.sun",
               clipPath: "url(#service-wave)",
             }}
           />
