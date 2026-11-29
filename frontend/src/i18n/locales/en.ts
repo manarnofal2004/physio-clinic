@@ -77,6 +77,7 @@ export const en = {
     allProgress: "All",
     from: "From",
     to: "To",
+    rangeError: "Must be on or after the From day",
     date: "Date",
     patient: "Patient",
     therapist: "Physiotherapist",
@@ -345,12 +346,14 @@ export const en = {
       book: "Book a session",
       upcoming: "Upcoming",
       past: "Past",
+      notGoingAhead: "Declined or cancelled",
       noneUpcoming: "No upcoming sessions",
       noneUpcomingHint:
         "Book a time while you are logged in, and it appears here while the clinic reviews it.",
       nonePast: "No past sessions yet",
       movedFrom: "Moved from {{when}}",
       yourNote: "Your note",
+      dayAndTime: "{{day}}, {{time}}",
       statuses: {
         pending: "Waiting for the clinic",
         accepted: "Confirmed",

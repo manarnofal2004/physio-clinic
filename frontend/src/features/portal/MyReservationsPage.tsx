@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { useMyPastReservations, useMyUpcomingReservations } from "./api";
 import { ReservationCard } from "./ReservationCard";
 
-// One titled part of the page: "Upcoming" or "Past".
+// One titled part of the page: "Upcoming", "Declined or cancelled" or "Past".
 const Group = ({ title, children }: { title: string; children: ReactNode }) => (
   <Box component="section">
     <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
@@ -29,6 +29,11 @@ export const MyReservationsPage = () => {
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
   const upcoming = useMyUpcomingReservations();
   const past = useMyPastReservations(page);
+  // Rejected and cancelled sessions won't happen, so they get their own group
+  // instead of sitting among the real upcoming ones.
+  const all = upcoming.data ?? [];
+  const active = all.filter((r) => r.status === "pending" || r.status === "accepted");
+  const notGoingAhead = all.filter((r) => r.status === "rejected" || r.status === "cancelled");
 
   let upcomingBody: ReactNode;
   if (upcoming.isPending) {
@@ -41,7 +46,7 @@ export const MyReservationsPage = () => {
         onRetry={() => void upcoming.refetch()}
       />
     );
-  } else if (upcoming.data.length === 0) {
+  } else if (active.length === 0) {
     upcomingBody = (
       <EmptyState
         title={t("portal.reservations.noneUpcoming")}
@@ -51,12 +56,20 @@ export const MyReservationsPage = () => {
   } else {
     upcomingBody = (
       <Stack spacing={1.5}>
-        {upcoming.data.map((r) => (
+        {active.map((r) => (
           <ReservationCard key={r.id} reservation={r} />
         ))}
       </Stack>
     );
   }
+
+  const notGoingAheadBody: ReactNode = (
+    <Stack spacing={1.5}>
+      {notGoingAhead.map((r) => (
+        <ReservationCard key={r.id} reservation={r} />
+      ))}
+    </Stack>
+  );
 
   let pastBody: ReactNode;
   if (past.isPending) {
@@ -111,6 +124,9 @@ export const MyReservationsPage = () => {
       />
       <Stack spacing={4}>
         <Group title={t("portal.reservations.upcoming")}>{upcomingBody}</Group>
+        {notGoingAhead.length > 0 && (
+          <Group title={t("portal.reservations.notGoingAhead")}>{notGoingAheadBody}</Group>
+        )}
         <Group title={t("portal.reservations.past")}>{pastBody}</Group>
       </Stack>
     </Box>
