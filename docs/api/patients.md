@@ -2,15 +2,16 @@
 
 The clinic's patient records. Patients are **never deleted**: when treatment ends, the status becomes `completed`. The admin can also **hide** a patient, so nobody except the admin sees them (soft delete).
 
-| Method | Path                   | Needs           | Send                        | Returns             |
-| ------ | ---------------------- | --------------- | --------------------------- | ------------------- |
-| GET    | `/patients`            | `patients.view` | list params + filters below | `Patient[]` (paged) |
-| GET    | `/patients/export`     | `patients.view` | same params as the list     | CSV file            |
-| POST   | `/patients`            | `patients.edit` | `PatientInput`              | `Patient` (201)     |
-| GET    | `/patients/:id`        | `patients.view` |                             | `Patient`           |
-| PUT    | `/patients/:id`        | `patients.edit` | `PatientInput`              | `Patient`           |
-| PATCH  | `/patients/:id/status` | `patients.edit` | `{ "status": "completed" }` | `Patient`           |
-| PATCH  | `/patients/:id/hide`   | Admin           | `{ "isHidden": true }`      | `Patient`           |
+| Method | Path                    | Needs           | Send                        | Returns             |
+| ------ | ----------------------- | --------------- | --------------------------- | ------------------- |
+| GET    | `/patients`             | `patients.view` | list params + filters below | `Patient[]` (paged) |
+| GET    | `/patients/export`      | `patients.view` | same params as the list     | CSV file            |
+| GET    | `/patients/export/xlsx` | `patients.view` | same params as the list     | Excel file          |
+| POST   | `/patients`             | `patients.edit` | `PatientInput`              | `Patient` (201)     |
+| GET    | `/patients/:id`         | `patients.view` |                             | `Patient`           |
+| PUT    | `/patients/:id`         | `patients.edit` | `PatientInput`              | `Patient`           |
+| PATCH  | `/patients/:id/status`  | `patients.edit` | `{ "status": "completed" }` | `Patient`           |
+| PATCH  | `/patients/:id/hide`    | Admin           | `{ "isHidden": true }`      | `Patient`           |
 
 Every endpoint only sees patients in the user's [patient scope](users.md#patient-scope). Others return `NOT_FOUND`.
 
@@ -87,3 +88,5 @@ GET /api/patients?search=ahmad&status=active&sort=fullName&page=1
 ## Export to CSV
 
 `GET /api/patients/export` takes the same search, filters and sort as the list and downloads **every** matching patient in scope (no paging).
+
+`/export/xlsx` returns the same rows as a styled Excel file (`.xlsx`): a title, a frozen olive header with filters, rows shaded in turn, real dates, phones kept as text, and the words the site shows ("In treatment", "Improving"). The CSV stays for programs that need plain data.

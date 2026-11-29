@@ -10,6 +10,7 @@ import {
   toPatientDto,
 } from "../services/patients.service.js";
 import { sendCsv, toCsv } from "../utils/csv.js";
+import { exportDay, sendXlsx, toXlsx } from "../utils/xlsx.js";
 import { buildPaginationMeta, getSkip } from "../utils/pagination.js";
 import { sendSuccess } from "../utils/response.js";
 import type { ListPatientsQuery, PatientBody } from "../validators/patients.validators.js";
@@ -52,6 +53,37 @@ export const exportPatients: RequestHandler = async (req, res) => {
   ]);
   const today = new Date().toISOString().slice(0, 10);
   sendCsv(res, `patients-${today}.csv`, csv);
+};
+
+// The same rows as a styled Excel file, with the words the site uses.
+export const exportPatientsXlsx: RequestHandler = async (req, res) => {
+  const query = req.query as unknown as ListPatientsQuery;
+  const filter = buildPatientListFilter(currentUser(req), query);
+  const patients = await Patient.find(filter).sort(query.sort).limit(EXPORT_LIMIT);
+
+  const file = await toXlsx({
+    title: "Patients",
+    subtitle: `${patients.length} ${patients.length === 1 ? "patient" : "patients"}, exported ${exportDay()}`,
+    rows: patients,
+    columns: [
+      { header: "Full name", width: 24, value: (p) => p.fullName },
+      { header: "Phone", width: 16, value: (p) => p.phone },
+      { header: "Age", width: 7, value: (p) => p.age },
+      { header: "Gender", width: 10, value: (p) => (p.gender === "male" ? "Male" : "Female") },
+      { header: "Condition", width: 26, value: (p) => p.condition, wrap: true },
+      {
+        header: "Status",
+        width: 14,
+        value: (p) => (p.status === "active" ? "In treatment" : "Completed"),
+        tone: (p) => (p.status === "completed" ? "accent" : "good"),
+      },
+      { header: "Last visit", width: 14, value: (p) => p.lastVisit },
+      { header: "Address", width: 16, value: (p) => p.address },
+      { header: "Notes", width: 36, value: (p) => p.notes, wrap: true },
+      { header: "Added", width: 14, value: (p) => p.createdAt },
+    ],
+  });
+  sendXlsx(res, `patients-${new Date().toISOString().slice(0, 10)}.xlsx`, file);
 };
 
 export const createPatient: RequestHandler = async (req, res) => {

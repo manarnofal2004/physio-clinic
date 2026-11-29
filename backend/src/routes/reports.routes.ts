@@ -3,6 +3,7 @@ import {
   createReport,
   deleteReport,
   exportReports,
+  exportReportsXlsx,
   getReport,
   listReports,
   updateReport,
@@ -21,6 +22,12 @@ const canEdit = requirePrivilege("reports.edit");
 
 reportsRouter.get("/", canView, validate({ query: listReportsQuery }), listReports);
 reportsRouter.get("/export", canView, validate({ query: listReportsQuery }), exportReports);
+reportsRouter.get(
+  "/export/xlsx",
+  canView,
+  validate({ query: listReportsQuery }),
+  exportReportsXlsx,
+);
 reportsRouter.post("/", canEdit, validate({ body: reportBody }), createReport);
 reportsRouter.get("/:id", canView, validate({ params: idParams }), getReport);
 reportsRouter.put("/:id", canEdit, validate({ params: idParams, body: reportBody }), updateReport);
