@@ -1,5 +1,5 @@
-import { Box, ToggleButton, ToggleButtonGroup, useTheme } from "@mui/material";
-import { LineChart, lineClasses } from "@mui/x-charts/LineChart";
+import { Box, ToggleButton, ToggleButtonGroup, Typography, useTheme } from "@mui/material";
+import { BarChart } from "@mui/x-charts/BarChart";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import type { DashboardStats } from "./api";
@@ -34,9 +34,10 @@ export const RangeToggle = ({
   );
 };
 
-// Reports per month as a soft olive curve with a fading fill, over the last 6 or 12
-// months. Hovering shows the month and its number; a hidden table repeats the data
-// for screen readers.
+// Reports per month as rounded olive bars over the last 6 or 12 months. This month is
+// still running, so its bar is yellow and the legend says "so far": a short bar there
+// is not a drop. Hovering shows the month and its number; a hidden table repeats the
+// data for screen readers.
 export const ReportsTrend = ({
   data,
   months,
@@ -48,6 +49,7 @@ export const ReportsTrend = ({
   const theme = useTheme();
   const shown = data.slice(-months);
   const primary = theme.palette.primary.main;
+  const accent = theme.palette.accent.main;
 
   if (data.every((d) => d.count === 0)) return <EmptyState title={t("dashboard.overTime.empty")} />;
 
@@ -55,15 +57,17 @@ export const ReportsTrend = ({
     <Box sx={{ position: "relative" }}>
       {/* Time runs left to right in both languages. */}
       <Box dir="ltr" sx={{ mx: -1 }}>
-        <LineChart
-          height={230}
-          margin={{ top: 12, right: 24, bottom: 4, left: 4 }}
+        <BarChart
+          height={220}
+          margin={{ top: 12, right: 12, bottom: 4, left: 4 }}
           hideLegend
+          borderRadius={6}
           grid={{ horizontal: true }}
           xAxis={[
             {
-              scaleType: "point",
+              scaleType: "band",
               data: shown.map((d) => d.month),
+              categoryGapRatio: 0.45,
               valueFormatter: (m: string, ctx) =>
                 monthLabel(m, i18n.language, ctx.location === "tooltip"),
               tickLabelStyle: { fontSize: 12 },
@@ -73,33 +77,25 @@ export const ReportsTrend = ({
                 months === 6 || i18n.language !== "ar" || (shown.length - 1 - index) % 2 === 0,
               disableLine: true,
               disableTicks: true,
+              colorMap: {
+                type: "ordinal",
+                values: shown.map((d) => d.month),
+                colors: shown.map((_, i) => (i === shown.length - 1 ? accent : primary)),
+              },
             },
           ]}
           yAxis={[{ width: 28, tickMinStep: 1, disableLine: true, disableTicks: true }]}
-          series={[
-            {
-              data: shown.map((d) => d.count),
-              label: t("dashboard.reports"),
-              color: primary,
-              area: true,
-              // Smooth, but never above or below the real numbers.
-              curve: "monotoneX",
-              showMark: false,
-            },
-          ]}
+          series={[{ data: shown.map((d) => d.count), label: t("dashboard.reports") }]}
           sx={{
-            [`& .${lineClasses.area}`]: { fill: "url(#reports-fill)" },
-            [`& .${lineClasses.line}`]: { strokeWidth: 2.5 },
             "& .MuiChartsGrid-line": { stroke: theme.palette.divider, strokeDasharray: "3 4" },
           }}
-        >
-          <defs>
-            <linearGradient id="reports-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={primary} stopOpacity={0.32} />
-              <stop offset="100%" stopColor={primary} stopOpacity={0} />
-            </linearGradient>
-          </defs>
-        </LineChart>
+        />
+      </Box>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mt: 0.5 }}>
+        <Box sx={{ width: 10, height: 10, borderRadius: "3px", bgcolor: "accent.main" }} />
+        <Typography variant="caption" color="text.secondary">
+          {t("dashboard.overTime.soFar")}
+        </Typography>
       </Box>
 
       <Box component="table" sx={srOnly}>

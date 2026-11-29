@@ -527,6 +527,16 @@ export const en = {
     pendingHint: "The clinic reviews them in Reservations.",
     onDuty: "On duty now",
     onDutyOf: "Out of {{count}} active",
+    team: {
+      title: "Physiotherapists today",
+      inSession: "In a session until {{time}}",
+      free: "Free now",
+      freeNext: "Free now, next session at {{time}}",
+      startsAt: "Starts at {{time}}",
+      finished: "Done for today",
+      off: "Not working today",
+      noHours: "Day off",
+    },
     schedule: {
       title: "Sessions on {{day}}",
       empty: "No sessions on this day",
@@ -543,6 +553,7 @@ export const en = {
       six: "6 months",
       twelve: "12 months",
       month: "Month",
+      soFar: "This month, so far",
       empty: "No reports in the last 12 months",
     },
     progress: {
