@@ -1,6 +1,8 @@
 import type { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router-dom";
+import { Box } from "@mui/material";
+import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { PanelLayout } from "@/components/layout/PanelLayout";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -56,6 +58,24 @@ const PageLoading = () => {
 };
 const loading = <PageLoading />;
 
+// Shown when a page's file can't be downloaded: a bad connection, or a new version
+// of the site was published while this tab was open (the old files are gone). A
+// reload gets the current files. Without it React Router shows its own English error.
+const PageError = () => {
+  const { t } = useTranslation();
+  return (
+    <Box sx={{ p: { xs: 2, md: 4 } }}>
+      <ErrorState
+        title={t("common.pageError")}
+        message={t("common.pageErrorHint")}
+        retryLabel={t("common.reload")}
+        onRetry={() => window.location.reload()}
+      />
+    </Box>
+  );
+};
+const pageError = <PageError />;
+
 // Therapist pages that are built; the rest show "not ready yet".
 const readyPages: Record<string, typeof Dashboard> = {
   "/therapist/dashboard": Dashboard,
@@ -78,6 +98,7 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <PublicLayout />,
+    errorElement: pageError,
     children: [
       { index: true, element: <LandingPage /> },
       { path: "login", element: <LoginPage /> },
@@ -87,6 +108,7 @@ const router = createBrowserRouter([
   {
     element: <RequireAuth roles={["admin"]} />,
     hydrateFallbackElement: loading,
+    errorElement: pageError,
     children: [
       {
         path: "/admin",
@@ -115,6 +137,7 @@ const router = createBrowserRouter([
   {
     element: <RequireAuth roles={["therapist"]} />,
     hydrateFallbackElement: loading,
+    errorElement: pageError,
     children: [
       {
         path: "/therapist",
@@ -147,6 +170,7 @@ const router = createBrowserRouter([
   {
     element: <RequireAuth roles={["patient"]} />,
     hydrateFallbackElement: loading,
+    errorElement: pageError,
     children: [
       {
         path: "/portal",

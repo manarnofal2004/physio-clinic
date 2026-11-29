@@ -283,6 +283,9 @@ export const ar: Translation = {
   },
   common: {
     loading: "جارٍ التحميل",
+    pageError: "لم تُحمَّل هذه الصفحة",
+    pageErrorHint: "تحقق من اتصالك، أو ربما تم تحديث الموقع للتو. إعادة التحميل تحل المشكلة عادةً.",
+    reload: "إعادة تحميل الصفحة",
   },
   nav: {
     sections: "أقسام الصفحة",

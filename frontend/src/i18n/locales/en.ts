@@ -285,6 +285,10 @@ export const en = {
   },
   common: {
     loading: "Loading",
+    pageError: "This page didn't load",
+    pageErrorHint:
+      "Check your connection, or the site may have just been updated. Reloading usually fixes it.",
+    reload: "Reload the page",
   },
   nav: {
     sections: "Page sections",
