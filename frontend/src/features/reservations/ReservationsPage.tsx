@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Box, Typography } from "@mui/material";
+import { Box, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import type { Reservation } from "@shared/api-types";
+import { RESERVATION_STATUSES, type Reservation, type ReservationStatus } from "@shared/api-types";
 import { DataTable, type DataTableColumn } from "@/components/data-table/DataTable";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
+import { DateInput } from "@/components/form/DateInput";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { clinicDay, clinicTime } from "@/features/dashboard/format";
 import { useTherapistOptions } from "@/features/users/api";
@@ -32,6 +33,11 @@ export const ReservationsPage = () => {
   const filtered = Boolean(
     filter.status || filter.therapistId || filter.to || filter.from !== today,
   );
+  // Changing a filter goes back to the first page.
+  const set = (patch: Partial<ReservationsFilter>) =>
+    setFilter((f) => ({ ...f, ...patch, page: 1 }));
+  // A typed day can still land outside the calendar's limits, so say so.
+  const rangeWrong = Boolean(filter.from && filter.to && filter.from > filter.to);
 
   // The physiotherapist's name, "Not assigned" when there is none, and a dash while
   // the list of names is still loading.
@@ -92,8 +98,59 @@ export const ReservationsPage = () => {
 
   return (
     <Box sx={{ maxWidth: 1100 }}>
-      <PageHeader title={t("reservationsAdmin.title")} subtitle={t("reservationsAdmin.subtitle")} />
-
+          <PageHeader title={t("reservationsAdmin.title")} subtitle={t("reservationsAdmin.subtitle")} />
+          
+      <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ mb: 2 }}>
+        <TextField
+          select
+          size="small"
+          label={t("reservationsAdmin.statusLabel")}
+          value={filter.status}
+          onChange={(e) => set({ status: e.target.value as ReservationStatus | "" })}
+          sx={{ minWidth: 160 }}
+        >
+          <MenuItem value="">{t("reservationsAdmin.allStatuses")}</MenuItem>
+          {RESERVATION_STATUSES.map((s) => (
+            <MenuItem key={s} value={s}>
+              {t(`reservationsAdmin.statuses.${s}`)}
+            </MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          select
+          size="small"
+          label={t("reservationsAdmin.therapist")}
+          value={filter.therapistId}
+          onChange={(e) => set({ therapistId: e.target.value })}
+          sx={{ minWidth: 200 }}
+        >
+          <MenuItem value="">{t("reservationsAdmin.allTherapists")}</MenuItem>
+          {(therapists.data ?? []).map((th) => (
+            <MenuItem key={th.id} value={th.id}>
+              {th.fullName}
+            </MenuItem>
+          ))}
+        </TextField>
+        <DateInput
+          size="small"
+          clearable
+          label={t("reservationsAdmin.from")}
+          value={filter.from}
+          onChange={(from) => set({ from })}
+          max={filter.to || undefined}
+          error={rangeWrong || undefined}
+        />
+        <DateInput
+          size="small"
+          clearable
+          label={t("reservationsAdmin.to")}
+          value={filter.to}
+          onChange={(to) => set({ to })}
+          min={filter.from || undefined}
+          error={rangeWrong || undefined}
+          helperText={rangeWrong ? t("reservationsAdmin.rangeError") : undefined}
+        />
+      </Stack>
       {reservations.isError ? (
         <ErrorState
           title={t("reservationsAdmin.errors.load")}
