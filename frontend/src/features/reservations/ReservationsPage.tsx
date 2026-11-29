@@ -98,8 +98,8 @@ export const ReservationsPage = () => {
 
   return (
     <Box sx={{ maxWidth: 1100 }}>
-          <PageHeader title={t("reservationsAdmin.title")} subtitle={t("reservationsAdmin.subtitle")} />
-          
+      <PageHeader title={t("reservationsAdmin.title")} subtitle={t("reservationsAdmin.subtitle")} />
+
       <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ mb: 2 }}>
         <TextField
           select
