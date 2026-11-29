@@ -92,6 +92,7 @@ export const AvailabilitySection = () => {
           </Box>
           <Button
             variant="contained"
+            color="accent"
             href="/#booking"
             startIcon={<CalendarPlus size={18} />}
             sx={{ flexShrink: 0 }}
