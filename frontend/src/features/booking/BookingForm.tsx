@@ -114,7 +114,9 @@ export const BookingForm = () => {
         display: "grid",
         gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1.25fr) minmax(0, 1fr)" },
         gap: { xs: 4, md: 8 },
-        alignItems: "center",
+        // The form starts right under the section intro; centring it beside the tall
+        // card left an empty band above it.
+        alignItems: "start",
       }}
     >
       {content}
