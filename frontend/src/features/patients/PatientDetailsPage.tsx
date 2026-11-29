@@ -1,10 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Box, Button, Chip, Stack, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { ArrowLeft, ArrowRight, CircleCheck, Eye, EyeOff, Pencil, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
+import { Field } from "@/components/display/Field";
+import { Section } from "@/components/display/Section";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
@@ -13,44 +15,6 @@ import { useAuth } from "@/features/auth/useAuth";
 import { formatDay } from "@/features/reports/format";
 import { usePatient, usePatientMutations } from "./api";
 import { PatientDialog } from "./PatientDialog";
-
-// One item of the profile: a small label above its value. "wide" takes the full row.
-export const Field = ({
-  label,
-  wide,
-  children,
-}: {
-  label: string;
-  wide?: boolean;
-  children: ReactNode;
-}) => (
-  <Box sx={wide ? { gridColumn: "1 / -1" } : undefined}>
-    <Typography variant="body2" color="text.secondary" sx={{ mb: 0.25 }}>
-      {label}
-    </Typography>
-    <Typography component="div" sx={{ fontWeight: 500, whiteSpace: "pre-wrap" }}>
-      {children}
-    </Typography>
-  </Box>
-);
-
-// A white card with a heading, used for the profile and the reports.
-export const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <Box
-    sx={{
-      p: { xs: 2.5, md: 3.5 },
-      borderRadius: 3,
-      bgcolor: "background.paper",
-      border: 1,
-      borderColor: "divider",
-    }}
-  >
-    <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
-      {title}
-    </Typography>
-    {children}
-  </Box>
-);
 
 // One patient: name and status at the top, then the profile and, from Phase 4, their
 // reports. Users with "edit patients" can edit the profile here.
