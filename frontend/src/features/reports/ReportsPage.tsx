@@ -42,6 +42,8 @@ export const ReportsPage = () => {
   const reports = useReports(filter);
   const set = (patch: Partial<ReportsFilter>) => setFilter((f) => ({ ...f, ...patch, page: 1 }));
   const filtered = Boolean(filter.search || filter.progress || filter.from || filter.to);
+  // A typed day can still land outside the calendar's limits, so say so.
+  const rangeWrong = Boolean(filter.from && filter.to && filter.from > filter.to);
 
   useEffect(() => {
     const id = window.setTimeout(
@@ -175,6 +177,8 @@ export const ReportsPage = () => {
           label={t("reportsAdmin.from")}
           value={filter.from}
           onChange={(from) => set({ from })}
+          max={filter.to || undefined}
+          error={rangeWrong || undefined}
         />
         <DateInput
           size="small"
@@ -182,6 +186,9 @@ export const ReportsPage = () => {
           label={t("reportsAdmin.to")}
           value={filter.to}
           onChange={(to) => set({ to })}
+          min={filter.from || undefined}
+          error={rangeWrong || undefined}
+          helperText={rangeWrong ? t("reportsAdmin.rangeError") : undefined}
         />
       </Stack>
 
