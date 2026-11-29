@@ -345,6 +345,7 @@ export const en = {
       book: "Book a session",
       upcoming: "Upcoming",
       past: "Past",
+      notGoingAhead: "Declined or cancelled",
       noneUpcoming: "No upcoming sessions",
       noneUpcomingHint:
         "Book a time while you are logged in, and it appears here while the clinic reviews it.",
