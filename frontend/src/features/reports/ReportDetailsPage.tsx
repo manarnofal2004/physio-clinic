@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
+import { Part } from "@/components/display/Part";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { useNotify } from "@/components/notifications/useNotify";
@@ -15,16 +16,6 @@ import { AttachmentThumb } from "./FileUploader";
 import { ProgressChip } from "./ProgressChip";
 import { ReportDialog } from "./ReportDialog";
 import { formatDay } from "./format";
-
-// A labelled block of the report's text, keeping the line breaks it was written with.
-export const Part = ({ label, text }: { label: string; text: string }) => (
-  <Box>
-    <Typography variant="body2" sx={{ color: "warning.dark", fontWeight: 700, mb: 0.5 }}>
-      {label}
-    </Typography>
-    <Typography sx={{ whiteSpace: "pre-wrap", lineHeight: 1.75 }}>{text}</Typography>
-  </Box>
-);
 
 // One report: patient, day, physiotherapist and progress at the top, then the
 // diagnosis, treatment plan and notes, and the attached files, each opening in a new
