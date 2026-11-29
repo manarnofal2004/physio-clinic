@@ -20,9 +20,6 @@ const colors = {
     line: "#d9ddd2",
     warning: "#9a6b1f", // pending and waiting states
     panel: "#5f7a45", // softer olive for large coloured panels (services)
-    accent: "#e0ac2b", // clear yellow: the booking buttons only, the 10% that catches the eye
-    onAccent: "#2c3a14", // dark olive text on the yellow
-    sun: "#f5e2ac", // pale yellow: the wave beside the hero photo
   },
   dark: {
     primary: "#a9c27a",
@@ -35,30 +32,14 @@ const colors = {
     line: "#2c3426",
     warning: "#e0b45f",
     panel: "#2e3a22",
-    accent: "#e5b547",
-    onAccent: "#1b2117",
-    sun: "#4a3d1c",
   },
 } as const;
 
-// Adds the stone "wash" colour to the palette, used as bgcolor: "background.wash",
-// and the yellow "accent" for the booking buttons: <Button color="accent">.
+// Adds the stone "wash" colour to the palette, used as bgcolor: "background.wash".
 declare module "@mui/material/styles" {
   interface TypeBackground {
     wash: string;
     panel: string;
-    sun: string;
-  }
-  interface Palette {
-    accent: Palette["primary"];
-  }
-  interface PaletteOptions {
-    accent?: PaletteOptions["primary"];
-  }
-}
-declare module "@mui/material/Button" {
-  interface ButtonPropsColorOverrides {
-    accent: true;
   }
 }
 
@@ -88,15 +69,11 @@ export const createAppTheme = (
         primary: { main: c.primary, dark: c.primaryDark },
         secondary: { main: c.primaryDark },
         warning: { main: c.warning },
-        // The site's colours follow 60-30-10: beige and white (60), olive (30), and this
-        // yellow (10), kept for the buttons that book a session.
-        accent: { main: c.accent, contrastText: c.onAccent },
         background: {
           default: mode === "light" ? c.wash : c.paper,
           paper: c.paper,
           wash: c.wash,
           panel: c.panel,
-          sun: c.sun,
         },
         text: { primary: c.text, secondary: c.textMuted },
         divider: c.line,

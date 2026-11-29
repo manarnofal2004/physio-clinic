@@ -43,7 +43,7 @@ export const HeroSection = () => {
             bottom: 0,
             insetInlineEnd: 0,
             width: "calc(100% + 28px)",
-            bgcolor: "background.sun",
+            bgcolor: "action.selected",
             clipPath: "url(#hero-wave)",
           }}
         />
@@ -109,13 +109,7 @@ export const HeroSection = () => {
           </Typography>
 
           <Stack className="hero-actions" direction="row" sx={{ mt: 5, gap: 1, flexWrap: "wrap" }}>
-            <Button
-              variant="contained"
-              color="accent"
-              size="large"
-              href="/#booking"
-              sx={{ px: 3.5, py: 1.25 }}
-            >
+            <Button variant="contained" size="large" href="/#booking" sx={{ px: 3.5, py: 1.25 }}>
               {t("landing.hero.book")}
             </Button>
             <Button size="large" href="/#how-it-works" sx={{ px: 2.5, py: 1.25 }}>
