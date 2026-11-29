@@ -5,7 +5,6 @@ import { ArrowLeft, ArrowRight, CircleCheck, Eye, EyeOff, Pencil, RotateCcw } fr
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
-import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { useNotify } from "@/components/notifications/useNotify";
@@ -13,6 +12,7 @@ import { useAuth } from "@/features/auth/useAuth";
 import { formatDay } from "@/features/reports/format";
 import { usePatient, usePatientMutations } from "./api";
 import { PatientDialog } from "./PatientDialog";
+import { PatientReports } from "./PatientReports";
 
 // One item of the profile: a small label above its value. "wide" takes the full row.
 export const Field = ({
@@ -52,8 +52,7 @@ export const Section = ({ title, children }: { title: string; children: ReactNod
   </Box>
 );
 
-// One patient: name and status at the top, then the profile and, from Phase 4, their
-// reports. Users with "edit patients" can edit the profile here.
+// One patient: name and status at the top, then the profile and their reports. Users with "edit patients" can edit the profile here.
 export const PatientDetailsPage = () => {
   const { id = "" } = useParams();
   const { pathname } = useLocation();
@@ -63,6 +62,7 @@ export const PatientDetailsPage = () => {
   const notify = useNotify();
   const { user } = useAuth();
   const canEdit = Boolean(user?.privileges.includes("patients.edit"));
+  const canReadReports = Boolean(user?.privileges.includes("reports.view"));
   const patient = usePatient(id);
   const [editing, setEditing] = useState(false);
   const [hiding, setHiding] = useState(false);
@@ -206,9 +206,15 @@ export const PatientDetailsPage = () => {
           </Box>
         </Section>
 
-        <Section title={t("patientsAdmin.reports")}>
-          <EmptyState title={t("patientsAdmin.reportsSoon")} />
-        </Section>
+        {/* Only for users who may read reports; the others would get "forbidden". */}
+        {canReadReports && (
+          <Section title={t("patientsAdmin.reports")}>
+            <PatientReports
+              patient={{ id: p.id, fullName: p.fullName }}
+              reportsPath={listPath.replace(/patients$/, "reports")}
+            />
+          </Section>
+        )}
       </Stack>
 
       {editing && (
