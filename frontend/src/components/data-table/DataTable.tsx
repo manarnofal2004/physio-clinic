@@ -16,11 +16,26 @@ import {
 } from "@mui/material";
 import type { Theme } from "@mui/material";
 
+// Hidden from the eye but still read by screen readers.
+const srOnly = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  margin: "-1px",
+  padding: 0,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+  border: 0,
+} as const;
+
 export type SortDirection = "asc" | "desc";
 
 export interface DataTableColumn<T> {
   id: string;
   header: ReactNode;
+  /** A name only screen readers hear, for a column with no visible header (the buttons). */
+  srHeader?: string;
   render: (row: T) => ReactNode;
   sortable?: boolean;
   align?: "left" | "center" | "right";
@@ -161,7 +176,12 @@ export function DataTable<T>({
                       {column.header}
                     </TableSortLabel>
                   ) : (
-                    column.header
+                    column.header ||
+                    (column.srHeader && (
+                      <Box component="span" sx={srOnly}>
+                        {column.srHeader}
+                      </Box>
+                    ))
                   )}
                 </TableCell>
               ))}

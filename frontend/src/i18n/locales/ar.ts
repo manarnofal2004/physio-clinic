@@ -283,6 +283,7 @@ export const ar: Translation = {
     fullName: "سَنَد للعلاج الطبيعي",
   },
   common: {
+    actions: "إجراءات",
     loading: "جارٍ التحميل",
   },
   nav: {
