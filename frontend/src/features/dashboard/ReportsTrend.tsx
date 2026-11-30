@@ -1,4 +1,11 @@
-import { Box, ToggleButton, ToggleButtonGroup, Typography, useTheme } from "@mui/material";
+import {
+  Box,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 import { BarChart } from "@mui/x-charts/BarChart";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -48,6 +55,8 @@ export const ReportsTrend = ({
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const shown = data.slice(-months);
+  // On phones twelve month names don't fit side by side, in either language.
+  const narrow = useMediaQuery(theme.breakpoints.down("sm"));
   const primary = theme.palette.primary.main;
   const honey = theme.palette.warning.main;
 
@@ -71,10 +80,12 @@ export const ReportsTrend = ({
               valueFormatter: (m: string, ctx) =>
                 monthLabel(m, i18n.language, ctx.location === "tooltip"),
               tickLabelStyle: { fontSize: 12 },
-              // Arabic month names are long: over a year, every other month (always
-              // including this one) so they never overlap.
+              // Arabic month names are long, and phones are narrow: over a year, every
+              // other month (always including this one) so they never overlap.
               tickLabelInterval: (_: string, index: number) =>
-                months === 6 || i18n.language !== "ar" || (shown.length - 1 - index) % 2 === 0,
+                months === 6 ||
+                (i18n.language !== "ar" && !narrow) ||
+                (shown.length - 1 - index) % 2 === 0,
               disableLine: true,
               disableTicks: true,
               colorMap: {
