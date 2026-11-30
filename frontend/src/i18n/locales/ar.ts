@@ -101,6 +101,7 @@ export const ar: Translation = {
     retry: "حاول مرة أخرى",
     files: {
       title: "الملفات",
+      none: "لا يوجد",
       drop: "اسحب الصور أو ملفات PDF هنا، أو اضغط للاختيار",
       rules: "حتى 5 ملفات، JPEG أو PNG أو WebP أو PDF، 5 ميغا لكل ملف",
       full: "5 ملفات هي الحد الأقصى للتقرير",

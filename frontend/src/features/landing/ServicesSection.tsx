@@ -46,13 +46,23 @@ export const ServicesSection = () => {
     `landing.services.${id}${suffix}` as `landing.services.${ServiceKey}`;
   const service = services[selected] ?? FIRST;
 
+  // Picks a service and, on phones where the tabs scroll sideways, brings its tab into view.
+  const choose = (index: number) => {
+    setSelected(index);
+    tabRefs.current[index]?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  };
+
   // Arrow keys move between tabs (left/right swap meaning in Arabic).
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
     const next = (selected + (isRtl ? -step : step) + services.length) % services.length;
-    setSelected(next);
+    choose(next);
     tabRefs.current[next]?.focus();
   };
 
@@ -84,9 +94,15 @@ export const ServicesSection = () => {
           gap: 0.5,
           // Leaves a straight stretch between the panel's round corner and the first
           // tab's curve, so the two curves never touch.
-          px: { xs: 4, md: 9 },
+          px: { xs: 3, md: 9 },
           overflowX: "auto",
           scrollbarWidth: "none",
+          // Phones: the tabs scroll sideways; the far end fades out so it is clear there
+          // are more services than fit.
+          maskImage: {
+            xs: `linear-gradient(to ${isRtl ? "left" : "right"}, black 80%, transparent)`,
+            md: "none",
+          },
         }}
       >
         {services.map((item, index) => {
@@ -102,7 +118,7 @@ export const ServicesSection = () => {
               aria-selected={isSelected}
               aria-controls="service-panel"
               tabIndex={isSelected ? 0 : -1}
-              onClick={() => setSelected(index)}
+              onClick={() => choose(index)}
               sx={{
                 position: "relative",
                 flexShrink: 0,

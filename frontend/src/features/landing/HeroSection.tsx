@@ -151,6 +151,23 @@ export const HeroSection = () => {
           </Box>
         </Box>
       </Box>
+
+      {/* Phones: the photo under the text, with rounded corners instead of the wave. */}
+      <Box sx={{ display: { xs: "block", md: "none" }, px: 2, pb: 6, mt: -3 }}>
+        <Box
+          component="img"
+          src="/images/hero.webp"
+          alt=""
+          sx={{
+            display: "block",
+            width: "100%",
+            height: 240,
+            objectFit: "cover",
+            objectPosition: "20% 50%",
+            borderRadius: 4,
+          }}
+        />
+      </Box>
     </Box>
   );
 };
