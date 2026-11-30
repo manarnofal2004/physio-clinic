@@ -485,7 +485,6 @@ export const ar: Translation = {
       phone: "+970 59 000 0000",
       emailLabel: "البريد الإلكتروني",
       email: "info@sanad-clinic.ps",
-      hoursLabel: "ساعات العمل",
       hours: "الأحد إلى الخميس، 8 صباحاً حتى 7 مساءً",
       closed: "مغلق يومي الجمعة والسبت",
       call: "اتصل بالعيادة",
@@ -543,7 +542,6 @@ export const ar: Translation = {
     progress: {
       title: "كيف حال المرضى",
       subtitle: "التقدّم المسجّل في كل تقرير",
-      headline: "من التقارير تُظهر تحسّناً",
       empty: "لا توجد تقارير بعد",
     },
     recent: {
@@ -593,7 +591,6 @@ export const ar: Translation = {
     phone: "رقم الهاتف",
     age: "العمر",
     date: "اليوم",
-    time: "الوقت",
     notes: "ملاحظات (اختياري)",
     submit: "إرسال طلب الحجز",
     chooseDay: "اختر اليوم",
@@ -648,7 +645,6 @@ export const ar: Translation = {
     welcome: "أهلاً بعودتك",
     noAccount: "جئت لتحجز جلسة؟ لا تحتاج إلى حساب.",
     bookLink: "احجز جلسة",
-    photoAlt: "مدخل عيادة سَنَد",
     errors: {
       invalidEmail: "أدخل بريداً إلكترونياً صحيحاً.",
       passwordRequired: "أدخل كلمة المرور.",

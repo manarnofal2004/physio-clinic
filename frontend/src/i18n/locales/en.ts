@@ -493,7 +493,6 @@ export const en = {
       phone: "+970 59 000 0000",
       emailLabel: "Email",
       email: "info@sanad-clinic.ps",
-      hoursLabel: "Opening hours",
       hours: "Sunday–Thursday, 8:00–19:00",
       closed: "Closed on Friday and Saturday",
       call: "Call the clinic",
@@ -551,7 +550,6 @@ export const en = {
     progress: {
       title: "How patients are doing",
       subtitle: "The progress noted in each report",
-      headline: "of reports show improvement",
       empty: "No reports yet",
     },
     recent: {
@@ -601,7 +599,6 @@ export const en = {
     phone: "Phone number",
     age: "Age",
     date: "Day",
-    time: "Time",
     notes: "Notes (optional)",
     submit: "Send booking request",
     pickDayFirst: "Choose a day first",
@@ -657,7 +654,6 @@ export const en = {
     welcome: "Welcome back",
     noAccount: "Here to book a session? No account needed.",
     bookLink: "Book a session",
-    photoAlt: "The entrance of Sanad clinic",
     errors: {
       invalidEmail: "Enter a valid email address.",
       passwordRequired: "Enter your password.",
