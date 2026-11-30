@@ -198,6 +198,7 @@ describe("patients: hiding", () => {
 
     const therapistList = await api.get("/api/patients").set(bearer(therapist.token));
     const therapistGet = await api.get(`/api/patients/${patient.id}`).set(bearer(therapist.token));
+    const adminList = await api.get("/api/patients").set(bearer(admin.token));
     const adminHidden = await api.get("/api/patients?hidden=true").set(bearer(admin.token));
     const therapistFilter = await api.get("/api/patients?hidden=true").set(bearer(therapist.token));
 
@@ -205,6 +206,7 @@ describe("patients: hiding", () => {
     expect(byAdmin.body.data.isHidden).toBe(true);
     expect(therapistList.body.meta.total).toBe(0);
     expect(therapistGet.status).toBe(404);
+    expect(adminList.body.meta.total).toBe(0);
     expect(adminHidden.body.meta.total).toBe(1);
     expect(therapistFilter.status).toBe(403);
   });
