@@ -377,6 +377,7 @@ export interface TodayOverview {
 // GET /reservations/reschedules?date=YYYY-MM-DD, needs "reservations.view".
 export interface RescheduleNews {
   reservationId: string;
+  fullName: string;
   previousScheduledAt: string;
   scheduledAt: string;
   rescheduledAt: string;

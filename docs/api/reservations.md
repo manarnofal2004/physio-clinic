@@ -177,7 +177,7 @@ PUT /api/reservations/6730e1...
 
 ```
 GET /api/reservations/reschedules?date=2026-11-02
-→ [{ "reservationId": "6730e1...", "previousScheduledAt": "...", "scheduledAt": "...", "rescheduledAt": "..." }]
+→ [{ "reservationId": "6730e1...", "fullName": "Sara Odeh", "previousScheduledAt": "...", "scheduledAt": "...", "rescheduledAt": "..." }]
 ```
 
 Reservations moved on that day, for the staff "rescheduling news" component.

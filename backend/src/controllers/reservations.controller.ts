@@ -59,6 +59,7 @@ export const listReschedules: RequestHandler = async (req, res) => {
     res,
     moved.map((r) => ({
       reservationId: r.id as string,
+      fullName: r.fullName,
       previousScheduledAt: r.previousScheduledAt,
       scheduledAt: r.scheduledAt,
       rescheduledAt: r.rescheduledAt,
