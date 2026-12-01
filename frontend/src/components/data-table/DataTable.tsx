@@ -15,19 +15,7 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import type { Theme } from "@mui/material";
-
-// Hidden from the eye but still read by screen readers.
-const srOnly = {
-  position: "absolute",
-  width: "1px",
-  height: "1px",
-  margin: "-1px",
-  padding: 0,
-  overflow: "hidden",
-  clip: "rect(0 0 0 0)",
-  whiteSpace: "nowrap",
-  border: 0,
-} as const;
+import { srOnly } from "@/lib/srOnly";
 
 export type SortDirection = "asc" | "desc";
 
