@@ -59,7 +59,7 @@ export const ReservationsPage = () => {
         );
       },
     });
-  
+
   // Anything other than the default "from today on".
   const filtered = Boolean(
     filter.status || filter.therapistId || filter.to || filter.from !== today,
