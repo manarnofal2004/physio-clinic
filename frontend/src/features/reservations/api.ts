@@ -74,5 +74,11 @@ export const useReservationMutations = () => {
         (await apiClient.put<ApiSuccess<Reservation>>(`/reservations/${id}`, input)).data.data,
       onSettled,
     }),
+    // A physiotherapist takes a pending request: it becomes their accepted session.
+    take: useMutation({
+      mutationFn: async (id: string) =>
+        (await apiClient.post<ApiSuccess<Reservation>>(`/reservations/${id}/take`, {})).data.data,
+      onSettled,
+    }),
   };
 };
