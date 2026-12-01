@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Box, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import { Box, Button, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { RESERVATION_STATUSES, type Reservation, type ReservationStatus } from "@shared/api-types";
 import { DataTable, type DataTableColumn } from "@/components/data-table/DataTable";
@@ -12,7 +12,8 @@ import { useNotify } from "@/components/notifications/useNotify";
 import { useAuth } from "@/features/auth/useAuth";
 import { clinicDay, clinicTime } from "@/features/dashboard/format";
 import { useTherapistOptions } from "@/features/users/api";
-import { useReservations, type ReservationsFilter } from "./api";
+import { ApiError } from "@/lib/api/apiError";
+import { useReservationMutations, useReservations, type ReservationsFilter } from "./api";
 import { ManageReservationDialog } from "./ManageReservationDialog";
 import { sessionDay } from "./format";
 import { ReservationStatusChip } from "./ReservationStatusChip";
@@ -37,6 +38,28 @@ export const ReservationsPage = () => {
   // Only staff who may accept, decline and reschedule can open a reservation.
   const canManage = Boolean(user?.privileges.includes("reservations.manage"));
   const [managing, setManaging] = useState<Reservation | null>(null);
+  // A physiotherapist with the privilege takes pending requests for themselves. The
+  // admin has every privilege but isn't a physiotherapist, so they assign one instead.
+  const canTake = user?.role === "therapist" && user.privileges.includes("reservations.take");
+  const { take } = useReservationMutations();
+
+  const takeIt = (r: Reservation) =>
+    take.mutate(r.id, {
+      onSuccess: () => notify.success(t("reservationsAdmin.taken")),
+      onError: (error) => {
+        const code = error instanceof ApiError ? error.code : null;
+        notify.error(
+          t(
+            code === "SLOT_UNAVAILABLE"
+              ? "reservationsAdmin.errors.busy"
+              : code === "CONFLICT"
+                ? "reservationsAdmin.errors.conflict"
+                : "reservationsAdmin.errors.failed",
+          ),
+        );
+      },
+    });
+  
   // Anything other than the default "from today on".
   const filtered = Boolean(
     filter.status || filter.therapistId || filter.to || filter.from !== today,
@@ -102,6 +125,32 @@ export const ReservationsPage = () => {
       header: t("reservationsAdmin.statusLabel"),
       render: (r) => <ReservationStatusChip status={r.status} />,
     },
+    // Only a physiotherapist who may take requests gets this column.
+    ...(canTake
+      ? [
+          {
+            id: "take",
+            header: "",
+            align: "right" as const,
+            render: (r: Reservation) =>
+              r.status === "pending" ? (
+                <Button
+                  size="small"
+                  variant="outlined"
+                  loading={take.isPending && take.variables === r.id}
+                  disabled={take.isPending && take.variables !== r.id}
+                  onClick={(e) => {
+                    // Taking it shouldn't also count as a click on the row.
+                    e.stopPropagation();
+                    takeIt(r);
+                  }}
+                >
+                  {t("reservationsAdmin.take")}
+                </Button>
+              ) : null,
+          },
+        ]
+      : []),
   ];
 
   return (
