@@ -23,7 +23,7 @@ const dayName = (date: string, language: string) =>
 export const AvailabilitySection = () => {
   const { t, i18n } = useTranslation();
   const today = useTodayOverview();
-  const slots = useAvailability(today.data?.date ?? "");
+  const slots = useAvailability(today.data?.date ?? "", true);
   const dateOptions = useDateOptions();
 
   let content;
@@ -71,11 +71,22 @@ export const AvailabilitySection = () => {
           </Button>
         </Box>
       );
+    } else if (slots.isPending) {
+      // Without the free times every time would look booked, so wait for them too.
+      content = <LoadingState label={t("common.loading")} minHeight={160} />;
+    } else if (slots.isError) {
+      content = (
+        <ErrorState
+          title={t("availability.slotsFailed")}
+          retryLabel={t("availability.retry")}
+          onRetry={() => void slots.refetch()}
+        />
+      );
     } else {
       content = (
         <DayPage
           overview={o}
-          slots={slots.data?.slots ?? []}
+          slots={slots.data.slots}
           title={t("availability.pageTitle", { day: dayName(o.date, i18n.language) })}
           note={
             left > 0 ? t("availability.freeToday", { count: left }) : t("availability.fullToday")

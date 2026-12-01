@@ -576,8 +576,8 @@ export const en = {
   availability: {
     title: "Today at the clinic",
     intro: "Today's page of our appointment book. Free times can be booked straight away.",
-    // English lists every plural form too (it only uses _one and _other).
-    freeToday_zero: "No free times left today",
+    // English lists every plural form too (it only uses _one and _other). No _zero:
+    // these two are only used with a count above 0.
     freeToday_one: "One free time left today",
     freeToday_two: "{{count}} free times left today",
     freeToday_few: "{{count}} free times left today",
@@ -586,7 +586,6 @@ export const en = {
     fullToday: "Today is fully booked",
     noneToday: "No free times left today",
     nextDay: "The next open day is {{day}}.",
-    running_zero: "No session running right now",
     running_one: "One session running now",
     running_two: "{{count}} sessions running now",
     running_few: "{{count}} sessions running now",
@@ -598,12 +597,9 @@ export const en = {
     pageLabel: "Today's times, hour by hour",
     tapHint: "Tap a free time and it is filled in on the booking form below.",
     bookAt: "Book {{time}} today",
-    taken: "{{time}}, booked",
-    states: {
-      done: "Done",
-      running: "Running now",
-      upcoming: "Coming up",
-    },
+    taken: "booked",
+    unavailable: "not available",
+    slotsFailed: "We couldn't load today's free times.",
     loadFailed: "We couldn't load today's sessions.",
     retry: "Try again",
     bookCta: "Book a free time",

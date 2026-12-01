@@ -14,6 +14,17 @@ const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => FIRST
 const QUARTERS = [0, 15, 30, 45];
 const DAY_MINUTES = (LAST_HOUR + 1 - FIRST_HOUR) * 60;
 
+// Hidden from the eye but read by screen readers (a plain Box's aria-label is not).
+const srOnly = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  margin: "-1px",
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+} as const;
+
 const hhmm = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
@@ -46,8 +57,8 @@ const PenCircle = () => (
 );
 
 // Today as a page of the clinic's appointment book: a row for each hour with its
-// quarter hours written in by hand. Booked times are struck through, times that have
-// passed are faded, and free ones can be tapped: that fills in the booking form below
+// quarter hours written in by hand. Times inside a session are struck through, other
+// times that can't be booked and times that have passed are faded, and free ones can be tapped: that fills in the booking form below
 // with today and that time. The nearest free time is circled, and a dashed line marks now.
 export const DayPage = ({
   overview,
@@ -72,6 +83,15 @@ export const DayPage = ({
     slots.filter((s) => s.scheduledAt > overview.now).map((s) => [s.time, s] as const),
   );
   const nearest = [...free.keys()].sort()[0];
+  // Times inside a real session. A time can also be unavailable for other reasons
+  // (too close to a session, or no physiotherapist working then): those are only faded,
+  // so the day does not look fuller than it is.
+  const sessions = overview.sessions.map((x) => ({
+    start: clinicMinutes(x.startsAt),
+    end: clinicMinutes(x.endsAt),
+  }));
+  const inSession = (minutes: number) =>
+    sessions.some((x) => x.start <= minutes && minutes < x.end);
   const nowTop = ((now - FIRST_HOUR * 60) / DAY_MINUTES) * 100;
   const showNow = nowTop > 0 && nowTop < 100;
   const running =
@@ -240,17 +260,17 @@ export const DayPage = ({
                     </Box>
                   );
                 }
+                const booked = !past && inSession(minutes);
                 return (
                   <Box
                     key={q}
-                    aria-label={past ? undefined : t("availability.taken", { time })}
                     sx={{
                       display: "flex",
                       justifyContent: "center",
                       color: "text.secondary",
-                      opacity: past ? 0.35 : 0.7,
-                      // Booked: struck through in pen.
-                      ...(!past && {
+                      opacity: past ? 0.35 : booked ? 0.7 : 0.45,
+                      // In a session: struck through in pen.
+                      ...(booked && {
                         "& span": {
                           textDecoration: "line-through",
                           textDecorationThickness: "2px",
@@ -260,6 +280,12 @@ export const DayPage = ({
                     }}
                   >
                     {text}
+                    {!past && (
+                      <Box component="span" sx={srOnly}>
+                        {", "}
+                        {t(booked ? "availability.taken" : "availability.unavailable")}
+                      </Box>
+                    )}
                   </Box>
                 );
               })}
