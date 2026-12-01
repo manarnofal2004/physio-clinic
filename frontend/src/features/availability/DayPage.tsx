@@ -1,6 +1,7 @@
 import { Box, ButtonBase, Typography, useTheme } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { Slot, TodayOverview } from "@shared/api-types";
+import { srOnly } from "@/features/dashboard/format";
 import { pickSlot } from "@/features/booking/pickSlot";
 import { clinicMinutes, clinicTime } from "./clinicTime";
 
@@ -13,17 +14,6 @@ const LAST_START = 18 * 60 + 15;
 const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => FIRST_HOUR + i);
 const QUARTERS = [0, 15, 30, 45];
 const DAY_MINUTES = (LAST_HOUR + 1 - FIRST_HOUR) * 60;
-
-// Hidden from the eye but read by screen readers (a plain Box's aria-label is not).
-const srOnly = {
-  position: "absolute",
-  width: "1px",
-  height: "1px",
-  margin: "-1px",
-  overflow: "hidden",
-  clip: "rect(0 0 0 0)",
-  whiteSpace: "nowrap",
-} as const;
 
 const hhmm = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
