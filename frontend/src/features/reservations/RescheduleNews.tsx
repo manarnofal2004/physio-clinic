@@ -10,17 +10,26 @@ import {
   useTheme,
 } from "@mui/material";
 import dayjs from "dayjs";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { clinicDay, clinicTime } from "@/features/dashboard/format";
+import { clinicDay, clinicTime, srOnly } from "@/features/dashboard/format";
 import { useRescheduleNews } from "./api";
-import { sessionDay } from "./format";
 
 // A clinic day ("YYYY-MM-DD") moved by a number of days. dayjs reads the text as a
 // plain date, so no time zone gets in the way.
 const shiftDay = (day: string, days: number) => dayjs(day).add(days, "day").format("YYYY-MM-DD");
+
+// "Sun 6 Dec" for the clinic day a moment falls on. No year: the news is about days
+// close to today.
+const shortDay = (iso: string, language: string) =>
+  new Intl.DateTimeFormat(language === "ar" ? "ar-u-nu-latn" : "en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "Asia/Hebron",
+  }).format(new Date(iso));
 
 // Staff news: the sessions that were moved to another time on one day, with arrows
 // to look at earlier days. Nothing can be moved in the future, so it stops at today.
@@ -31,12 +40,13 @@ export const RescheduleNews = () => {
   const [day, setDay] = useState(today);
   const news = useRescheduleNews(day);
 
-  const when = (iso: string) => `${sessionDay(iso, i18n.language)} · ${clinicTime(iso)}`;
+  const when = (iso: string) => `${shortDay(iso, i18n.language)} ${clinicTime(iso)}`;
 
-  // The arrows point the way the page reads: "previous" points left in English and
-  // right in Arabic.
+  // Arrows point the way the page reads: "previous" and "back" point left in English
+  // and right in Arabic.
   const PrevIcon = rtl ? ChevronRight : ChevronLeft;
   const NextIcon = rtl ? ChevronLeft : ChevronRight;
+  const MovedIcon = rtl ? ArrowLeft : ArrowRight;
 
   let body;
   if (news.isPending) {
@@ -57,22 +67,64 @@ export const RescheduleNews = () => {
     );
   } else {
     body = (
-      <Stack component="ul" spacing={1.5} sx={{ listStyle: "none", m: 0, p: 0 }}>
-        {news.data.map((n) => (
-          <Box component="li" key={n.reservationId}>
-            <Typography sx={{ fontWeight: 600 }}>{n.fullName}</Typography>
-            <Typography variant="body2">
-              {t("reservationsAdmin.news.moved", {
-                from: when(n.previousScheduledAt),
-                to: when(n.scheduledAt),
-              })}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {t("reservationsAdmin.news.movedAt", { time: clinicTime(n.rescheduledAt) })}
-            </Typography>
-          </Box>
-        ))}
-      </Stack>
+      <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+        {news.data.map((n) => {
+          // Moved within the same day: name the day once, then only the times.
+          const sameDay = clinicDay(n.previousScheduledAt) === clinicDay(n.scheduledAt);
+          const before = sameDay ? clinicTime(n.previousScheduledAt) : when(n.previousScheduledAt);
+          const after = sameDay ? clinicTime(n.scheduledAt) : when(n.scheduledAt);
+
+          return (
+            <Box
+              component="li"
+              key={n.reservationId}
+              sx={{ py: 1.5, "&:not(:first-of-type)": { borderTop: 1, borderColor: "divider" } }}
+            >
+              <Stack
+                direction="row"
+                spacing={2}
+                sx={{ justifyContent: "space-between", alignItems: "baseline" }}
+              >
+                <Typography sx={{ fontWeight: 600 }}>{n.fullName}</Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>
+                  {t("reservationsAdmin.news.movedAt", { time: clinicTime(n.rescheduledAt) })}
+                </Typography>
+              </Stack>
+
+              {/* Screen readers get one clear sentence; the line below is for the eyes. */}
+              <Box component="span" sx={srOnly}>
+                {t("reservationsAdmin.news.moved", {
+                  from: when(n.previousScheduledAt),
+                  to: when(n.scheduledAt),
+                })}
+              </Box>
+              <Stack
+                aria-hidden
+                direction="row"
+                spacing={1}
+                sx={{ alignItems: "center", flexWrap: "wrap", mt: 0.5 }}
+              >
+                {sameDay && (
+                  <Typography variant="body2" color="text.secondary">
+                    {shortDay(n.scheduledAt, i18n.language)}
+                  </Typography>
+                )}
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ textDecoration: "line-through" }}
+                >
+                  {before}
+                </Typography>
+                <MovedIcon size={16} />
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  {after}
+                </Typography>
+              </Stack>
+            </Box>
+          );
+        })}
+      </Box>
     );
   }
 
@@ -81,7 +133,7 @@ export const RescheduleNews = () => {
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={1}
-        sx={{ justifyContent: "space-between", alignItems: { sm: "center" }, mb: 1.5 }}
+        sx={{ justifyContent: "space-between", alignItems: { sm: "center" }, mb: 1 }}
       >
         <Box>
           <Typography component="h2" variant="h6">
@@ -92,18 +144,20 @@ export const RescheduleNews = () => {
           </Typography>
         </Box>
 
-        {/* The day switcher */}
+        {/* The day switcher. The icons take the button's colour (currentColor), so a
+            disabled button greys out its arrow too. */}
         <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
           <Tooltip title={t("reservationsAdmin.news.previousDay")}>
             <IconButton
               aria-label={t("reservationsAdmin.news.previousDay")}
               onClick={() => setDay(shiftDay(day, -1))}
+              sx={{ color: "warning.main" }}
             >
-              <PrevIcon />
+              <PrevIcon color="currentColor" />
             </IconButton>
           </Tooltip>
-          <Typography sx={{ minWidth: 130, textAlign: "center", fontWeight: 600 }}>
-            {sessionDay(`${day}T12:00:00Z`, i18n.language)}
+          <Typography sx={{ minWidth: 100, textAlign: "center", fontWeight: 600 }}>
+            {shortDay(`${day}T12:00:00Z`, i18n.language)}
           </Typography>
           <Tooltip title={t("reservationsAdmin.news.nextDay")}>
             {/* A disabled button can't show a tooltip, so the span holds it. */}
@@ -112,8 +166,9 @@ export const RescheduleNews = () => {
                 aria-label={t("reservationsAdmin.news.nextDay")}
                 onClick={() => setDay(shiftDay(day, 1))}
                 disabled={day >= today}
+                sx={{ color: "warning.main" }}
               >
-                <NextIcon />
+                <NextIcon color="currentColor" />
               </IconButton>
             </span>
           </Tooltip>
