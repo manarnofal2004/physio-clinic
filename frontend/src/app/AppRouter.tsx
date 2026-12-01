@@ -33,6 +33,7 @@ const readyPages: Record<string, ReactNode> = {
   "/therapist/reports": <ReportsPage />,
   "/therapist/patients": <PatientsPage />,
   "/therapist/banners": <BannersPage />,
+  "/therapist/reservations": <ReservationsPage />,
 };
 
 // Admin pages that are built ("/admin" is the dashboard).

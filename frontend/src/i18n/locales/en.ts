@@ -163,6 +163,7 @@ export const en = {
       therapist: "Choose the physiotherapist who will see this patient.",
       time: "Choose a new time for this session.",
       slotUnavailable: "This time is no longer free. Pick another time or physiotherapist.",
+      busy: "You already have a session then, or you don't work at this time.",
       conflict: "Someone else changed this reservation. The list has been refreshed.",
       failed: "Something went wrong. Please try again.",
     },
