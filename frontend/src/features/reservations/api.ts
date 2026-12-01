@@ -66,6 +66,7 @@ export const useReservationMutations = () => {
       queryClient.invalidateQueries({ queryKey: RESERVATIONS_KEY }),
       queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
       queryClient.invalidateQueries({ queryKey: ["therapists", "free"] }),
+      queryClient.invalidateQueries({ queryKey: ["public", "reservations"] }),
     ]);
   return {
     update: useMutation({
