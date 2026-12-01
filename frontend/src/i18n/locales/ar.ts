@@ -364,6 +364,13 @@ export const ar: Translation = {
       report: "تعذّر العثور على هذا التقرير.",
       reservations: "تعذّر تحميل حجوزاتك.",
     },
+    movedAlert: {
+      title: "تغييرات على جلساتك",
+      hint: "نقلت العيادة جلسة أو أكثر من جلساتك إلى موعد جديد.",
+      item: "أصبحت {{to}} بدلاً من {{from}}",
+      seeAll: "عرض حجوزاتي",
+      gotIt: "حسناً",
+    },
   },
   settings: {
     lightMode: "التبديل إلى الوضع الفاتح",
