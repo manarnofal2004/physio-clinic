@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Box,
   ButtonBase,
@@ -25,7 +25,7 @@ import { useReservations } from "./api";
 const OPEN = 8 * 60; // the clinic opens at 08:00
 const CLOSE = 19 * 60; // and closes at 19:00
 const SESSION = 45; // minutes
-const ROW = 20; // pixels for a quarter of an hour
+const ROW = 16; // pixels for a quarter of an hour
 const GUTTER = 64; // the hours column
 const px = (minutes: number) => ((minutes - OPEN) / 15) * ROW;
 const HOURS = Array.from({ length: (CLOSE - OPEN) / 60 }, (_, i) => OPEN / 60 + i);
@@ -37,9 +37,9 @@ const hhmm = (m: number) =>
 type Kind = "first" | "patient" | "moved" | "waiting";
 const KINDS: Kind[] = ["first", "patient", "moved", "waiting"];
 const TONES: Record<Exclude<Kind, "waiting">, { fill: string; ink: string; night: string }> = {
-  first: { fill: "#dfe8cc", ink: "#33461a", night: "#a9c27a" }, // olive: booked from the site
-  patient: { fill: "#d3e5e0", ink: "#1f403a", night: "#8fc3b8" }, // sage: a patient's own booking
-  moved: { fill: "#f0d9cf", ink: "#5c3022", night: "#dba18c" }, // clay: moved by the clinic
+  first: { fill: "#c4d8a0", ink: "#2c3d14", night: "#a9c27a" }, // olive: booked from the site
+  patient: { fill: "#a9d3c6", ink: "#15362f", night: "#8fc3b8" }, // sage: a patient's own booking
+  moved: { fill: "#e9b8a2", ink: "#4e2416", night: "#dba18c" }, // clay: moved by the clinic
 };
 const kindOf = (r: Reservation): Kind =>
   r.status === "pending"
@@ -53,7 +53,7 @@ const toneOf = (kind: Kind, theme: Theme) => {
   const light = theme.palette.mode === "light";
   if (kind === "waiting")
     return {
-      bg: light ? "#fbf1dc" : alpha(theme.palette.warning.main, 0.12),
+      bg: light ? "#f6dfa8" : alpha(theme.palette.warning.main, 0.16),
       ink: theme.palette.warning.dark,
       edge: theme.palette.warning.main,
     };
@@ -242,6 +242,18 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
   const nowOpen = nowMinutes > OPEN && nowMinutes < CLOSE;
   const height = px(CLOSE);
 
+  // When a day or week opens, scroll to the first session (or to now on today), so
+  // the busy part is in view without scrolling by hand.
+  const scroller = useRef<HTMLDivElement>(null);
+  const firstStart = Math.min(
+    ...columns.flatMap((c) => c.items.map((r) => clinicMinutes(r.scheduledAt))),
+    nowOpen && (mode === "day" ? day === today : true) ? nowMinutes : CLOSE,
+  );
+  const scrollTo = firstStart < CLOSE ? Math.max(0, px(firstStart) - ROW * 2) : 0;
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: scrollTo, behavior: "smooth" });
+  }, [scrollTo, day, mode, person?.id]);
+
   const counts = KINDS.map((k) => ({
     kind: k,
     count: sessions.filter(
@@ -263,7 +275,15 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
     grid = <EmptyState title={t("reservationsAdmin.calendar.closed")} />;
   else
     grid = (
-      <Box sx={{ overflowX: "auto" }}>
+      // The calendar scrolls inside its own frame, so the page itself doesn't: the
+      // heads stay at the top and the hours at the side.
+      <Box
+        ref={scroller}
+        sx={{
+          overflow: "auto",
+          maxHeight: { xs: "70svh", md: "max(260px, calc(100svh - 420px))" },
+        }}
+      >
         <Box
           sx={{
             display: "grid",
@@ -275,7 +295,8 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
             sx={{
               position: "sticky",
               insetInlineStart: 0,
-              zIndex: 2,
+              top: 0,
+              zIndex: 4,
               bgcolor: "background.paper",
               borderBottom: `1px solid ${line}`,
             }}
@@ -284,8 +305,12 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
             <Box
               key={col.key}
               sx={{
-                px: 1.5,
-                py: 1.25,
+                position: "sticky",
+                top: 0,
+                zIndex: 3,
+                bgcolor: "background.paper",
+                px: 1.25,
+                py: 0.75,
                 borderBottom: `1px solid ${line}`,
                 borderInlineStart: `1px solid ${line}`,
                 minWidth: 0,
@@ -394,8 +419,8 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
                         textAlign: "start",
                         overflow: "hidden",
                         borderRadius: "6px",
-                        px: 1,
-                        py: 0.5,
+                        px: 0.75,
+                        py: 0.25,
                         bgcolor: tone.bg,
                         color: tone.ink,
                         border: kind === "waiting" ? "1.5px dashed" : "1px solid",
@@ -413,9 +438,9 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
                       <Typography
                         noWrap
                         sx={{
-                          fontSize: "0.72rem",
+                          fontSize: "0.68rem",
                           fontWeight: 700,
-                          lineHeight: 1.3,
+                          lineHeight: 1.25,
                           maxWidth: "100%",
                         }}
                       >
@@ -424,19 +449,13 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
                       <Typography
                         noWrap
                         sx={{
-                          fontSize: "0.85rem",
+                          fontSize: "0.8rem",
                           fontWeight: 600,
-                          lineHeight: 1.3,
+                          lineHeight: 1.25,
                           maxWidth: "100%",
                         }}
                       >
                         {r.fullName}
-                      </Typography>
-                      <Typography
-                        noWrap
-                        sx={{ fontSize: "0.7rem", lineHeight: 1.3, opacity: 0.8, maxWidth: "100%" }}
-                      >
-                        {t(`reservationsAdmin.calendar.kinds.${kind}`)}
                       </Typography>
                     </ButtonBase>
                   );
@@ -509,7 +528,7 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
           flexWrap: "wrap",
           gap: 2,
           px: { xs: 2, md: 3 },
-          py: 2.25,
+          py: 1.5,
           borderBottom: 1,
           borderColor: "divider",
         }}
@@ -524,7 +543,7 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
             component="h2"
             sx={{
               fontFamily: '"Redaction", "Amiri", serif',
-              fontSize: { xs: "1.6rem", md: "2rem" },
+              fontSize: { xs: "1.4rem", md: "1.6rem" },
               lineHeight: 1.1,
               color: "primary.dark",
             }}

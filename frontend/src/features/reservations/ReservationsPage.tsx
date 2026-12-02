@@ -172,8 +172,6 @@ export const ReservationsPage = () => {
     <Box sx={{ maxWidth: 1100 }}>
       <PageHeader title={t("reservationsAdmin.title")} subtitle={t("reservationsAdmin.subtitle")} />
 
-      <RescheduleNews />
-
       <ToggleButtonGroup
         exclusive
         size="small"
@@ -192,6 +190,9 @@ export const ReservationsPage = () => {
         </ToggleButton>
       </ToggleButtonGroup>
 
+      {/* The calendar already shows moved sessions in their own colour, so the news is
+          only above the list. */}
+      {view === "list" && <RescheduleNews />}
       {view === "calendar" ? (
         <CalendarView
           therapists={therapists.data ?? []}
