@@ -14,6 +14,12 @@ const HONEY = "FF9A6B1F";
 const INK = "FF2B2B2B";
 const MUTED = "FF6B6B6B";
 
+// How many lines a wrapped text takes in a column this wide (in characters).
+const linesIn = (text: string, width: number) =>
+  text
+    .split("\n")
+    .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / (width - 2))), 0);
+
 export interface SheetColumn<T> {
   header: string;
   width: number; // in Excel's character units
@@ -75,15 +81,16 @@ export async function toXlsx<T>({ title, subtitle, rows, columns }: Sheet<T>): P
   rows.forEach((row, r) => {
     const line = sheet.getRow(HEADER_ROW + 1 + r);
     // Excel doesn't grow a row for wrapped text by itself, so make room for the
-    // longest wrapped cell: about one line per column width of characters.
+    // longest wrapped cell: each written line counts, and a long one takes about one
+    // line per column width of characters. 409 is the tallest row Excel allows.
     const lines = Math.max(
       1,
       ...columns.map((c) => {
         const value = c.value(row);
-        return c.wrap && typeof value === "string" ? Math.ceil(value.length / (c.width - 2)) : 1;
+        return c.wrap && typeof value === "string" ? linesIn(value, c.width) : 1;
       }),
     );
-    line.height = Math.max(22, lines * 15 + 7);
+    line.height = Math.min(409, Math.max(22, lines * 15 + 7));
     const shaded = r % 2 === 1;
     columns.forEach((c, i) => {
       const cell = line.getCell(i + 1);
