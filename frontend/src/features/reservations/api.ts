@@ -41,6 +41,8 @@ export const useReservations = (filter: ReservationsFilter) =>
       (await apiClient.get<ApiPaginated<Reservation>>("/reservations", { params: params(filter) }))
         .data,
     placeholderData: keepPreviousData,
+    // From after To can't match anything, so don't ask: the last list stays on screen.
+    enabled: !(filter.from && filter.to && filter.from > filter.to),
   });
 
 // Active physiotherapists who are free for a whole session at that moment. The

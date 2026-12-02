@@ -43,6 +43,8 @@ export const useReports = (filter: ReportsFilter) =>
         })
       ).data,
     placeholderData: keepPreviousData,
+    // From after To can't match anything, so don't ask: the last list stays on screen.
+    enabled: !(filter.from && filter.to && filter.from > filter.to),
   });
 
 export const useReport = (id: string) =>
