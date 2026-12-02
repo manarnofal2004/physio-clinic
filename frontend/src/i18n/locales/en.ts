@@ -7,7 +7,6 @@ export const en = {
     add: "Add a patient",
     edit: "Edit patient",
     editAction: "Edit",
-    export: "Export CSV",
     search: "Search by name, phone or condition",
     allStatuses: "All",
     showHidden: "Hidden patients",
@@ -73,7 +72,6 @@ export const en = {
     deleteAction: "Delete",
     deleteTitle: "Delete this report?",
     deleteMessage: "The report and its files will be deleted. This cannot be undone.",
-    export: "Export CSV",
     search: "Search by patient, diagnosis or plan",
     allProgress: "All",
     from: "From",
@@ -335,6 +333,13 @@ export const en = {
   brand: {
     name: "Sanad",
     fullName: "Sanad Physiotherapy",
+  },
+  exportMenu: {
+    label: "Export",
+    xlsx: "Excel file",
+    xlsxHint: "In the clinic's colours, ready to print",
+    csv: "CSV file",
+    csvHint: "Plain data for other programs",
   },
   common: {
     actions: "Actions",

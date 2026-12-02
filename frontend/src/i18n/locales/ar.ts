@@ -8,7 +8,6 @@ export const ar: Translation = {
     add: "إضافة مريض",
     edit: "تعديل بيانات المريض",
     editAction: "تعديل",
-    export: "تصدير CSV",
     search: "ابحث بالاسم أو الهاتف أو الحالة",
     allStatuses: "الكل",
     showHidden: "المرضى المخفيون",
@@ -74,7 +73,6 @@ export const ar: Translation = {
     deleteAction: "حذف",
     deleteTitle: "حذف هذا التقرير؟",
     deleteMessage: "سيُحذف التقرير وملفاته، ولا يمكن التراجع عن ذلك.",
-    export: "تصدير CSV",
     search: "ابحث بالمريض أو التشخيص أو الخطة",
     allProgress: "الكل",
     from: "من",
@@ -333,6 +331,13 @@ export const ar: Translation = {
   brand: {
     name: "سَنَد",
     fullName: "سَنَد للعلاج الطبيعي",
+  },
+  exportMenu: {
+    label: "تصدير",
+    xlsx: "ملف Excel",
+    xlsxHint: "بألوان العيادة، جاهز للطباعة",
+    csv: "ملف CSV",
+    csvHint: "بيانات خام لبرامج أخرى",
   },
   common: {
     actions: "إجراءات",
