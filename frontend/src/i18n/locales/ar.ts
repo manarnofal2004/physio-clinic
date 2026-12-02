@@ -586,6 +586,17 @@ export const ar: Translation = {
     pendingHint: "تراجعها العيادة في صفحة الحجوزات.",
     onDuty: "في الدوام الآن",
     onDutyOf: "من أصل {{count}}",
+    team: {
+      title: "الأخصائيون اليوم",
+      inSession: "في جلسة حتى {{time}}",
+      free: "متاح الآن",
+      freeNext: "متاح الآن، الجلسة القادمة {{time}}",
+      startsAt: "يبدأ الساعة {{time}}",
+      finished: "أنهى دوام اليوم",
+      off: "لا يعمل اليوم",
+      noHours: "يوم إجازة",
+      error: "تعذّر تحميل جلسات اليوم.",
+    },
     schedule: {
       title: "جلسات {{day}}",
       empty: "لا جلسات في هذا اليوم",
@@ -602,6 +613,7 @@ export const ar: Translation = {
       six: "6 أشهر",
       twelve: "12 شهراً",
       month: "الشهر",
+      soFar: "هذا الشهر حتى الآن",
       empty: "لا تقارير في آخر 12 شهراً",
     },
     progress: {
