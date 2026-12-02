@@ -21,8 +21,8 @@ const colors = {
     warning: "#9a6b1f", // pending and waiting states
     panel: "#5f7a45", // softer olive for large coloured panels (services)
     // One frame colour everywhere (sheets, the gallery mat, the chat, the wave bands):
-    // the dark olive, a little see-through.
-    frame: "rgba(79, 106, 42, 0.8)",
+    // the dark olive, solid.
+    frame: "#4f6a2a",
   },
   dark: {
     primary: "#a9c27a",
@@ -35,7 +35,7 @@ const colors = {
     line: "#2c3426",
     warning: "#e0b45f",
     panel: "#2e3a22",
-    frame: "rgba(169, 194, 122, 0.55)",
+    frame: "#7f9560",
   },
 } as const;
 
