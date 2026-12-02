@@ -103,8 +103,18 @@ export const DayPage = ({
         mx: "auto",
       }}
     >
-      {/* The sheet on its own layer under the writing, like the other sheets. */}
-      <Box aria-hidden sx={{ position: "absolute", inset: 0, ...sheet }} />
+      {/* The sheet on its own layer under the writing. The other sheets turned round:
+          pale olive inside a cream frame, so the day stands out on the beige page. */}
+      <Box
+        aria-hidden
+        sx={{
+          position: "absolute",
+          inset: 0,
+          ...sheet,
+          bgcolor: "action.selected",
+          borderColor: light ? "#f6e7cd" : "background.paper",
+        }}
+      />
       <Box
         sx={{
           position: "relative",

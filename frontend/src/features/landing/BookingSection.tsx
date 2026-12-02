@@ -7,7 +7,13 @@ export const BookingSection = () => {
   const { t } = useTranslation();
 
   return (
-    <LandingSection id="booking" title={t("booking.title")} intro={t("booking.intro")} alignTop>
+    <LandingSection
+      id="booking"
+      title={t("booking.title")}
+      intro={t("booking.intro")}
+      alignTop
+      sidePanel
+    >
       <BookingForm />
     </LandingSection>
   );

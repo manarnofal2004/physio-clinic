@@ -101,7 +101,7 @@ export const AvailabilitySection = () => {
       id="availability"
       title={t("availability.title")}
       intro={t("availability.intro")}
-      tinted
+      compact
     >
       {content}
     </LandingSection>

@@ -134,7 +134,7 @@ export const BookingForm = () => {
     >
       {content}
       {/* Wide screens: the card starts up by the section title, so it can be tall. */}
-      <Box sx={{ alignSelf: "start", mt: { md: "-96px" } }}>
+      <Box sx={{ alignSelf: "start", mt: { md: "-110px" } }}>
         <AppointmentCard
           name={booked ? booked.name : fullName}
           day={

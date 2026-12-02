@@ -1,6 +1,8 @@
+import { useTheme } from "@mui/material/styles";
 import type { ReactNode } from "react";
 import { Box, Typography } from "@mui/material";
 import { NAVBAR_HEIGHT, SCREEN_HEIGHT } from "@/components/layout/navbarHeight";
+import { WaveClipPath } from "./wave";
 
 // A section title in dark olive: Redaction italic in English, El Messiri in Arabic
 // (Arabic has no italic, so it gets its own elegant face instead).
@@ -28,6 +30,7 @@ interface LandingSectionProps {
   compact?: boolean; // less space above the heading and between heading and content
   alignTop?: boolean; // keep the heading at the top of the screen instead of centring
   centered?: boolean; // centre the heading
+  sidePanel?: boolean; // wide screens: an olive panel behind the far half (the booking card)
   children: ReactNode;
 }
 
@@ -42,60 +45,86 @@ export const LandingSection = ({
   compact,
   alignTop,
   centered,
+  sidePanel,
   children,
-}: LandingSectionProps) => (
-  <Box
-    component="section"
-    id={id}
-    aria-labelledby={title ? `${id}-title` : undefined}
-    sx={{
-      bgcolor: tinted ? "action.selected" : wash ? "background.wash" : "transparent",
-      pt: compact || alignTop ? { xs: 3, md: 2.5 } : { xs: 6, md: 5 },
-      pb: alignTop ? { xs: 6, md: 2 } : { xs: 6, md: 5 },
-      px: { xs: 2, md: 4 },
-      scrollMarginTop: NAVBAR_HEIGHT, // stay below the sticky navbar
-      overflowX: "clip", // shapes that run to the screen edges never cause sideways scrolling
-      // Wide screens: each section fills one screen, its content in the middle.
-      minHeight: { md: SCREEN_HEIGHT },
-      display: { md: "flex" },
-      flexDirection: "column",
-      justifyContent: alignTop ? "flex-start" : "center",
-      // Short laptop screens: a little less space above and below.
-      "@media (min-width: 900px) and (max-height: 700px)": { pt: 1.5, pb: 1.5 },
-    }}
-  >
-    <Box sx={{ maxWidth: 1200, mx: "auto", width: "100%" }}>
-      {title && (
-        <Box
-          sx={{
-            maxWidth: 640,
-            mb: compact || alignTop ? 2 : { xs: 4, md: 5 },
-            ...(centered && { mx: "auto", textAlign: "center" }),
-          }}
-        >
-          <SectionTitle id={`${id}-title`}>{title}</SectionTitle>
-          {intro && (
-            <Typography
-              // The intro reads like a quiet line from a book: Redaction italic in
-              // English, Amiri in Arabic (Arabic has no italic), in dark honey.
-              sx={{
-                mt: compact || alignTop ? 0.5 : 2,
-                fontFamily: '"Redaction", "Amiri", serif',
-                fontStyle: "italic",
-                fontSize: { xs: "1.2rem", md: "1.3rem" },
-                lineHeight: 1.5,
-                // Dark honey on beige; on the dark page it needs the bright honey to be readable.
-                color: (th) =>
-                  th.palette.mode === "dark" ? th.palette.warning.main : th.palette.warning.dark,
-                "&:lang(ar)": { fontStyle: "normal", fontSize: { xs: "1.3rem", md: "1.4rem" } },
-              }}
-            >
-              {intro}
-            </Typography>
-          )}
-        </Box>
+}: LandingSectionProps) => {
+  const isRtl = useTheme().direction === "rtl";
+  return (
+    <Box
+      component="section"
+      id={id}
+      aria-labelledby={title ? `${id}-title` : undefined}
+      sx={{
+        bgcolor: tinted ? "action.selected" : wash ? "background.wash" : "transparent",
+        pt: compact || alignTop ? { xs: 3, md: 2.5 } : { xs: 6, md: 5 },
+        pb: alignTop ? { xs: 6, md: 2 } : { xs: 6, md: 5 },
+        px: { xs: 2, md: 4 },
+        scrollMarginTop: NAVBAR_HEIGHT, // stay below the sticky navbar
+        overflowX: "clip", // shapes that run to the screen edges never cause sideways scrolling
+        // Wide screens: each section fills one screen, its content in the middle.
+        minHeight: { md: SCREEN_HEIGHT },
+        display: { md: "flex" },
+        flexDirection: "column",
+        justifyContent: alignTop ? "flex-start" : "center",
+        // Short laptop screens: a little less space above and below.
+        "@media (min-width: 900px) and (max-height: 700px)": { pt: 1.5, pb: 1.5 },
+        ...(sidePanel && { position: "relative" }),
+      }}
+    >
+      {sidePanel && (
+        <>
+          {/* Wide screens: an olive panel from a little past the middle to the screen
+            edge, under the second column, with the same soft wave as the hero photo. */}
+          <WaveClipPath id={`${id}-wave`} isRtl={isRtl} />
+          <Box
+            aria-hidden
+            sx={{
+              display: { xs: "none", md: "block" },
+              position: "absolute",
+              insetBlock: 0,
+              insetInlineEnd: 0,
+              width: "calc(50% - 50px)",
+              // A lighter olive than the services panel, so the form beside it stays calm.
+              bgcolor: (th) =>
+                th.palette.mode === "light" ? "#a3b585" : th.palette.background.panel,
+              clipPath: `url(#${id}-wave)`,
+            }}
+          />
+        </>
       )}
-      {children}
+      <Box sx={{ maxWidth: 1200, mx: "auto", width: "100%", position: "relative" }}>
+        {title && (
+          <Box
+            sx={{
+              maxWidth: 640,
+              mb: compact || alignTop ? 2 : { xs: 4, md: 5 },
+              ...(centered && { mx: "auto", textAlign: "center" }),
+            }}
+          >
+            <SectionTitle id={`${id}-title`}>{title}</SectionTitle>
+            {intro && (
+              <Typography
+                // The intro reads like a quiet line from a book: Redaction italic in
+                // English, Amiri in Arabic (Arabic has no italic), in dark honey.
+                sx={{
+                  mt: compact || alignTop ? 0.5 : 2,
+                  fontFamily: '"Redaction", "Amiri", serif',
+                  fontStyle: "italic",
+                  fontSize: { xs: "1.2rem", md: "1.3rem" },
+                  lineHeight: 1.5,
+                  // Dark honey on beige; on the dark page it needs the bright honey to be readable.
+                  color: (th) =>
+                    th.palette.mode === "dark" ? th.palette.warning.main : th.palette.warning.dark,
+                  "&:lang(ar)": { fontStyle: "normal", fontSize: { xs: "1.3rem", md: "1.4rem" } },
+                }}
+              >
+                {intro}
+              </Typography>
+            )}
+          </Box>
+        )}
+        {children}
+      </Box>
     </Box>
-  </Box>
-);
+  );
+};

@@ -43,6 +43,9 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
         sx={{
           position: "relative",
           ...sheet,
+          // It sits on the light olive panel of the booking section: a deeper olive
+          // frame, so the card stands out and the two still read as one.
+          borderColor: light ? "#6f8755" : "#3f4d31",
           px: { xs: 3, md: 4 },
           pt: 4.5,
           pb: 5.5,
