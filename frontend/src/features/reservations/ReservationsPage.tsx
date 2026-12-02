@@ -6,6 +6,7 @@ import { DataTable, type DataTableColumn } from "@/components/data-table/DataTab
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
+import { ClearFiltersButton } from "@/components/form/ClearFiltersButton";
 import { DateInput } from "@/components/form/DateInput";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useNotify } from "@/components/notifications/useNotify";
@@ -16,6 +17,7 @@ import { ApiError } from "@/lib/api/apiError";
 import { useReservationMutations, useReservations, type ReservationsFilter } from "./api";
 import { ManageReservationDialog } from "./ManageReservationDialog";
 import { sessionDay } from "./format";
+import { RescheduleNews } from "./RescheduleNews";
 import { ReservationStatusChip } from "./ReservationStatusChip";
 
 // Booking requests and sessions for the staff, soonest first, from today on unless
@@ -157,6 +159,8 @@ export const ReservationsPage = () => {
     <Box sx={{ maxWidth: 1100 }}>
       <PageHeader title={t("reservationsAdmin.title")} subtitle={t("reservationsAdmin.subtitle")} />
 
+      <RescheduleNews />
+
       <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ mb: 2 }}>
         <TextField
           select
@@ -207,6 +211,11 @@ export const ReservationsPage = () => {
           error={rangeWrong || undefined}
           helperText={rangeWrong ? t("reservationsAdmin.rangeError") : undefined}
         />
+        {filtered && (
+          <ClearFiltersButton
+            onClick={() => set({ status: "", therapistId: "", from: today, to: "" })}
+          />
+        )}
       </Stack>
       {reservations.isError ? (
         <ErrorState

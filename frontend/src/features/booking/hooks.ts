@@ -6,11 +6,14 @@ const RESERVATIONS_KEY = ["public", "reservations"];
 export const useDateOptions = () =>
   useQuery({ queryKey: [...RESERVATIONS_KEY, "date-options"], queryFn: fetchDateOptions });
 
-export const useAvailability = (date: string) =>
+// `live`: look again every minute (the landing's today page), so a time someone
+// just booked stops being offered.
+export const useAvailability = (date: string, live = false) =>
   useQuery({
     queryKey: [...RESERVATIONS_KEY, "availability", date],
     queryFn: () => fetchAvailability(date),
     enabled: Boolean(date),
+    refetchInterval: live ? 60_000 : false,
   });
 
 // Refreshed every minute, so "running now" stays true while the page is open.

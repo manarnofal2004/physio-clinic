@@ -1,3 +1,4 @@
+import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 import { Patient, type IPatient } from "../src/models/patient.model.js";
 import { api, bearer, createTherapistProfile, createUser } from "./helpers.js";
@@ -211,5 +212,38 @@ describe("GET /api/reports", () => {
       "Date,Patient,Diagnosis,Treatment plan,Session notes,Progress,Attachments",
     );
     expect(lines[1]).toContain("أحمد صالح");
+  });
+});
+
+describe("GET /api/reports/export/xlsx", () => {
+  it("downloads the reports, with a row tall enough for a plan written on many lines", async () => {
+    const admin = await createUser();
+    const patient = await makePatient();
+    const plan = ["Heat", "Stretching", "Core", "Walking", "Ice", "Rest", "Posture", "Review"];
+    await api
+      .post("/api/reports")
+      .set(bearer(admin.token))
+      .send(reportFor(patient.id as string, { treatmentPlan: plan.join("\n") }));
+
+    const res = await api
+      .get("/api/reports/export/xlsx")
+      .set(bearer(admin.token))
+      .buffer(true)
+      .parse((response, done) => {
+        const chunks: Buffer[] = [];
+        response.on("data", (chunk: Buffer) => chunks.push(chunk));
+        response.on("end", () => done(null, Buffer.concat(chunks)));
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.headers["content-disposition"]).toMatch(/filename="reports-.*\.xlsx"/);
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(Uint8Array.from(res.body as Buffer).buffer);
+    const sheet = book.worksheets[0]!;
+    const row = sheet.getRow(5);
+    expect(row.getCell(2).value).toBe("Ahmad Saleh");
+    expect(row.getCell(5).value).toBe(plan.join("\n"));
+    // 8 written lines: 8 × 15 + 7, not the one line its length alone would give.
+    expect(row.height).toBe(127);
   });
 });

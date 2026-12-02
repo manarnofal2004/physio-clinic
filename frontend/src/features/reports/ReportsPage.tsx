@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Box, Button, InputAdornment, MenuItem, Stack, TextField, Typography } from "@mui/material";
-import { Download, Paperclip, Plus, Search } from "lucide-react";
+import { Paperclip, Plus, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { Report, ReportProgress } from "@shared/api-types";
@@ -8,11 +8,13 @@ import { DataTable, type DataTableColumn } from "@/components/data-table/DataTab
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
+import { ExportMenu } from "@/components/data/ExportMenu";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ClearFiltersButton } from "@/components/form/ClearFiltersButton";
 import { DateInput } from "@/components/form/DateInput";
 import { useNotify } from "@/components/notifications/useNotify";
 import { useAuth } from "@/features/auth/useAuth";
-import { downloadReportsCsv, useReports, type ReportsFilter } from "./api";
+import { downloadReports, useReports, type ReportsFilter } from "./api";
 import { formatDay } from "./format";
 import { ProgressChip } from "./ProgressChip";
 import { ReportDialog } from "./ReportDialog";
@@ -38,7 +40,6 @@ export const ReportsPage = () => {
     patientId: "",
   });
   const [adding, setAdding] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const reports = useReports(filter);
   const set = (patch: Partial<ReportsFilter>) => setFilter((f) => ({ ...f, ...patch, page: 1 }));
   const filtered = Boolean(filter.search || filter.progress || filter.from || filter.to);
@@ -93,8 +94,13 @@ export const ReportsPage = () => {
     {
       id: "files",
       header: t("reportsAdmin.files.title"),
+      // "None" in grey when there are no files, so the row on phones isn't left empty.
       render: (r) =>
-        r.attachments.length > 0 && (
+        r.attachments.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">
+            {t("reportsAdmin.files.none")}
+          </Typography>
+        ) : (
           <Stack
             direction="row"
             spacing={0.5}
@@ -114,18 +120,13 @@ export const ReportsPage = () => {
         subtitle={t("reportsAdmin.subtitle")}
         actions={
           <>
-            <Button
-              startIcon={<Download size={18} />}
-              loading={exporting}
-              onClick={() => {
-                setExporting(true);
-                downloadReportsCsv(filter)
-                  .catch(() => notify.error(t("reportsAdmin.errors.failed")))
-                  .finally(() => setExporting(false));
-              }}
-            >
-              {t("reportsAdmin.export")}
-            </Button>
+            <ExportMenu
+              onExport={(format) =>
+                downloadReports(filter, format).catch(() =>
+                  notify.error(t("reportsAdmin.errors.failed")),
+                )
+              }
+            />
             {canEdit && (
               <Button
                 variant="contained"
@@ -190,6 +191,14 @@ export const ReportsPage = () => {
           error={rangeWrong || undefined}
           helperText={rangeWrong ? t("reportsAdmin.rangeError") : undefined}
         />
+        {filtered && (
+          <ClearFiltersButton
+            onClick={() => {
+              setTyped("");
+              set({ search: "", progress: "", from: "", to: "" });
+            }}
+          />
+        )}
       </Stack>
 
       {reports.isError ? (

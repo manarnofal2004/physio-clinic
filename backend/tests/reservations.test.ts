@@ -330,6 +330,7 @@ describe("taking and assigning", () => {
       .set(bearer(admin.token));
     expect(news.body.data).toHaveLength(1);
     expect(news.body.data[0].reservationId).toBe(request.id);
+    expect(news.body.data[0].fullName).toBe("Sara Odeh");
   });
 
   it("refuses to accept with a therapist who is busy", async () => {

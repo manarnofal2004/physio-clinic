@@ -180,7 +180,7 @@ export interface Patient {
   gender: Gender;
   address: string | null;
   condition: string;
-  notes: string | null;
+  notes: string | null; // null on /me/patient: the notes are for the staff only
   status: PatientStatus;
   isHidden: boolean; // hidden patients are visible to the admin only
   lastVisit: string | null; // date of the latest report
@@ -377,6 +377,7 @@ export interface TodayOverview {
 // GET /reservations/reschedules?date=YYYY-MM-DD, needs "reservations.view".
 export interface RescheduleNews {
   reservationId: string;
+  fullName: string;
   previousScheduledAt: string;
   scheduledAt: string;
   rescheduledAt: string;

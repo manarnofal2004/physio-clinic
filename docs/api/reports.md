@@ -2,16 +2,17 @@
 
 A report records one treatment session for a patient: diagnosis, plan, notes, progress and attached files (images or PDFs).
 
-| Method | Path              | Needs          | Send                                 | Returns              |
-| ------ | ----------------- | -------------- | ------------------------------------ | -------------------- |
-| GET    | `/reports`        | `reports.view` | list params + filters below          | `Report[]` (paged)   |
-| GET    | `/reports/export` | `reports.view` | same params as the list              | CSV file             |
-| POST   | `/reports`        | `reports.edit` | `ReportInput`                        | `Report` (201)       |
-| GET    | `/reports/:id`    | `reports.view` |                                      | `Report`             |
-| PUT    | `/reports/:id`    | `reports.edit` | `ReportInput`                        | `Report`             |
-| DELETE | `/reports/:id`    | `reports.edit` |                                      | `null`               |
-| POST   | `/uploads`        | `reports.edit` | `multipart/form-data`, field `files` | `Attachment[]` (201) |
-| GET    | `/uploads/:id`    | `reports.view` |                                      | The file itself      |
+| Method | Path                   | Needs          | Send                                 | Returns              |
+| ------ | ---------------------- | -------------- | ------------------------------------ | -------------------- |
+| GET    | `/reports`             | `reports.view` | list params + filters below          | `Report[]` (paged)   |
+| GET    | `/reports/export`      | `reports.view` | same params as the list              | CSV file             |
+| GET    | `/reports/export/xlsx` | `reports.view` | same params as the list              | Excel file           |
+| POST   | `/reports`             | `reports.edit` | `ReportInput`                        | `Report` (201)       |
+| GET    | `/reports/:id`         | `reports.view` |                                      | `Report`             |
+| PUT    | `/reports/:id`         | `reports.edit` | `ReportInput`                        | `Report`             |
+| DELETE | `/reports/:id`         | `reports.edit` |                                      | `null`               |
+| POST   | `/uploads`             | `reports.edit` | `multipart/form-data`, field `files` | `Attachment[]` (201) |
+| GET    | `/uploads/:id`         | `reports.view` |                                      | The file itself      |
 
 Files and CSV exports also need the token, so a plain `<img src>` or `<a href>` will not work: see [Downloads](README.md#downloads).
 
@@ -99,3 +100,5 @@ GET /api/reports?patientId=6730a1...&progress=improving&from=2026-10-01&to=2026-
 - Searches `diagnosis`, `treatmentPlan` and the patient's name.
 - Sort by `date`, `progress` or `createdAt`.
 - The CSV export includes the patient's name.
+
+`/export/xlsx` returns the same rows as a styled Excel file (`.xlsx`): a title, a frozen olive header with filters, rows shaded in turn, real dates, phones kept as text, and the words the site shows ("In treatment", "Improving"). The CSV stays for programs that need plain data.

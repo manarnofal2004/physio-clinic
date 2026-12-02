@@ -20,6 +20,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ClearFiltersButton } from "@/components/form/ClearFiltersButton";
 import { UserAvatar } from "@/components/layout/UserMenu";
 import { useNotify } from "@/components/notifications/useNotify";
 import { useAuth } from "@/features/auth/useAuth";
@@ -52,6 +53,7 @@ export const UsersPage = () => {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
   const users = useUsers(filter);
+  const filtered = Boolean(filter.search || filter.role || filter.isActive);
 
   // Search a moment after the admin stops typing, not on every key.
   useEffect(() => {
@@ -134,6 +136,7 @@ export const UsersPage = () => {
     {
       id: "actions",
       header: "",
+      srHeader: t("common.actions"),
       align: "right",
       render: (u) =>
         u.role === "therapist" && (
@@ -212,6 +215,14 @@ export const UsersPage = () => {
           <MenuItem value="true">{t("usersAdmin.active")}</MenuItem>
           <MenuItem value="false">{t("usersAdmin.inactive")}</MenuItem>
         </TextField>
+        {filtered && (
+          <ClearFiltersButton
+            onClick={() => {
+              setTyped("");
+              setFilter((f) => ({ ...f, search: "", role: "", isActive: "", page: 1 }));
+            }}
+          />
+        )}
       </Stack>
 
       {users.isError ? (

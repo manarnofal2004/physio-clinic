@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import type {
   ApiPaginated,
   ApiSuccess,
+  RescheduleNews,
   Reservation,
   ReservationStatus,
   ReservationUpdate,
@@ -41,6 +42,21 @@ export const useReservations = (filter: ReservationsFilter) =>
       (await apiClient.get<ApiPaginated<Reservation>>("/reservations", { params: params(filter) }))
         .data,
     placeholderData: keepPreviousData,
+    // From after To can't match anything, so don't ask: the last list stays on screen.
+    enabled: !(filter.from && filter.to && filter.from > filter.to),
+  });
+
+// Sessions that were moved to another time on one clinic day ("YYYY-MM-DD"),
+// the latest move first.
+export const useRescheduleNews = (date: string) =>
+  useQuery({
+    queryKey: [...RESERVATIONS_KEY, "reschedules", date],
+    queryFn: async () =>
+      (
+        await apiClient.get<ApiSuccess<RescheduleNews[]>>("/reservations/reschedules", {
+          params: { date },
+        })
+      ).data.data,
   });
 
 // Active physiotherapists who are free for a whole session at that moment. The

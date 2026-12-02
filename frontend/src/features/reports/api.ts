@@ -8,6 +8,7 @@ import type {
   ReportInput,
   ReportProgress,
 } from "@shared/api-types";
+import type { ExportFormat } from "@/components/data/ExportMenu";
 import { apiClient } from "@/lib/api/client";
 
 const REPORTS_KEY = ["reports"];
@@ -43,6 +44,8 @@ export const useReports = (filter: ReportsFilter) =>
         })
       ).data,
     placeholderData: keepPreviousData,
+    // From after To can't match anything, so don't ask: the last list stays on screen.
+    enabled: !(filter.from && filter.to && filter.from > filter.to),
   });
 
 export const useReport = (id: string) =>
@@ -97,15 +100,21 @@ export const fetchFileUrl = async (id: string) => {
   return URL.createObjectURL(data);
 };
 
-export const downloadReportsCsv = async (filter: Omit<ReportsFilter, "page" | "limit">) => {
-  const { data } = await apiClient.get<Blob>("/reports/export", {
-    params: params(filter),
-    responseType: "blob",
-  });
+export const downloadReports = async (
+  filter: Omit<ReportsFilter, "page" | "limit">,
+  format: ExportFormat = "csv",
+) => {
+  const { data } = await apiClient.get<Blob>(
+    format === "xlsx" ? "/reports/export/xlsx" : "/reports/export",
+    {
+      params: params(filter),
+      responseType: "blob",
+    },
+  );
   const url = URL.createObjectURL(data);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `reports-${dayjs().format("YYYY-MM-DD")}.csv`;
+  link.download = `reports-${dayjs().format("YYYY-MM-DD")}.${format}`;
   link.click();
   URL.revokeObjectURL(url);
 };

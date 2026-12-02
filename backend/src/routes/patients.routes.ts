@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   createPatient,
   exportPatients,
+  exportPatientsXlsx,
   getPatient,
   hidePatient,
   listPatients,
@@ -28,6 +29,12 @@ const canEdit = requirePrivilege("patients.edit");
 
 patientsRouter.get("/", canView, validate({ query: listPatientsQuery }), listPatients);
 patientsRouter.get("/export", canView, validate({ query: listPatientsQuery }), exportPatients);
+patientsRouter.get(
+  "/export/xlsx",
+  canView,
+  validate({ query: listPatientsQuery }),
+  exportPatientsXlsx,
+);
 patientsRouter.post("/", canEdit, validate({ body: patientBody }), createPatient);
 patientsRouter.get("/:id", canView, validate({ params: idParams }), getPatient);
 patientsRouter.put(
