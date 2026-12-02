@@ -131,6 +131,7 @@ export const PatientsPage = () => {
           {
             id: "actions",
             header: "",
+            srHeader: t("common.actions"),
             align: "right" as const,
             render: (p: Patient) => (
               <Tooltip title={t("patientsAdmin.editAction")}>

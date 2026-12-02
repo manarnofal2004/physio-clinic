@@ -113,6 +113,8 @@ export const PanelLayout = ({ navItems }: { navItems: PanelNavItem[] }) => {
                 borderBottomLeftRadius: 999,
                 ...(!isDesktop && { borderRadius: 999, marginInlineEnd: "16px" }),
                 "&:hover": { bgcolor: "rgba(245, 238, 227, 0.08)", opacity: 1 },
+                // The theme's olive focus ring can't be seen on the olive sidebar.
+                "&.Mui-focusVisible": { outlineColor: CREAM },
                 // The chosen page: a beige tab joined to the sheet.
                 "&.active": {
                   bgcolor: sheet,

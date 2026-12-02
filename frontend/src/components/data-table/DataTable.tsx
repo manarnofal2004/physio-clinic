@@ -15,12 +15,15 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import type { Theme } from "@mui/material";
+import { srOnly } from "@/lib/srOnly";
 
 export type SortDirection = "asc" | "desc";
 
 export interface DataTableColumn<T> {
   id: string;
   header: ReactNode;
+  /** A name only screen readers hear, for a column with no visible header (the buttons). */
+  srHeader?: string;
   render: (row: T) => ReactNode;
   sortable?: boolean;
   align?: "left" | "center" | "right";
@@ -141,7 +144,8 @@ export function DataTable<T>({
 
   return (
     <Paper variant="outlined">
-      <TableContainer>
+      {/* relative: keeps the hidden screen-reader header inside the scroll area. */}
+      <TableContainer sx={{ position: "relative" }}>
         <Table aria-label={ariaLabel}>
           <TableHead>
             <TableRow>
@@ -161,7 +165,12 @@ export function DataTable<T>({
                       {column.header}
                     </TableSortLabel>
                   ) : (
-                    column.header
+                    column.header ||
+                    (column.srHeader && (
+                      <Box component="span" sx={srOnly}>
+                        {column.srHeader}
+                      </Box>
+                    ))
                   )}
                 </TableCell>
               ))}

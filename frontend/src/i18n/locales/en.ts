@@ -337,6 +337,7 @@ export const en = {
     fullName: "Sanad Physiotherapy",
   },
   common: {
+    actions: "Actions",
     loading: "Loading",
   },
   nav: {

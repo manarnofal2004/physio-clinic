@@ -139,7 +139,7 @@ export const GallerySection = () => {
             {/* The other photos in a tidy two-by-two grid that fills the rest of
                 the sheet, each with its name written under it. */}
             <Box
-              role="list"
+              role="group"
               aria-label={t("landing.gallery.photos")}
               sx={{
                 flex: { md: 1 },
@@ -157,7 +157,6 @@ export const GallerySection = () => {
               {others.map((item) => (
                 <ButtonBase
                   key={item.key}
-                  role="listitem"
                   onClick={() => setActive(photos.indexOf(item))}
                   aria-label={`${t("landing.gallery.open")}: ${text(item.key)}`}
                   sx={{
