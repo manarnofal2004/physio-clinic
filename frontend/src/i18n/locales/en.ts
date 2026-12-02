@@ -337,6 +337,7 @@ export const en = {
   },
   common: {
     loading: "Loading",
+    clearFilters: "Clear filters",
   },
   nav: {
     sections: "Page sections",

@@ -335,6 +335,7 @@ export const ar: Translation = {
   },
   common: {
     loading: "جارٍ التحميل",
+    clearFilters: "مسح الفلاتر",
   },
   nav: {
     sections: "أقسام الصفحة",
