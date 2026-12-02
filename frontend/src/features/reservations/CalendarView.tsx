@@ -10,7 +10,7 @@ import {
   useTheme,
 } from "@mui/material";
 import { alpha, type Theme } from "@mui/material/styles";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Reservation, Therapist, WorkingHours } from "@shared/api-types";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -113,6 +113,22 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
   const today = clinicDay(new Date());
   const [day, setDay] = useState(today);
   const [mode, setMode] = useState<"day" | "week">("day");
+  // Full screen: the calendar covers the whole window, for a busy day at the desk.
+  // Escape (or the same button) brings it back into the page.
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFull(false);
+    };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [full]);
   const active = therapists.filter((th) => th.isActive);
   const [picked, setPicked] = useState<string | null>(null);
   const person = active.find((th) => th.id === picked) ?? active[0];
@@ -281,7 +297,9 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
         ref={scroller}
         sx={{
           overflow: "auto",
-          maxHeight: { xs: "70svh", md: "max(260px, calc(100svh - 420px))" },
+          maxHeight: full
+            ? "calc(100svh - 150px)"
+            : { xs: "70svh", md: "max(260px, calc(100svh - 420px))" },
         }}
       >
         <Box
@@ -511,6 +529,9 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
 
   return (
     <Box
+      role={full ? "dialog" : undefined}
+      aria-modal={full || undefined}
+      aria-label={full ? t("reservationsAdmin.calendar.calendar") : undefined}
       sx={{
         bgcolor: "background.paper",
         borderRadius: "20px",
@@ -518,6 +539,13 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
         borderColor: "divider",
         boxShadow: "0 24px 48px -32px rgba(60, 50, 20, 0.45)",
         overflow: "hidden",
+        ...(full && {
+          position: "fixed",
+          inset: { xs: 0, md: 12 },
+          zIndex: (th: Theme) => th.zIndex.modal - 1, // the manage dialog still opens on top
+          borderRadius: { xs: 0, md: "20px" },
+          boxShadow: "0 0 0 100vmax rgba(20, 24, 14, 0.45)",
+        }),
       }}
     >
       {/* The day or week in large type, then Day/Week, back to today and the arrows. */}
@@ -604,6 +632,15 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
             sx={arrow}
           >
             <Forward size={20} />
+          </IconButton>
+          <IconButton
+            aria-label={t(
+              full ? "reservationsAdmin.calendar.shrink" : "reservationsAdmin.calendar.expand",
+            )}
+            onClick={() => setFull((f) => !f)}
+            sx={{ ...arrow, bgcolor: "transparent", border: 1, borderColor: "divider" }}
+          >
+            {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
           </IconButton>
         </Stack>
       </Stack>

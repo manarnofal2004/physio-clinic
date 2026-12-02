@@ -194,6 +194,8 @@ export const ar: Translation = {
         moved: "نقلته العيادة",
         waiting: "بالانتظار",
       },
+      expand: "ملء الشاشة",
+      shrink: "إرجاع إلى الصفحة",
       closed: "العيادة مغلقة يوم الجمعة.",
     },
     errors: {

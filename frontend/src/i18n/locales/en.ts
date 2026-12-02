@@ -193,6 +193,8 @@ export const en = {
         moved: "Moved by the clinic",
         waiting: "Waiting",
       },
+      expand: "Full screen",
+      shrink: "Back into the page",
       closed: "The clinic is closed on Fridays.",
     },
     errors: {
