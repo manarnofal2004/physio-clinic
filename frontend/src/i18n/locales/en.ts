@@ -368,6 +368,13 @@ export const en = {
       report: "This report could not be found.",
       reservations: "We couldn't load your reservations.",
     },
+    movedAlert: {
+      title: "Changes to your sessions",
+      hint: "The clinic moved one or more of your sessions to a new time.",
+      item: "Now {{to}}, instead of {{from}}",
+      seeAll: "See my reservations",
+      gotIt: "Got it",
+    },
   },
   settings: {
     lightMode: "Switch to light mode",

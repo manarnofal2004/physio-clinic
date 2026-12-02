@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useMyPastReservations, useMyUpcomingReservations } from "./api";
+import { MovedSessionsAlert } from "./MovedSessionsAlert";
 import { ReservationCard } from "./ReservationCard";
 
 // One titled part of the page: "Upcoming", "Declined or cancelled" or "Past".
@@ -122,6 +123,9 @@ export const MyReservationsPage = () => {
           </Button>
         }
       />
+
+      <MovedSessionsAlert />
+
       <Stack spacing={4}>
         <Group title={t("portal.reservations.upcoming")}>{upcomingBody}</Group>
         {notGoingAhead.length > 0 && (

@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { formatDay } from "@/features/reports/format";
 import { ApiError } from "@/lib/api/apiError";
 import { useMyPatient } from "./api";
+import { MovedSessionsAlert } from "./MovedSessionsAlert";
 
 // "My profile": the patient's own record, read only. The staff notes are left out,
 // because they are written for the clinic, not for the patient.
@@ -72,6 +73,9 @@ export const MyProfilePage = () => {
   return (
     <Box sx={{ maxWidth: 860 }}>
       <PageHeader title={t("portal.profile.title")} subtitle={t("portal.profile.subtitle")} />
+
+      <MovedSessionsAlert compact />
+
       {body}
     </Box>
   );
