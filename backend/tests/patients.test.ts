@@ -1,3 +1,4 @@
+import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 import { Patient, type IPatient } from "../src/models/patient.model.js";
 import { User } from "../src/models/user.model.js";
@@ -198,6 +199,7 @@ describe("patients: hiding", () => {
 
     const therapistList = await api.get("/api/patients").set(bearer(therapist.token));
     const therapistGet = await api.get(`/api/patients/${patient.id}`).set(bearer(therapist.token));
+    const adminList = await api.get("/api/patients").set(bearer(admin.token));
     const adminHidden = await api.get("/api/patients?hidden=true").set(bearer(admin.token));
     const therapistFilter = await api.get("/api/patients?hidden=true").set(bearer(therapist.token));
 
@@ -205,6 +207,7 @@ describe("patients: hiding", () => {
     expect(byAdmin.body.data.isHidden).toBe(true);
     expect(therapistList.body.meta.total).toBe(0);
     expect(therapistGet.status).toBe(404);
+    expect(adminList.body.meta.total).toBe(0);
     expect(adminHidden.body.meta.total).toBe(1);
     expect(therapistFilter.status).toBe(403);
   });
@@ -238,5 +241,37 @@ describe("GET /api/patients/export", () => {
     expect(row).toContain('"=""0599123456"""'); // Excel shows it as text: 0599123456
     expect(row).toMatch(/,\d{4}-\d{2}-\d{2}$/); // "Created" is a day, not a timestamp
     expect(row).not.toMatch(/T\d{2}:\d{2}/);
+  });
+});
+
+describe("GET /api/patients/export/xlsx", () => {
+  it("downloads a styled Excel file with phones as text and plain words", async () => {
+    const admin = await createUser();
+    await makePatient({ fullName: "أحمد صالح", phone: "0599123456", status: "completed" });
+
+    const res = await api
+      .get("/api/patients/export/xlsx")
+      .set(bearer(admin.token))
+      .buffer(true)
+      .parse((response, done) => {
+        const chunks: Buffer[] = [];
+        response.on("data", (chunk: Buffer) => chunks.push(chunk));
+        response.on("end", () => done(null, Buffer.concat(chunks)));
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toContain("spreadsheetml");
+    expect(res.headers["content-disposition"]).toMatch(/filename="patients-.*\.xlsx"/);
+
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(Uint8Array.from(res.body as Buffer).buffer);
+    const sheet = book.getWorksheet("Patients")!;
+    expect(sheet.getRow(4).getCell(1).value).toBe("Full name");
+    const row = sheet.getRow(5);
+    expect(row.getCell(1).value).toBe("أحمد صالح");
+    // A number shown with 10 digits, so Excel keeps the leading 0 without a warning.
+    expect(row.getCell(2).value).toBe(599123456);
+    expect(row.getCell(2).numFmt).toBe("0000000000");
+    expect(row.getCell(6).value).toBe("Completed");
   });
 });

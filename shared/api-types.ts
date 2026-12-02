@@ -180,7 +180,7 @@ export interface Patient {
   gender: Gender;
   address: string | null;
   condition: string;
-  notes: string | null;
+  notes: string | null; // null on /me/patient: the notes are for the staff only
   status: PatientStatus;
   isHidden: boolean; // hidden patients are visible to the admin only
   lastVisit: string | null; // date of the latest report
@@ -201,7 +201,7 @@ export interface PatientInput {
 
 export interface PatientListQuery extends ListQuery {
   status?: PatientStatus;
-  hidden?: boolean; // admin only
+  hidden?: boolean; // admin only: true lists only the hidden patients; without it they are left out
 }
 
 export interface PatientStatusRequest {

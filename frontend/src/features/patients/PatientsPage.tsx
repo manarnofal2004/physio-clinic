@@ -13,7 +13,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { Download, Pencil, Plus, Search } from "lucide-react";
+import { Pencil, Plus, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PATIENT_STATUSES, type Patient, type PatientStatus } from "@shared/api-types";
@@ -21,12 +21,13 @@ import { DataTable, type DataTableColumn } from "@/components/data-table/DataTab
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
+import { ExportMenu } from "@/components/data/ExportMenu";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ClearFiltersButton } from "@/components/form/ClearFiltersButton";
 import { useNotify } from "@/components/notifications/useNotify";
 import { useAuth } from "@/features/auth/useAuth";
 import { formatDay } from "@/features/reports/format";
-import { downloadPatientsCsv, usePatients, type PatientsFilter } from "./api";
+import { downloadPatients, usePatients, type PatientsFilter } from "./api";
 import { PatientDialog } from "./PatientDialog";
 
 // The patients list: search, filter by status, sort and page through the patients,
@@ -40,7 +41,6 @@ export const PatientsPage = () => {
   const { pathname } = useLocation();
   const canEdit = Boolean(user?.privileges.includes("patients.edit"));
   const isAdmin = user?.role === "admin";
-  const [exporting, setExporting] = useState(false);
 
   // What the user is typing, and the filter actually sent to the API.
   const [typed, setTyped] = useState("");
@@ -132,6 +132,7 @@ export const PatientsPage = () => {
           {
             id: "actions",
             header: "",
+            srHeader: t("common.actions"),
             align: "right" as const,
             render: (p: Patient) => (
               <Tooltip title={t("patientsAdmin.editAction")}>
@@ -160,18 +161,13 @@ export const PatientsPage = () => {
         subtitle={t("patientsAdmin.subtitle")}
         actions={
           <>
-            <Button
-              startIcon={<Download size={18} />}
-              loading={exporting}
-              onClick={() => {
-                setExporting(true);
-                downloadPatientsCsv(filter)
-                  .catch(() => notify.error(t("patientsAdmin.errors.export")))
-                  .finally(() => setExporting(false));
-              }}
-            >
-              {t("patientsAdmin.export")}
-            </Button>
+            <ExportMenu
+              onExport={(format) =>
+                downloadPatients(filter, format).catch(() =>
+                  notify.error(t("patientsAdmin.errors.export")),
+                )
+              }
+            />
             {canEdit && (
               <Button
                 variant="contained"

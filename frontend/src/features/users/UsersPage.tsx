@@ -136,6 +136,7 @@ export const UsersPage = () => {
     {
       id: "actions",
       header: "",
+      srHeader: t("common.actions"),
       align: "right",
       render: (u) =>
         u.role === "therapist" && (

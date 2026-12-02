@@ -7,6 +7,7 @@ import type {
   PatientInput,
   PatientStatus,
 } from "@shared/api-types";
+import type { ExportFormat } from "@/components/data/ExportMenu";
 import { apiClient } from "@/lib/api/client";
 
 const PATIENTS_KEY = ["patients"];
@@ -85,15 +86,21 @@ export const usePatientMutations = () => {
 
 // The CSV needs the login token, so it is fetched as data and saved through a
 // temporary link instead of a plain <a href>.
-export const downloadPatientsCsv = async (filter: Omit<PatientsFilter, "page" | "limit">) => {
-  const { data } = await apiClient.get<Blob>("/patients/export", {
-    params: params(filter),
-    responseType: "blob",
-  });
+export const downloadPatients = async (
+  filter: Omit<PatientsFilter, "page" | "limit">,
+  format: ExportFormat = "csv",
+) => {
+  const { data } = await apiClient.get<Blob>(
+    format === "xlsx" ? "/patients/export/xlsx" : "/patients/export",
+    {
+      params: params(filter),
+      responseType: "blob",
+    },
+  );
   const url = URL.createObjectURL(data);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `patients-${dayjs().format("YYYY-MM-DD")}.csv`;
+  link.download = `patients-${dayjs().format("YYYY-MM-DD")}.${format}`;
   link.click();
   URL.revokeObjectURL(url);
 };

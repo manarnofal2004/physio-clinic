@@ -10,15 +10,6 @@ export const monthLabel = (month: string, language: string, long = false) =>
     timeZone: "UTC",
   }).format(new Date(`${month}-01T00:00:00Z`));
 
-// The top of a chart's scale: a round number at or above the largest value
-// (5, 10, 20, 50, 100...), so the grid lines read as plain numbers.
-export const niceMax = (value: number) => {
-  if (value <= 5) return 5;
-  const step = 10 ** Math.floor(Math.log10(value));
-  for (const m of [1, 2, 2.5, 5, 10]) if (m * step >= value) return m * step;
-  return 10 * step;
-};
-
 // The hour in the clinic (Asia/Hebron), whatever the computer's time zone.
 export const clinicHour = (now = new Date()) =>
   Number(
@@ -69,14 +60,4 @@ export const clinicToday = (language: string, now = new Date()) =>
   }).format(now);
 
 // Hidden from the eye but read by screen readers: the data tables behind the charts.
-export const srOnly = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  p: 0,
-  m: "-1px",
-  overflow: "hidden",
-  clip: "rect(0 0 0 0)",
-  whiteSpace: "nowrap",
-  border: 0,
-} as const;
+export { srOnly } from "@/lib/srOnly";

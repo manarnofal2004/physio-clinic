@@ -94,6 +94,15 @@ export const createAppTheme = (
         button: { textTransform: "none", fontWeight: 400, letterSpacing: 0, fontSize: "1rem" },
       },
       components: {
+        // Every button, link button, tab and icon button gets a clear ring when it is
+        // reached with the keyboard (not on a mouse click), in light and dark.
+        MuiButtonBase: {
+          styleOverrides: {
+            root: {
+              "&.Mui-focusVisible": { outline: `2px solid ${c.primary}`, outlineOffset: 2 },
+            },
+          },
+        },
         MuiButton: {
           defaultProps: { disableElevation: true },
           styleOverrides: {

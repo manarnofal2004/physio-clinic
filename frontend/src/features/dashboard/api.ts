@@ -25,14 +25,18 @@ export const useDashboardStats = () =>
 // Every page of one kind of reservation in the month. The server sends at most 100
 // at a time, so a busy month takes more than one request.
 const allPages = async (params: Record<string, string | number>) => {
-  const list: Reservation[] = [];
-  for (let page = 1; ; page++) {
-    const { data } = await apiClient.get<ApiPaginated<Reservation>>("/reservations", {
-      params: { ...params, page, limit: 100, sort: "scheduledAt" },
-    });
-    list.push(...data.data);
-    if (page >= data.meta.totalPages) return list;
-  }
+  const fetchPage = async (page: number) =>
+    (
+      await apiClient.get<ApiPaginated<Reservation>>("/reservations", {
+        params: { ...params, page, limit: 100, sort: "scheduledAt" },
+      })
+    ).data;
+  // The first page says how many pages there are; the rest are asked for together.
+  const first = await fetchPage(1);
+  const rest = await Promise.all(
+    Array.from({ length: first.meta.totalPages - 1 }, (_, i) => fetchPage(i + 2)),
+  );
+  return [first, ...rest].flatMap((p) => p.data);
 };
 
 // The month's sessions for the calendar ("2026-11"): waiting and confirmed ones,
