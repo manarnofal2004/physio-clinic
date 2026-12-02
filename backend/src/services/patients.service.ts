@@ -38,7 +38,9 @@ export function buildPatientListFilter(user: UserDocument, query: ListPatientsQu
       patientScopeFilter(user),
       buildSearchFilter(query.search, PATIENT_SEARCH_FIELDS),
       query.status ? { status: query.status } : {},
-      query.hidden !== undefined ? { isHidden: query.hidden } : {},
+      // Hidden patients stay out of the list unless the admin asks for them
+      // (hidden=true lists only the hidden ones, for the "Hidden patients" switch).
+      { isHidden: query.hidden ?? false },
     ],
   };
 }
