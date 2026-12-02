@@ -3,6 +3,7 @@ import { CalendarClock, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Reservation, ReservationStatus } from "@shared/api-types";
 import { clinicTime } from "@/features/dashboard/format";
+import { clinicDayLabel } from "./format";
 
 // The chip colour for each status: honey while waiting, olive when confirmed, red when
 // declined, grey when cancelled.
@@ -13,22 +14,15 @@ const STATUS_COLORS: Record<ReservationStatus, "warning" | "primary" | "error" |
   cancelled: "default",
 };
 
-// "Sun 30 Nov 2026": the clinic day a session falls on, in the page language with
-// Latin digits.
-const clinicDayLabel = (iso: string, language: string) =>
-  new Intl.DateTimeFormat(language === "ar" ? "ar-u-nu-latn" : "en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Hebron",
-  }).format(new Date(iso));
-
 // One of the patient's reservations: day and time in clinic time, its status, the old
 // time if the clinic moved it, and the note the patient wrote when booking.
 export const ReservationCard = ({ reservation: r }: { reservation: Reservation }) => {
   const { t, i18n } = useTranslation();
-  const when = (iso: string) => `${clinicDayLabel(iso, i18n.language)}, ${clinicTime(iso)}`;
+  const when = (iso: string) =>
+    t("portal.reservations.dayAndTime", {
+      day: clinicDayLabel(iso, i18n.language),
+      time: clinicTime(iso),
+    });
 
   return (
     <Box

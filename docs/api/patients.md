@@ -80,7 +80,7 @@ A hidden patient disappears for everyone except the admin: lists, reports, dashb
 GET /api/patients?search=ahmad&status=active&sort=fullName&page=1
 ```
 
-- Filters: `status`; admin only: `hidden=true` to list hidden patients.
+- Filters: `status`; admin only: `hidden=true` to list only the hidden patients. Without it, hidden patients are left out for everyone, the admin included.
 - Searches `fullName`, `phone` and `condition`.
 - Sort by `fullName`, `age`, `lastVisit` or `createdAt`.
 

@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import { Box, Chip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/feedback/ErrorState";
+import { Field } from "@/components/display/Field";
+import { Section } from "@/components/display/Section";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Field, Section } from "@/features/patients/PatientDetailsPage";
 import { formatDay } from "@/features/reports/format";
 import { ApiError } from "@/lib/api/apiError";
 import { useMyPatient } from "./api";
+import { MovedSessionsAlert } from "./MovedSessionsAlert";
 
 // "My profile": the patient's own record, read only. The staff notes are left out,
 // because they are written for the clinic, not for the patient.
@@ -71,6 +73,9 @@ export const MyProfilePage = () => {
   return (
     <Box sx={{ maxWidth: 860 }}>
       <PageHeader title={t("portal.profile.title")} subtitle={t("portal.profile.subtitle")} />
+
+      <MovedSessionsAlert compact />
+
       {body}
     </Box>
   );

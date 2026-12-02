@@ -201,7 +201,7 @@ export interface PatientInput {
 
 export interface PatientListQuery extends ListQuery {
   status?: PatientStatus;
-  hidden?: boolean; // admin only
+  hidden?: boolean; // admin only: true lists only the hidden patients; without it they are left out
 }
 
 export interface PatientStatusRequest {

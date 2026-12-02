@@ -39,6 +39,10 @@ const ReportDetails = page(
   () => import("@/features/reports/ReportDetailsPage"),
   "ReportDetailsPage",
 );
+const Reservations = page(
+  () => import("@/features/reservations/ReservationsPage"),
+  "ReservationsPage",
+);
 const Banners = page(() => import("@/features/banners/BannersPage"), "BannersPage");
 const MyProfile = page(() => import("@/features/portal/MyProfilePage"), "MyProfilePage");
 const MyReports = page(() => import("@/features/portal/MyReportsPage"), "MyReportsPage");
@@ -82,6 +86,7 @@ const readyPages: Record<string, typeof Dashboard> = {
   "/therapist/reports": Reports,
   "/therapist/patients": Patients,
   "/therapist/banners": Banners,
+  "/therapist/reservations": Reservations,
 };
 
 // Admin pages that are built ("/admin" is the dashboard).
@@ -91,6 +96,7 @@ const builtAdminPages = [
   "/admin/therapists",
   "/admin/patients",
   "/admin/reports",
+  "/admin/reservations",
   "/admin/banners",
 ];
 
@@ -121,6 +127,7 @@ const router = createBrowserRouter([
           { path: "patients/:id", lazy: PatientDetails },
           { path: "reports", lazy: Reports },
           { path: "reports/:id", lazy: ReportDetails },
+          { path: "reservations", lazy: Reservations },
           // Pages in the menu that are not built yet say so, instead of "not found".
           { index: true, lazy: Dashboard },
           ...adminNavItems
