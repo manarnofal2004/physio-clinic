@@ -1,0 +1,256 @@
+import { useState } from "react";
+import { Box, Button, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import { RESERVATION_STATUSES, type Reservation, type ReservationStatus } from "@shared/api-types";
+import { DataTable, type DataTableColumn } from "@/components/data-table/DataTable";
+import { EmptyState } from "@/components/feedback/EmptyState";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { LoadingState } from "@/components/feedback/LoadingState";
+import { DateInput } from "@/components/form/DateInput";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { useNotify } from "@/components/notifications/useNotify";
+import { useAuth } from "@/features/auth/useAuth";
+import { clinicDay, clinicTime } from "@/features/dashboard/format";
+import { useTherapistOptions } from "@/features/users/api";
+import { ApiError } from "@/lib/api/apiError";
+import { useReservationMutations, useReservations, type ReservationsFilter } from "./api";
+import { ManageReservationDialog } from "./ManageReservationDialog";
+import { sessionDay } from "./format";
+import { ReservationStatusChip } from "./ReservationStatusChip";
+
+// Booking requests and sessions for the staff, soonest first, from today on unless
+// the filters say otherwise.
+export const ReservationsPage = () => {
+  const { t, i18n } = useTranslation();
+  const today = clinicDay(new Date());
+  const [filter, setFilter] = useState<ReservationsFilter>({
+    page: 1,
+    limit: 10,
+    status: "",
+    therapistId: "",
+    from: today,
+    to: "",
+  });
+  const reservations = useReservations(filter);
+  const therapists = useTherapistOptions();
+  const notify = useNotify();
+  const { user } = useAuth();
+  // Only staff who may accept, decline and reschedule can open a reservation.
+  const canManage = Boolean(user?.privileges.includes("reservations.manage"));
+  const [managing, setManaging] = useState<Reservation | null>(null);
+  // A physiotherapist with the privilege takes pending requests for themselves. The
+  // admin has every privilege but isn't a physiotherapist, so they assign one instead.
+  const canTake = user?.role === "therapist" && user.privileges.includes("reservations.take");
+  const { take } = useReservationMutations();
+
+  const takeIt = (r: Reservation) =>
+    take.mutate(r.id, {
+      onSuccess: () => notify.success(t("reservationsAdmin.taken")),
+      onError: (error) => {
+        const code = error instanceof ApiError ? error.code : null;
+        notify.error(
+          t(
+            code === "SLOT_UNAVAILABLE"
+              ? "reservationsAdmin.errors.busy"
+              : code === "CONFLICT"
+                ? "reservationsAdmin.errors.conflict"
+                : "reservationsAdmin.errors.failed",
+          ),
+        );
+      },
+    });
+
+  // Anything other than the default "from today on".
+  const filtered = Boolean(
+    filter.status || filter.therapistId || filter.to || filter.from !== today,
+  );
+  // Changing a filter goes back to the first page.
+  const set = (patch: Partial<ReservationsFilter>) =>
+    setFilter((f) => ({ ...f, ...patch, page: 1 }));
+  // A typed day can still land outside the calendar's limits, so say so.
+  const rangeWrong = Boolean(filter.from && filter.to && filter.from > filter.to);
+
+  // The physiotherapist's name, "Not assigned" when there is none, and a dash while
+  // the list of names is still loading.
+  const therapistName = (id: string | null) => {
+    if (!id) return t("reservationsAdmin.noTherapist");
+    return therapists.data?.find((th) => th.id === id)?.fullName ?? "—";
+  };
+
+  const columns: DataTableColumn<Reservation>[] = [
+    {
+      id: "when",
+      header: t("reservationsAdmin.when"),
+      render: (r) => (
+        <Box>
+          <Typography sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+            {sessionDay(r.scheduledAt, i18n.language)}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {clinicTime(r.scheduledAt)}
+          </Typography>
+        </Box>
+      ),
+    },
+    {
+      id: "name",
+      header: t("reservationsAdmin.name"),
+      render: (r) => <Typography sx={{ fontWeight: 600 }}>{r.fullName}</Typography>,
+    },
+    {
+      id: "phone",
+      header: t("reservationsAdmin.phone"),
+      render: (r) => (
+        <Typography variant="body2" dir="ltr" sx={{ textAlign: "start" }}>
+          {r.phone}
+        </Typography>
+      ),
+    },
+    {
+      id: "age",
+      header: t("reservationsAdmin.age"),
+      render: (r) => <Typography variant="body2">{r.age}</Typography>,
+    },
+    {
+      id: "therapist",
+      header: t("reservationsAdmin.therapist"),
+      render: (r) => (
+        <Typography variant="body2" color={r.therapistId ? "text.primary" : "text.secondary"}>
+          {therapistName(r.therapistId)}
+        </Typography>
+      ),
+    },
+    {
+      id: "status",
+      header: t("reservationsAdmin.statusLabel"),
+      render: (r) => <ReservationStatusChip status={r.status} />,
+    },
+    // Only a physiotherapist who may take requests gets this column.
+    ...(canTake
+      ? [
+          {
+            id: "take",
+            header: "",
+            align: "right" as const,
+            render: (r: Reservation) =>
+              r.status === "pending" ? (
+                <Button
+                  size="small"
+                  variant="outlined"
+                  loading={take.isPending && take.variables === r.id}
+                  disabled={take.isPending && take.variables !== r.id}
+                  onClick={(e) => {
+                    // Taking it shouldn't also count as a click on the row.
+                    e.stopPropagation();
+                    takeIt(r);
+                  }}
+                >
+                  {t("reservationsAdmin.take")}
+                </Button>
+              ) : null,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <Box sx={{ maxWidth: 1100 }}>
+      <PageHeader title={t("reservationsAdmin.title")} subtitle={t("reservationsAdmin.subtitle")} />
+
+      <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ mb: 2 }}>
+        <TextField
+          select
+          size="small"
+          label={t("reservationsAdmin.statusLabel")}
+          value={filter.status}
+          onChange={(e) => set({ status: e.target.value as ReservationStatus | "" })}
+          sx={{ minWidth: 160 }}
+        >
+          <MenuItem value="">{t("reservationsAdmin.allStatuses")}</MenuItem>
+          {RESERVATION_STATUSES.map((s) => (
+            <MenuItem key={s} value={s}>
+              {t(`reservationsAdmin.statuses.${s}`)}
+            </MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          select
+          size="small"
+          label={t("reservationsAdmin.therapist")}
+          value={filter.therapistId}
+          onChange={(e) => set({ therapistId: e.target.value })}
+          sx={{ minWidth: 200 }}
+        >
+          <MenuItem value="">{t("reservationsAdmin.allTherapists")}</MenuItem>
+          {(therapists.data ?? []).map((th) => (
+            <MenuItem key={th.id} value={th.id}>
+              {th.fullName}
+            </MenuItem>
+          ))}
+        </TextField>
+        <DateInput
+          size="small"
+          clearable
+          label={t("reservationsAdmin.from")}
+          value={filter.from}
+          onChange={(from) => set({ from })}
+          max={filter.to || undefined}
+          error={rangeWrong || undefined}
+        />
+        <DateInput
+          size="small"
+          clearable
+          label={t("reservationsAdmin.to")}
+          value={filter.to}
+          onChange={(to) => set({ to })}
+          min={filter.from || undefined}
+          error={rangeWrong || undefined}
+          helperText={rangeWrong ? t("reservationsAdmin.rangeError") : undefined}
+        />
+      </Stack>
+      {reservations.isError ? (
+        <ErrorState
+          title={t("reservationsAdmin.errors.load")}
+          retryLabel={t("reservationsAdmin.retry")}
+          onRetry={() => void reservations.refetch()}
+        />
+      ) : (
+        <DataTable
+          ariaLabel={t("reservationsAdmin.title")}
+          columns={columns}
+          rows={reservations.data?.data ?? []}
+          getRowId={(r) => r.id}
+          total={reservations.data?.meta.total ?? 0}
+          page={filter.page - 1}
+          rowsPerPage={filter.limit}
+          onPageChange={(p) => setFilter((f) => ({ ...f, page: p + 1 }))}
+          onRowsPerPageChange={(n) => setFilter((f) => ({ ...f, limit: n, page: 1 }))}
+          onRowClick={canManage ? setManaging : undefined}
+          emptyState={
+            reservations.isPending ? (
+              <LoadingState label={t("common.loading")} />
+            ) : (
+              // "No match" only makes sense after a filter.
+              <EmptyState
+                title={t(filtered ? "reservationsAdmin.empty" : "reservationsAdmin.none")}
+                description={t(
+                  filtered ? "reservationsAdmin.emptyHint" : "reservationsAdmin.noneHint",
+                )}
+              />
+            )
+          }
+        />
+      )}
+      {managing && (
+        <ManageReservationDialog
+          reservation={managing}
+          onClose={() => setManaging(null)}
+          onSaved={() => {
+            setManaging(null);
+            notify.success(t("reservationsAdmin.saved"));
+          }}
+        />
+      )}
+    </Box>
+  );
+};

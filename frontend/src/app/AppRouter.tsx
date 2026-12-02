@@ -11,6 +11,7 @@ import { PatientsPage } from "@/features/patients/PatientsPage";
 import { PatientDetailsPage } from "@/features/patients/PatientDetailsPage";
 import { ReportDetailsPage } from "@/features/reports/ReportDetailsPage";
 import { ReportsPage } from "@/features/reports/ReportsPage";
+import { ReservationsPage } from "@/features/reservations/ReservationsPage";
 import { TherapistsPage } from "@/features/therapists/TherapistsPage";
 import { UsersPage } from "@/features/users/UsersPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
@@ -32,6 +33,7 @@ const readyPages: Record<string, ReactNode> = {
   "/therapist/reports": <ReportsPage />,
   "/therapist/patients": <PatientsPage />,
   "/therapist/banners": <BannersPage />,
+  "/therapist/reservations": <ReservationsPage />,
 };
 
 // Admin pages that are built ("/admin" is the dashboard).
@@ -41,6 +43,7 @@ const builtAdminPages = [
   "/admin/therapists",
   "/admin/patients",
   "/admin/reports",
+  "/admin/reservations",
   "/admin/banners",
 ];
 
@@ -68,6 +71,7 @@ const router = createBrowserRouter([
           { path: "patients/:id", element: <PatientDetailsPage /> },
           { path: "reports", element: <ReportsPage /> },
           { path: "reports/:id", element: <ReportDetailsPage /> },
+          { path: "reservations", element: <ReservationsPage /> },
           // Pages in the menu that are not built yet say so, instead of "not found".
           { index: true, element: <DashboardPage /> },
           ...adminNavItems
