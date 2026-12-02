@@ -91,7 +91,7 @@ export const LandingSection = ({
               insetBlock: 0,
               insetInlineEnd: 0,
               width: "calc(100% + 28px)",
-              bgcolor: "action.selected",
+              bgcolor: "background.frame",
               clipPath: `url(#${id}-wave)`,
             }}
           />

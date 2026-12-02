@@ -8,7 +8,7 @@ export const sheet = {
   bgcolor: (theme: Theme) =>
     theme.palette.mode === "light" ? "#f6e7cd" : theme.palette.background.paper,
   border: "10px solid",
-  borderColor: "action.selected",
+  borderColor: "background.frame",
   outline: "1px solid",
   outlineColor: "divider",
   outlineOffset: "-11px",

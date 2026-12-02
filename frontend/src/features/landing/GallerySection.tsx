@@ -242,7 +242,7 @@ export const GallerySection = () => {
           sx={{
             alignSelf: "start", // sets the row height; the sheet stretches to match
             p: `${MAT}px`,
-            bgcolor: "action.selected",
+            bgcolor: "background.frame",
             borderRadius: "3px",
             boxShadow: "0 1px 2px rgba(60, 50, 20, 0.08), 0 16px 32px -14px rgba(60, 50, 20, 0.35)",
           }}

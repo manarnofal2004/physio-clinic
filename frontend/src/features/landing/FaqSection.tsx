@@ -134,7 +134,7 @@ export const FaqSection = () => {
           // A pale olive frame, the colour of the bubbles, like the mat around the
           // gallery photo.
           border: "10px solid",
-          borderColor: "action.selected",
+          borderColor: "background.frame",
           boxSizing: "border-box",
           minHeight: { md: "calc(100svh - 240px)" },
           display: "flex",

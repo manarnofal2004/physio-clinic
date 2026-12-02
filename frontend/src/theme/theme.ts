@@ -20,6 +20,9 @@ const colors = {
     line: "#d9ddd2",
     warning: "#9a6b1f", // pending and waiting states
     panel: "#5f7a45", // softer olive for large coloured panels (services)
+    // One frame colour everywhere (sheets, the gallery mat, the chat, the wave bands):
+    // the dark olive, a little see-through.
+    frame: "rgba(79, 106, 42, 0.6)",
   },
   dark: {
     primary: "#a9c27a",
@@ -32,6 +35,7 @@ const colors = {
     line: "#2c3426",
     warning: "#e0b45f",
     panel: "#2e3a22",
+    frame: "rgba(169, 194, 122, 0.4)",
   },
 } as const;
 
@@ -40,6 +44,7 @@ declare module "@mui/material/styles" {
   interface TypeBackground {
     wash: string;
     panel: string;
+    frame: string;
   }
 }
 
@@ -74,6 +79,7 @@ export const createAppTheme = (
           paper: c.paper,
           wash: c.wash,
           panel: c.panel,
+          frame: c.frame,
         },
         text: { primary: c.text, secondary: c.textMuted },
         divider: c.line,
