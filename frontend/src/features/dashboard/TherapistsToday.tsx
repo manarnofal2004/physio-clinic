@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Box, Paper, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { LoadingState } from "@/components/feedback/LoadingState";
 import type { Reservation, Therapist } from "@shared/api-types";
 import { TherapistAvatar } from "@/features/therapists/TherapistAvatar";
 import { toMinutes } from "@/features/therapists/schedule";
@@ -107,56 +109,68 @@ export const TherapistsToday = ({ therapists }: { therapists: Therapist[] }) => 
       >
         {t("dashboard.team.title")}
       </Typography>
-      <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
-        {rows.map(({ th, hours, status }) => (
-          <Stack
-            key={th.id}
-            component="li"
-            direction="row"
-            sx={{
-              gap: 1.5,
-              alignItems: "center",
-              py: 1.25,
-              "& + &": { borderTop: 1, borderColor: "divider" },
-              opacity: status.kind === "off" ? 0.6 : 1,
-            }}
-          >
-            <TherapistAvatar therapist={th} size={44} />
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontWeight: 600, lineHeight: 1.3 }} noWrap>
-                {th.fullName}
-              </Typography>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ fontVariantNumeric: "tabular-nums" }}
-              >
-                {hours ? (
-                  <bdi dir="ltr">
-                    {hours.start} - {hours.end}
-                  </bdi>
-                ) : (
-                  t("dashboard.team.noHours")
-                )}
-              </Typography>
-              <Stack direction="row" sx={{ alignItems: "center", gap: 0.75, mt: 0.25 }}>
-                <Box
-                  sx={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: "50%",
-                    flexShrink: 0,
-                    bgcolor: DOT[status.kind],
-                  }}
-                />
-                <Typography variant="body2" sx={{ color: "text.primary" }} noWrap>
-                  {label(status)}
+      {/* The statuses come from today's sessions: until they arrive, everyone would
+          look free, so wait for them, and say so when they can't be loaded. */}
+      {month.isPending ? (
+        <LoadingState label={t("common.loading")} minHeight={120} />
+      ) : month.isError && !month.data ? (
+        <ErrorState
+          title={t("dashboard.team.error")}
+          retryLabel={t("dashboard.retry")}
+          onRetry={() => void month.refetch()}
+        />
+      ) : (
+        <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          {rows.map(({ th, hours, status }) => (
+            <Stack
+              key={th.id}
+              component="li"
+              direction="row"
+              sx={{
+                gap: 1.5,
+                alignItems: "center",
+                py: 1.25,
+                "& + &": { borderTop: 1, borderColor: "divider" },
+                opacity: status.kind === "off" ? 0.6 : 1,
+              }}
+            >
+              <TherapistAvatar therapist={th} size={44} />
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography sx={{ fontWeight: 600, lineHeight: 1.3 }} noWrap>
+                  {th.fullName}
                 </Typography>
-              </Stack>
-            </Box>
-          </Stack>
-        ))}
-      </Box>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  {hours ? (
+                    <bdi dir="ltr">
+                      {hours.start} - {hours.end}
+                    </bdi>
+                  ) : (
+                    t("dashboard.team.noHours")
+                  )}
+                </Typography>
+                <Stack direction="row" sx={{ alignItems: "center", gap: 0.75, mt: 0.25 }}>
+                  <Box
+                    sx={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: "50%",
+                      flexShrink: 0,
+                      bgcolor: DOT[status.kind],
+                    }}
+                  />
+                  <Typography variant="body2" sx={{ color: "text.primary" }} noWrap>
+                    {label(status)}
+                  </Typography>
+                </Stack>
+              </Box>
+            </Stack>
+          ))}
+        </Box>
+      )}
     </Paper>
   );
 };
