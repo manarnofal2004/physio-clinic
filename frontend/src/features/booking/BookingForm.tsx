@@ -13,6 +13,7 @@ import { AppointmentCard } from "./AppointmentCard";
 import { createBookingSchema, type BookingValues } from "./bookingSchema";
 import { DayPicker } from "./DayPicker";
 import { useAvailability, useCreateReservation, useDateOptions } from "./hooks";
+import { onPickSlot } from "./pickSlot";
 import { TimePicker } from "./TimePicker";
 
 type BookingError = keyof Translation["booking"]["errors"];
@@ -81,6 +82,18 @@ export const BookingForm = () => {
   const slots = availability.data?.slots ?? [];
   const chosenTime = slots.find((slot) => slot.scheduledAt === timeField.field.value)?.time ?? "";
 
+  // A free time picked on the "today" page above fills in the day and the time here.
+  useEffect(
+    () =>
+      onPickSlot(({ date: day, scheduledAt }) => {
+        setBooked(null);
+        setBookingError(null);
+        setValue("date", day);
+        setValue("scheduledAt", scheduledAt, { shouldValidate: isSubmitted });
+      }),
+    [setValue, isSubmitted],
+  );
+
   // Field messages are made when the form validates, so redo them when the language changes.
   useEffect(() => {
     if (isSubmitted) void trigger();
@@ -114,7 +127,9 @@ export const BookingForm = () => {
         display: "grid",
         gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1.25fr) minmax(0, 1fr)" },
         gap: { xs: 4, md: 8 },
-        alignItems: "center",
+        // The form starts right under the section intro; centring it beside the tall
+        // card left an empty band above it.
+        alignItems: "start",
       }}
     >
       {content}
