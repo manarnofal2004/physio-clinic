@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ClearFiltersButton } from "@/components/form/ClearFiltersButton";
 import { DateInput } from "@/components/form/DateInput";
 import { useNotify } from "@/components/notifications/useNotify";
 import { useAuth } from "@/features/auth/useAuth";
@@ -190,6 +191,14 @@ export const ReportsPage = () => {
           error={rangeWrong || undefined}
           helperText={rangeWrong ? t("reportsAdmin.rangeError") : undefined}
         />
+        {filtered && (
+          <ClearFiltersButton
+            onClick={() => {
+              setTyped("");
+              set({ search: "", progress: "", from: "", to: "" });
+            }}
+          />
+        )}
       </Stack>
 
       {reports.isError ? (
