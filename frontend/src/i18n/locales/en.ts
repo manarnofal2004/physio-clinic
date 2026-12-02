@@ -158,6 +158,16 @@ export const en = {
     none: "No reservations from today on",
     noneHint: "Booking requests from the website appear here.",
     retry: "Try again",
+    calendar: {
+      viewLabel: "Show as",
+      list: "List",
+      calendar: "Calendar",
+      prev: "Day before",
+      next: "Day after",
+      today: "Today",
+      waiting: "Waiting for a physiotherapist",
+      closed: "The clinic is closed on Fridays.",
+    },
     errors: {
       load: "We couldn't load the reservations.",
       therapist: "Choose the physiotherapist who will see this patient.",
