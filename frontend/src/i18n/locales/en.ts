@@ -99,6 +99,7 @@ export const en = {
     retry: "Try again",
     files: {
       title: "Files",
+      none: "None",
       drop: "Drop images or PDFs here, or click to choose",
       rules: "Up to 5 files, JPEG, PNG, WebP or PDF, 5 MB each",
       full: "5 files is the most a report can have",

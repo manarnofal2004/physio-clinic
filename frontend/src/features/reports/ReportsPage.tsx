@@ -93,8 +93,13 @@ export const ReportsPage = () => {
     {
       id: "files",
       header: t("reportsAdmin.files.title"),
+      // "None" in grey when there are no files, so the row on phones isn't left empty.
       render: (r) =>
-        r.attachments.length > 0 && (
+        r.attachments.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">
+            {t("reportsAdmin.files.none")}
+          </Typography>
+        ) : (
           <Stack
             direction="row"
             spacing={0.5}

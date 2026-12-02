@@ -1,7 +1,7 @@
 import { Box, Button, ButtonBase, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { Check } from "lucide-react";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { Translation } from "@/i18n/locales/en";
 import { LandingSection } from "./LandingSection";
@@ -40,11 +40,38 @@ export const ServicesSection = () => {
   const hoverColor = theme.palette.action.selected;
   const [selected, setSelected] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Phones: whether the tabs row is scrolled to its far end (or fits without
+  // scrolling), so the fade that hints at more services can go away.
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [atEnd, setAtEnd] = useState(false);
+  const checkEnd = () => {
+    const row = rowRef.current;
+    // In Arabic scrollLeft runs from 0 down to negative numbers, so use its size.
+    if (row) setAtEnd(Math.abs(row.scrollLeft) + row.clientWidth >= row.scrollWidth - 2);
+  };
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    // Also checks once at the start, and again when the screen width changes.
+    const observer = new ResizeObserver(checkEnd);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
 
   // Every id + suffix combination exists in the translation files.
   const key = (id: ServiceId, suffix: "" | "Text" | "1" | "2" | "3" = "") =>
     `landing.services.${id}${suffix}` as `landing.services.${ServiceKey}`;
   const service = services[selected] ?? FIRST;
+
+  // Picks a service and, on phones where the tabs scroll sideways, brings its tab into view.
+  const choose = (index: number) => {
+    setSelected(index);
+    tabRefs.current[index]?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  };
 
   // Arrow keys move between tabs (left/right swap meaning in Arabic).
   const onKeyDown = (event: KeyboardEvent) => {
@@ -52,7 +79,7 @@ export const ServicesSection = () => {
     if (!step) return;
     event.preventDefault();
     const next = (selected + (isRtl ? -step : step) + services.length) % services.length;
-    setSelected(next);
+    choose(next);
     tabRefs.current[next]?.focus();
   };
 
@@ -76,17 +103,26 @@ export const ServicesSection = () => {
   return (
     <LandingSection id="services" title={t("landing.services.title")} compact>
       <Box
+        ref={rowRef}
         role="tablist"
         aria-label={t("landing.services.title")}
         onKeyDown={onKeyDown}
+        onScroll={checkEnd}
         sx={{
           display: "flex",
           gap: 0.5,
           // Leaves a straight stretch between the panel's round corner and the first
           // tab's curve, so the two curves never touch.
-          px: { xs: 4, md: 9 },
+          px: { xs: 3, md: 9 },
           overflowX: "auto",
           scrollbarWidth: "none",
+          // Phones: the tabs scroll sideways; the far end fades out so it is clear there
+          // are more services than fit, until the row is scrolled to its end. "to right"
+          // in both languages: the RTL style plugin turns it into "to left" in Arabic.
+          maskImage: {
+            xs: atEnd ? "none" : "linear-gradient(to right, black 80%, transparent)",
+            md: "none",
+          },
         }}
       >
         {services.map((item, index) => {
@@ -102,7 +138,7 @@ export const ServicesSection = () => {
               aria-selected={isSelected}
               aria-controls="service-panel"
               tabIndex={isSelected ? 0 : -1}
-              onClick={() => setSelected(index)}
+              onClick={() => choose(index)}
               sx={{
                 position: "relative",
                 flexShrink: 0,
