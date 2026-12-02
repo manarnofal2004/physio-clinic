@@ -23,13 +23,14 @@ const HOURS = Array.from({ length: (CLOSE - OPEN) / 60 }, (_, i) => OPEN / 60 + 
 const hhmm = (m: number) =>
   `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-// Each physiotherapist keeps one colour from the site's own palette (olive, honey,
-// sage and clay), so their sessions are easy to tell apart at a glance.
+// Each physiotherapist keeps one colour from the site's own palette (olive, sage,
+// clay and slate), so their sessions are easy to tell apart at a glance. Honey is left
+// out: it means "waiting" across the site.
 const TONES = [
   { fill: "#dfe8cc", ink: "#33461a", bar: "#4f6a2a", night: "#a9c27a" }, // olive
-  { fill: "#f2e0bb", ink: "#5a3d0c", bar: "#9a6b1f", night: "#e0b45f" }, // honey
-  { fill: "#d5e4df", ink: "#22413b", bar: "#3e6b63", night: "#8fc3b8" }, // sage
-  { fill: "#efdbd1", ink: "#5c3022", bar: "#9b5a45", night: "#dba18c" }, // clay
+  { fill: "#d3e5e0", ink: "#1f403a", bar: "#3e6b63", night: "#8fc3b8" }, // sage
+  { fill: "#f0d9cf", ink: "#5c3022", bar: "#a0583f", night: "#dba18c" }, // clay
+  { fill: "#dbe0ec", ink: "#283553", bar: "#4c5f8a", night: "#a7b5d8" }, // slate
 ];
 const toneSx = (index: number, theme: Theme) => {
   const tone = TONES[index % TONES.length]!;
