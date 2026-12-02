@@ -38,7 +38,7 @@ const SHORT = "@media (min-width: 900px) and (max-height: 760px)";
 // Handwriting for the captions: Caveat for Latin, Aref Ruqaa for Arabic.
 const HAND = '"Caveat", "Aref Ruqaa", cursive';
 
-// One large photo, and beside it a sheet of paper with torn edges: the place's name
+// One large photo, and beside it a sheet in an olive frame: the place's name
 // with a hand-drawn line under it and a sentence about it, the other photos glued on
 // with handwritten names, and arrows. The photos change by themselves every few
 // seconds.
@@ -99,7 +99,7 @@ export const GallerySection = () => {
           "@keyframes galleryFade": { from: { opacity: 0.4 }, to: { opacity: 1 } },
         }}
       >
-        {/* The sheet of paper, with a soft shadow that follows its torn edges. */}
+        {/* The sheet, with a soft shadow below it. */}
         <Box
           sx={{
             order: { xs: 2, md: 0 },
@@ -235,9 +235,8 @@ export const GallerySection = () => {
           </Box>
         </Box>
 
-        {/* The large photo, mounted like a print: a pale olive mat (the colour of the
-            navbar and icon bubbles) with a thin line
-            around the photo and a soft shadow, to match the paper sheet. */}
+        {/* The large photo, mounted like a print: a mat in the frame colour with a thin
+            line around the photo and a soft shadow, to match the sheet beside it. */}
         <Box
           sx={{
             alignSelf: "start", // sets the row height; the sheet stretches to match

@@ -13,7 +13,7 @@ interface AppointmentCardProps {
   sent: boolean; // the request went out: the stamp is pressed on
 }
 
-// A clinic appointment card on torn paper, with the logo at the top, that fills in, in
+// A clinic appointment card on a see-through sheet, with the logo at the top, that fills in, in
 // dark honey handwriting, while the visitor fills the form. Once the request is sent a
 // round stamp over the lines says it is waiting for the clinic to confirm.
 export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps) => {
@@ -107,7 +107,7 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
                     fontSize: "1.6rem",
                     lineHeight: 1.15,
                     minHeight: "1.15em",
-                    // Dark honey ink, clear on the cream paper (lighter on the dark paper).
+                    // Dark honey ink, clear on the cream sheet (lighter on the dark one).
                     color: light ? "#6b4a12" : "#e7c98f",
                     "&:lang(ar)": { fontSize: "1.45rem" },
                   }}

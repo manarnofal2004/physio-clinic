@@ -88,8 +88,8 @@ export const LoginPage = () => {
     return <Navigate to={from ?? homePathFor(user.role)} replace />;
   }
 
-  // The clinic's open door fills the screen; the form sits on a sheet of torn paper
-  // pinned beside it, like a note by the entrance, with a handwritten welcome.
+  // The clinic's open door fills the screen; the form sits on a see-through sheet
+  // beside it, like a note by the entrance, with a handwritten welcome.
   return (
     <Box
       sx={{
