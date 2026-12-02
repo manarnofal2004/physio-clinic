@@ -1,5 +1,6 @@
 import { Box, ButtonBase, Typography, useTheme } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { sheet } from "@/components/display/sheet";
 import type { Slot, TodayOverview } from "@shared/api-types";
 import { srOnly } from "@/features/dashboard/format";
 import { pickSlot } from "@/features/booking/pickSlot";
@@ -64,7 +65,7 @@ export const DayPage = ({
   const { t } = useTranslation();
   const theme = useTheme();
   const light = theme.palette.mode === "light";
-  // Pencil lines on the paper, and the honey margin line. The colour goes inside each
+  // Pencil lines on the sheet, and the honey margin line. The colour goes inside each
   // border, so the responsive borders below keep it.
   const rule = `1px solid ${light ? "rgba(60, 50, 20, 0.16)" : "rgba(231, 236, 223, 0.14)"}`;
   const margin = `2px solid ${light ? "rgba(154, 107, 31, 0.45)" : "rgba(224, 180, 95, 0.4)"}`;
@@ -98,25 +99,12 @@ export const DayPage = ({
     <Box
       sx={{
         position: "relative",
-        transform: "rotate(-0.6deg)",
         maxWidth: 1060,
         mx: "auto",
       }}
     >
-      {/* The paper and its shadow on their own layer under the writing: a drop-shadow
-          filter on the writing itself made Chrome drop parts of the Arabic text. */}
-      <Box
-        aria-hidden
-        sx={{
-          position: "absolute",
-          inset: 0,
-          filter: "drop-shadow(0 12px 22px rgba(60, 50, 20, 0.18))",
-          // The same torn paper as the gallery sheet and the appointment card.
-          backgroundImage: `url(/images/${light ? "paper" : "paper-dark"}.webp)`,
-          backgroundSize: "100% 100%",
-          backgroundRepeat: "no-repeat",
-        }}
-      />
+      {/* The sheet on its own layer under the writing, like the other sheets. */}
+      <Box aria-hidden sx={{ position: "absolute", inset: 0, ...sheet }} />
       <Box
         sx={{
           position: "relative",
