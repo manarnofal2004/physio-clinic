@@ -21,11 +21,14 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
   const theme = useTheme();
   const light = theme.palette.mode === "light";
   const rule = `1px solid ${alpha(theme.palette.primary.dark, 0.25)}`;
+  const isRtl = theme.direction === "rtl";
+  // The day and the time are written in with a pen stroke when they are picked; the name
+  // is typed letter by letter, so it appears as it is typed.
   const rows = [
-    { label: t("booking.card.name"), value: name },
-    { label: t("booking.card.day"), value: day },
-    { label: t("booking.card.time"), value: time },
-    { label: t("booking.card.session"), value: t("booking.card.sessionLength") },
+    { label: t("booking.card.name"), value: name, write: false },
+    { label: t("booking.card.day"), value: day, write: true },
+    { label: t("booking.card.time"), value: time, write: true },
+    { label: t("booking.card.session"), value: t("booking.card.sessionLength"), write: false },
   ];
 
   return (
@@ -110,7 +113,29 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
                     "&:lang(ar)": { fontSize: "1.45rem" },
                   }}
                 >
-                  {row.value}
+                  {row.write && row.value ? (
+                    // A new key each time the value changes, so the pen writes it again.
+                    <Box
+                      key={row.value}
+                      component="span"
+                      sx={{
+                        display: "inline-block",
+                        // The pen moves the way the text runs.
+                        "@keyframes penWrite": {
+                          from: {
+                            clipPath: isRtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)",
+                          },
+                          to: { clipPath: "inset(0 0 0 0)" },
+                        },
+                        animation: "penWrite 550ms ease-out",
+                        "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+                      }}
+                    >
+                      {row.value}
+                    </Box>
+                  ) : (
+                    row.value
+                  )}
                 </Box>
               </Box>
             ))}

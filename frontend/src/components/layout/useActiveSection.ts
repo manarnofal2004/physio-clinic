@@ -9,12 +9,15 @@ export const useActiveSection = (ids: string[]) => {
   useEffect(() => {
     const update = () => {
       // A line a third of the way down the screen: the section crossing it is "current".
+      // Every section of the page counts, also those without a navbar link (today at the
+      // clinic, booking): while one of those is current, no link is marked.
       const line = window.innerHeight / 3;
+      const wanted = new Set(key.split(","));
       let current: string | null = null;
-      for (const id of key.split(",")) {
-        const top = document.getElementById(id)?.getBoundingClientRect().top;
-        if (top !== undefined && top <= line) current = id;
+      for (const section of document.querySelectorAll<HTMLElement>("section[id]")) {
+        if (section.getBoundingClientRect().top <= line) current = section.id;
       }
+      if (current && !wanted.has(current)) current = null;
       setActive(current);
     };
 

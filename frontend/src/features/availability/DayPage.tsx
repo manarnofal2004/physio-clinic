@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { sheet } from "@/components/display/sheet";
 import type { Slot, TodayOverview } from "@shared/api-types";
 import { srOnly } from "@/features/dashboard/format";
+import { useInView } from "@/lib/useInView";
 import { pickSlot } from "@/features/booking/pickSlot";
 import { clinicMinutes, clinicTime } from "./clinicTime";
 
@@ -20,9 +21,10 @@ const hhmm = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
 // A loose pen circle drawn around the nearest free time.
-const PenCircle = () => (
+const PenCircle = ({ className }: { className?: string }) => (
   <Box
     component="svg"
+    className={className}
     viewBox="0 0 100 50"
     preserveAspectRatio="none"
     aria-hidden
@@ -41,6 +43,7 @@ const PenCircle = () => (
       fill="none"
       stroke="currentColor"
       strokeWidth="2.2"
+      pathLength={1}
       strokeLinecap="round"
       vectorEffect="non-scaling-stroke"
     />
@@ -64,6 +67,9 @@ export const DayPage = ({
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
+  // The page "is written" once, when the visitor scrolls to it: the now line is drawn
+  // down, then the pen circles the nearest free time.
+  const { ref, seen } = useInView<HTMLDivElement>();
   const light = theme.palette.mode === "light";
   // Pencil lines on the sheet, and the honey margin line. The colour goes inside each
   // border, so the responsive borders below keep it.
@@ -85,6 +91,7 @@ export const DayPage = ({
     sessions.some((x) => x.start <= minutes && minutes < x.end);
   const nowTop = ((now - FIRST_HOUR * 60) / DAY_MINUTES) * 100;
   const showNow = nowTop > 0 && nowTop < 100;
+  const lateNow = nowTop > 80;
   const running =
     overview.runningNow > 0
       ? t("availability.running", { count: overview.runningNow })
@@ -97,9 +104,32 @@ export const DayPage = ({
 
   return (
     <Box
+      ref={ref}
       sx={{
         position: "relative",
         maxWidth: 1060,
+        // The pen: a path runs from nothing to whole (its pathLength is 1).
+        "@keyframes penDraw": { from: { strokeDashoffset: 1 }, to: { strokeDashoffset: 0 } },
+        "@keyframes nowDraw": { to: { transform: "scaleY(1)" } },
+        "& .pen-nearest path, & .pen-hover path": { strokeDasharray: 1, strokeDashoffset: 1 },
+        ...(seen && {
+          "& .pen-nearest path": { animation: "penDraw 650ms ease-out 750ms forwards" },
+        }),
+        // Wide screens: the dashed now line is drawn from the top down.
+        "& .now-line": {
+          transformOrigin: "top",
+          transform: { md: "scaleY(0)" },
+          ...(seen && { animation: { md: "nowDraw 700ms ease-out forwards" } }),
+        },
+        // A free time under the mouse (or the keyboard) gets a quick pen circle.
+        "& .free-time:hover .pen-hover path, & .free-time.Mui-focusVisible .pen-hover path": {
+          animation: "penDraw 300ms ease-out forwards",
+        },
+        "@media (prefers-reduced-motion: reduce)": {
+          "& .pen-nearest path": { animation: "none", strokeDashoffset: 0 },
+          "& .free-time:hover .pen-hover path": { animation: "none", strokeDashoffset: 0 },
+          "& .now-line": { animation: "none", transform: "none" },
+        },
         mx: "auto",
       }}
     >
@@ -231,19 +261,18 @@ export const DayPage = ({
                       <ButtonBase
                         onClick={() => book(slot)}
                         aria-label={t("availability.bookAt", { time })}
+                        className="free-time"
                         sx={{
                           position: "relative",
                           px: 1,
                           py: 0.25,
                           borderRadius: 2,
                           color: "primary.dark",
-                          transition: "background-color 150ms",
-                          "&:hover": { bgcolor: "action.selected" },
                           "&.Mui-focusVisible": { outline: 2, outlineColor: "primary.main" },
                         }}
                       >
                         {text}
-                        {time === nearest && <PenCircle />}
+                        <PenCircle className={time === nearest ? "pen-nearest" : "pen-hover"} />
                       </ButtonBase>
                     </Box>
                   );
@@ -285,6 +314,7 @@ export const DayPage = ({
           {showNow && (
             <Box
               aria-hidden
+              className="now-line"
               sx={{
                 position: "absolute",
                 pointerEvents: "none",
@@ -302,8 +332,9 @@ export const DayPage = ({
                 component="span"
                 sx={{
                   position: "absolute",
-                  insetInlineEnd: { xs: 0, md: "auto" },
-                  insetInlineStart: { md: 6 },
+                  // Late in the day the label goes before the line, so it stays on the page.
+                  insetInlineEnd: { xs: 0, md: lateNow ? 6 : "auto" },
+                  insetInlineStart: { md: lateNow ? "auto" : 6 },
                   top: { xs: -26, md: -30 },
                   whiteSpace: "nowrap",
                   fontFamily: HAND,
@@ -317,9 +348,48 @@ export const DayPage = ({
           )}
         </Box>
 
-        <Typography sx={{ mt: 2, fontFamily: HAND, fontSize: "1.35rem", color: "text.secondary" }}>
-          {t("availability.tapHint")}
-        </Typography>
+        {nearest ? (
+          <Typography
+            sx={{ mt: 2, fontFamily: HAND, fontSize: "1.35rem", color: "text.secondary" }}
+          >
+            {t("availability.tapHint")}
+          </Typography>
+        ) : (
+          // Nothing free today: a handwritten pointer down to the form, for another day.
+          <ButtonBase
+            onClick={() =>
+              document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" })
+            }
+            sx={{
+              mt: 2,
+              gap: 1,
+              borderRadius: 2,
+              px: 0.5,
+              fontFamily: HAND,
+              fontSize: "1.45rem",
+              color: "warning.dark",
+              "&:hover .arrow": { transform: "translateY(3px)" },
+              "&.Mui-focusVisible": { outline: 2, outlineColor: "primary.main" },
+            }}
+          >
+            {t("availability.otherDay")}
+            <Box
+              component="svg"
+              className="arrow"
+              viewBox="0 0 24 32"
+              aria-hidden
+              sx={{ width: 18, height: 26, transition: "transform 200ms ease-out" }}
+            >
+              <path
+                d="M12 2 C 10 10, 14 18, 12 28 M5 21 C 8 24, 10 26, 12 29 C 14 26, 16 24, 19 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </Box>
+          </ButtonBase>
+        )}
       </Box>
     </Box>
   );

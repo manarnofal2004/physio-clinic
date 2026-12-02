@@ -688,6 +688,7 @@ export const en = {
     pageTitle: "Today, {{day}}",
     pageLabel: "Today's times, hour by hour",
     tapHint: "Tap a free time and it is filled in on the booking form below.",
+    otherDay: "Pick another day in the booking form below",
     bookAt: "Book {{time}} today",
     taken: "booked",
     unavailable: "not available",
