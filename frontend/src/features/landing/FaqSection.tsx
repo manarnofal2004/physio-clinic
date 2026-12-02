@@ -133,7 +133,7 @@ export const FaqSection = () => {
           overflow: "hidden",
           // A pale olive frame, the colour of the bubbles, like the mat around the
           // gallery photo.
-          border: "10px solid",
+          border: "6px solid",
           borderColor: "background.frame",
           boxSizing: "border-box",
           minHeight: { md: "calc(100svh - 240px)" },

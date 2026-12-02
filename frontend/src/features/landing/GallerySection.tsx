@@ -30,7 +30,7 @@ const FEATURE_HEIGHT = "calc(100svh - 236px)";
 // leaves the sheet that much more width than half, and the small photos keep about 3:2.
 const SHEET_TEXT = "364px";
 const GAP = "32px";
-const MAT = 12; // width of the cream mat around the large photo
+const MAT = 7; // width of the cream mat around the large photo
 const COLUMNS = `minmax(0, 1fr) min(calc((${FEATURE_HEIGHT} - ${MAT * 2}px) * 1.5 + ${MAT * 2}px), calc((100% - ${GAP} + ${SHEET_TEXT}) / 2))`;
 // On short laptop screens the sheet is wide and low, so the small photos go in one row.
 const SHORT = "@media (min-width: 900px) and (max-height: 760px)";
