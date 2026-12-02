@@ -167,6 +167,17 @@ export const en = {
       conflict: "Someone else changed this reservation. The list has been refreshed.",
       failed: "Something went wrong. Please try again.",
     },
+    news: {
+      title: "Rescheduled sessions",
+      hint: "Sessions that were moved to another time on this day.",
+      previousDay: "Previous day",
+      nextDay: "Next day",
+      today: "Today",
+      moved: "From {{from}} to {{to}}",
+      movedAt: "Moved at {{time}}",
+      empty: "No sessions were moved on this day.",
+      load: "We couldn't load the moved sessions.",
+    },
   },
   therapistsAdmin: {
     photo: {

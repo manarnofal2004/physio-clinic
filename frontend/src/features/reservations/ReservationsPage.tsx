@@ -17,6 +17,7 @@ import { ApiError } from "@/lib/api/apiError";
 import { useReservationMutations, useReservations, type ReservationsFilter } from "./api";
 import { ManageReservationDialog } from "./ManageReservationDialog";
 import { sessionDay } from "./format";
+import { RescheduleNews } from "./RescheduleNews";
 import { ReservationStatusChip } from "./ReservationStatusChip";
 
 // Booking requests and sessions for the staff, soonest first, from today on unless
@@ -157,6 +158,8 @@ export const ReservationsPage = () => {
   return (
     <Box sx={{ maxWidth: 1100 }}>
       <PageHeader title={t("reservationsAdmin.title")} subtitle={t("reservationsAdmin.subtitle")} />
+
+      <RescheduleNews />
 
       <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ mb: 2 }}>
         <TextField
