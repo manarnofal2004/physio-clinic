@@ -10,6 +10,7 @@ import { FormTextField } from "@/components/form/FormTextField";
 import type { Translation } from "@/i18n/locales/en";
 import { ApiError } from "@/lib/api/apiError";
 import { AppointmentCard } from "./AppointmentCard";
+import { NextSteps } from "./NextSteps";
 import { createBookingSchema, type BookingValues } from "./bookingSchema";
 import { DayPicker } from "./DayPicker";
 import { useAvailability, useCreateReservation, useDateOptions } from "./hooks";
@@ -301,6 +302,7 @@ export const BookingForm = () => {
       >
         {t("booking.submit")}
       </Button>
+      <NextSteps />
     </Stack>,
   );
 };

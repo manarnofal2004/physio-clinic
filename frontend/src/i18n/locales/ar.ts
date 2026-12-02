@@ -699,6 +699,15 @@ export const ar: Translation = {
     earlierDays: "أيام سابقة",
     laterDays: "أيام لاحقة",
     periods: { morning: "صباحاً", midday: "ظهراً", afternoon: "عصراً", evening: "مساءً" },
+    next: {
+      title: "بعد الإرسال",
+      call: "نتصل بك للتأكيد",
+      callText: "تراجع العيادة طلبك وتؤكد معك الموعد عبر الهاتف.",
+      session: "45 دقيقة، جلسة فردية",
+      sessionText: "جلستك مع أخصائي واحد، ولك وحدك.",
+      change: "تحتاج وقتاً آخر؟",
+      changeText: "اتصل بالعيادة وننقل جلستك إلى وقت آخر.",
+    },
     card: {
       label: "موعدك حتى الآن",
       title: "موعد",

@@ -35,7 +35,9 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
       aria-live="polite"
       sx={{
         maxWidth: 400,
-        mx: "auto",
+        // Phones: centred under the form. Wide screens: at the far side, on the panel.
+        marginInlineStart: "auto",
+        marginInlineEnd: { xs: "auto", md: 0 },
         width: "100%",
       }}
     >

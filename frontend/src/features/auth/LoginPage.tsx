@@ -133,7 +133,7 @@ export const LoginPage = () => {
             // An olive frame, like the appointment card on the booking panel.
             borderColor: theme.palette.mode === "light" ? "#7d9463" : "#3f4d31",
             px: { xs: 3.5, md: 6 },
-            pt: { xs: 5, md: 6 },
+            pt: { xs: 5, md: 4 },
             pb: { xs: 5, md: 6 },
             // Short laptop screens: a shorter note so it fits one screen with the
             // Google button.
