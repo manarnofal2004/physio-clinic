@@ -1,7 +1,7 @@
 import { Box, Button, ButtonBase, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { Check } from "lucide-react";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { Translation } from "@/i18n/locales/en";
 import { LandingSection } from "./LandingSection";
@@ -40,6 +40,23 @@ export const ServicesSection = () => {
   const hoverColor = theme.palette.action.selected;
   const [selected, setSelected] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Phones: whether the tabs row is scrolled to its far end (or fits without
+  // scrolling), so the fade that hints at more services can go away.
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [atEnd, setAtEnd] = useState(false);
+  const checkEnd = () => {
+    const row = rowRef.current;
+    // In Arabic scrollLeft runs from 0 down to negative numbers, so use its size.
+    if (row) setAtEnd(Math.abs(row.scrollLeft) + row.clientWidth >= row.scrollWidth - 2);
+  };
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    // Also checks once at the start, and again when the screen width changes.
+    const observer = new ResizeObserver(checkEnd);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
 
   // Every id + suffix combination exists in the translation files.
   const key = (id: ServiceId, suffix: "" | "Text" | "1" | "2" | "3" = "") =>
@@ -86,9 +103,11 @@ export const ServicesSection = () => {
   return (
     <LandingSection id="services" title={t("landing.services.title")} compact>
       <Box
+        ref={rowRef}
         role="tablist"
         aria-label={t("landing.services.title")}
         onKeyDown={onKeyDown}
+        onScroll={checkEnd}
         sx={{
           display: "flex",
           gap: 0.5,
@@ -98,9 +117,10 @@ export const ServicesSection = () => {
           overflowX: "auto",
           scrollbarWidth: "none",
           // Phones: the tabs scroll sideways; the far end fades out so it is clear there
-          // are more services than fit.
+          // are more services than fit, until the row is scrolled to its end. "to right"
+          // in both languages: the RTL style plugin turns it into "to left" in Arabic.
           maskImage: {
-            xs: `linear-gradient(to ${isRtl ? "left" : "right"}, black 80%, transparent)`,
+            xs: atEnd ? "none" : "linear-gradient(to right, black 80%, transparent)",
             md: "none",
           },
         }}

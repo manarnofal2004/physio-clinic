@@ -96,7 +96,7 @@ export const ReportsPage = () => {
       // "None" in grey when there are no files, so the row on phones isn't left empty.
       render: (r) =>
         r.attachments.length === 0 ? (
-          <Typography variant="body2" color="text.disabled">
+          <Typography variant="body2" color="text.secondary">
             {t("reportsAdmin.files.none")}
           </Typography>
         ) : (
