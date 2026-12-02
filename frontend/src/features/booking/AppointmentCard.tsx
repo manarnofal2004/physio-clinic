@@ -1,6 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import { sheet } from "@/components/display/sheet";
 
 // Handwriting for the filled-in lines: Caveat for Latin, Aref Ruqaa for Arabic.
 const HAND = '"Caveat", "Aref Ruqaa", cursive';
@@ -33,8 +34,6 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
       aria-label={t("booking.card.label")}
       aria-live="polite"
       sx={{
-        filter: "drop-shadow(0 12px 20px rgba(60, 50, 20, 0.18))",
-        transform: "rotate(1.5deg)",
         maxWidth: 400,
         mx: "auto",
         width: "100%",
@@ -43,11 +42,7 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
       <Box
         sx={{
           position: "relative",
-          // The same torn paper as the gallery sheet. Separate properties: the RTL
-          // plugin garbles the shorthand.
-          backgroundImage: `url(/images/${light ? "paper" : "paper-dark"}.webp)`,
-          backgroundSize: "100% 100%",
-          backgroundRepeat: "no-repeat",
+          ...sheet,
           px: { xs: 3, md: 4 },
           pt: 4.5,
           pb: 5.5,

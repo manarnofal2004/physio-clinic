@@ -13,7 +13,7 @@ const colors = {
     primary: "#4f6a2a",
     primaryDark: "#3a4f1e",
     tint: "#e3ead6", // tinted areas and selected states
-    wash: "#f5eee3", // light beige: the page background, hero, services, admin sidebar
+    wash: "#fbf3e4", // light beige: the page background, hero, services, admin sidebar
     paper: "#ffffff", // cards, menus and dialogs stay white on the beige
     text: "#1f2a1a",
     textMuted: "#5d6656",

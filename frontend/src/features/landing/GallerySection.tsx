@@ -3,6 +3,7 @@ import { Box, ButtonBase, IconButton, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { sheet } from "@/components/display/sheet";
 import type { Translation } from "@/i18n/locales/en";
 import { LandingSection } from "./LandingSection";
 import { Scribble } from "./Scribble";
@@ -102,19 +103,13 @@ export const GallerySection = () => {
         <Box
           sx={{
             order: { xs: 2, md: 0 },
-            filter: "drop-shadow(0 10px 18px rgba(60, 50, 20, 0.18))",
           }}
         >
           <Box
             sx={{
               height: "100%",
               boxSizing: "border-box",
-              // A photo of real torn paper stretched to the sheet: cream in light
-              // mode, a dark olive stone version of the same sheet in dark mode.
-              // Separate properties: the RTL plugin garbles the shorthand.
-              backgroundImage: `url(/images/${theme.palette.mode === "light" ? "paper" : "paper-dark"}.webp)`,
-              backgroundSize: "100% 100%",
-              backgroundRepeat: "no-repeat",
+              ...sheet,
               px: { xs: 2.5, md: 3.5 },
               py: { xs: 3.5, md: 4 },
               display: "flex",

@@ -4,6 +4,7 @@ import { Alert, Box, Button, Divider, Link, Stack, Typography } from "@mui/mater
 import { useForm } from "react-hook-form";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import { sheet } from "@/components/display/sheet";
 import { Navigate, useLocation, type Location } from "react-router-dom";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { SCREEN_HEIGHT } from "@/components/layout/navbarHeight";
@@ -124,14 +125,11 @@ export const LoginPage = () => {
           position: "relative",
           width: "100%",
           maxWidth: 480,
-          filter: "drop-shadow(0 18px 30px rgba(40, 30, 10, 0.35))",
         }}
       >
         <Box
           sx={{
-            backgroundImage: `url(/images/${theme.palette.mode === "light" ? "paper" : "paper-dark"}.webp)`,
-            backgroundSize: "100% 100%",
-            backgroundRepeat: "no-repeat",
+            ...sheet,
             px: { xs: 3.5, md: 6 },
             pt: { xs: 5, md: 6 },
             pb: { xs: 5, md: 6 },
