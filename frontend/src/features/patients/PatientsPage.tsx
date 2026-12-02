@@ -22,6 +22,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ClearFiltersButton } from "@/components/form/ClearFiltersButton";
 import { useNotify } from "@/components/notifications/useNotify";
 import { useAuth } from "@/features/auth/useAuth";
 import { formatDay } from "@/features/reports/format";
@@ -223,6 +224,14 @@ export const PatientsPage = () => {
             }
             label={t("patientsAdmin.showHidden")}
             sx={{ whiteSpace: "nowrap" }}
+          />
+        )}
+        {filtered && (
+          <ClearFiltersButton
+            onClick={() => {
+              setTyped("");
+              set({ search: "", status: "", hidden: false });
+            }}
           />
         )}
       </Stack>
