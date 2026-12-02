@@ -345,6 +345,7 @@ export const en = {
   common: {
     actions: "Actions",
     loading: "Loading",
+    clearFilters: "Clear filters",
     pageError: "This page didn't load",
     pageErrorHint:
       "Check your connection, or the site may have just been updated. Reloading usually fixes it.",

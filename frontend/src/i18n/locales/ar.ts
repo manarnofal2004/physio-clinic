@@ -343,6 +343,7 @@ export const ar: Translation = {
   common: {
     actions: "إجراءات",
     loading: "جارٍ التحميل",
+    clearFilters: "مسح الفلاتر",
     pageError: "لم تُحمَّل هذه الصفحة",
     pageErrorHint: "تحقق من اتصالك، أو ربما تم تحديث الموقع للتو. إعادة التحميل تحل المشكلة عادةً.",
     reload: "إعادة تحميل الصفحة",

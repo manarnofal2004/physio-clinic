@@ -6,6 +6,7 @@ import { DataTable, type DataTableColumn } from "@/components/data-table/DataTab
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
+import { ClearFiltersButton } from "@/components/form/ClearFiltersButton";
 import { DateInput } from "@/components/form/DateInput";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useNotify } from "@/components/notifications/useNotify";
@@ -207,6 +208,11 @@ export const ReservationsPage = () => {
           error={rangeWrong || undefined}
           helperText={rangeWrong ? t("reservationsAdmin.rangeError") : undefined}
         />
+        {filtered && (
+          <ClearFiltersButton
+            onClick={() => set({ status: "", therapistId: "", from: today, to: "" })}
+          />
+        )}
       </Stack>
       {reservations.isError ? (
         <ErrorState
