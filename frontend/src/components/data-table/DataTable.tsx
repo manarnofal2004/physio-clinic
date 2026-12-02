@@ -144,7 +144,8 @@ export function DataTable<T>({
 
   return (
     <Paper variant="outlined">
-      <TableContainer>
+      {/* relative: keeps the hidden screen-reader header inside the scroll area. */}
+      <TableContainer sx={{ position: "relative" }}>
         <Table aria-label={ariaLabel}>
           <TableHead>
             <TableRow>
