@@ -30,7 +30,7 @@ interface LandingSectionProps {
   compact?: boolean; // less space above the heading and between heading and content
   alignTop?: boolean; // keep the heading at the top of the screen instead of centring
   centered?: boolean; // centre the heading
-  sidePanel?: boolean; // wide screens: an olive panel behind the far half (the booking card)
+  sidePanel?: boolean; // wide screens: a chat-wallpaper panel behind the far half (the booking card)
   children: ReactNode;
 }
 
@@ -72,25 +72,52 @@ export const LandingSection = ({
       }}
     >
       {sidePanel && (
-        <>
-          {/* Wide screens: an olive panel from a little past the middle to the screen
-            edge, under the second column, with the same soft wave as the hero photo. */}
+        <Box
+          aria-hidden
+          sx={{
+            display: { xs: "none", md: "block" },
+            position: "absolute",
+            insetBlock: 0,
+            insetInlineEnd: 0,
+            width: "calc(50% - 50px)",
+          }}
+        >
+          {/* Wide screens: the far half is the chat wallpaper of the FAQ, cut by the
+            hero's wave, with the same pale olive band along the wave. */}
           <WaveClipPath id={`${id}-wave`} isRtl={isRtl} />
           <Box
-            aria-hidden
             sx={{
-              display: { xs: "none", md: "block" },
               position: "absolute",
               insetBlock: 0,
               insetInlineEnd: 0,
-              width: "calc(50% - 50px)",
-              // A lighter olive than the services panel, so the form beside it stays calm.
-              bgcolor: (th) =>
-                th.palette.mode === "light" ? "#a3b585" : th.palette.background.panel,
+              width: "calc(100% + 28px)",
+              bgcolor: "action.selected",
               clipPath: `url(#${id}-wave)`,
             }}
           />
-        </>
+          <Box
+            sx={{
+              position: "absolute",
+              inset: 0,
+              clipPath: `url(#${id}-wave)`,
+              bgcolor: (th) =>
+                th.palette.mode === "light" ? "#ede3d1" : th.palette.background.paper,
+              overflow: "hidden",
+            }}
+          >
+            <Box
+              sx={{
+                position: "absolute",
+                inset: 0,
+                bgcolor: "primary.main",
+                opacity: (th) => (th.palette.mode === "light" ? 0.13 : 0.18),
+                maskImage: "url(/images/chat-pattern.png)",
+                maskSize: "380px",
+                maskRepeat: "repeat",
+              }}
+            />
+          </Box>
+        </Box>
       )}
       <Box sx={{ maxWidth: 1200, mx: "auto", width: "100%", position: "relative" }}>
         {title && (

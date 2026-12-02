@@ -711,15 +711,6 @@ export const en = {
     earlierDays: "Earlier days",
     laterDays: "Later days",
     periods: { morning: "Morning", midday: "Midday", afternoon: "Afternoon", evening: "Evening" },
-    next: {
-      title: "After you send",
-      call: "We call you to confirm",
-      callText: "The clinic reviews your request and confirms the time with you by phone.",
-      session: "45 minutes, one-to-one",
-      sessionText: "Your session is with one physiotherapist, only you.",
-      change: "Need another time?",
-      changeText: "Call the clinic and we move your session for you.",
-    },
     card: {
       label: "Your appointment so far",
       title: "Appointment",
