@@ -15,3 +15,11 @@ export const sheet = {
   borderRadius: "20px",
   boxShadow: "0 28px 50px -30px rgba(60, 50, 20, 0.45)",
 } as const;
+
+// The see-through version for the booking card and the login note: the cream at 70%,
+// with a light blur so the writing on it stays easy to read.
+export const glassSheet = {
+  bgcolor: (theme: Theme) =>
+    theme.palette.mode === "light" ? "rgba(246, 231, 205, 0.7)" : "rgba(27, 33, 23, 0.7)",
+  backdropFilter: "blur(3px)",
+} as const;

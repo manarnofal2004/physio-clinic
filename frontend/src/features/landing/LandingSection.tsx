@@ -110,7 +110,7 @@ export const LandingSection = ({
                 position: "absolute",
                 inset: 0,
                 bgcolor: "primary.main",
-                opacity: (th) => (th.palette.mode === "light" ? 0.24 : 0.28),
+                opacity: (th) => (th.palette.mode === "light" ? 0.36 : 0.36),
                 maskImage: "url(/images/chat-pattern.png)",
                 maskSize: "380px",
                 maskRepeat: "repeat",

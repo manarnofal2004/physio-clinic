@@ -155,7 +155,7 @@ export const FaqSection = () => {
             position: "absolute",
             inset: 0,
             bgcolor: "primary.main",
-            opacity: (th) => (th.palette.mode === "light" ? 0.13 : 0.18),
+            opacity: (th) => (th.palette.mode === "light" ? 0.24 : 0.26),
             maskImage: "url(/images/chat-pattern.png)",
             maskSize: "380px",
             maskRepeat: "repeat",

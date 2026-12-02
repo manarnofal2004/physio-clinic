@@ -1,7 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import { sheet } from "@/components/display/sheet";
+import { glassSheet, sheet } from "@/components/display/sheet";
 
 // Handwriting for the filled-in lines: Caveat for Latin, Aref Ruqaa for Arabic.
 const HAND = '"Caveat", "Aref Ruqaa", cursive';
@@ -48,6 +48,8 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
         sx={{
           position: "relative",
           ...sheet,
+          // See-through, so what is behind it shows a little.
+          ...glassSheet,
           px: { xs: 3, md: 4 },
           pt: 4.5,
           pb: 5.5,

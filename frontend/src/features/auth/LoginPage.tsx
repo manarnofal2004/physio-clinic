@@ -4,7 +4,7 @@ import { Alert, Box, Button, Divider, Link, Stack, Typography } from "@mui/mater
 import { useForm } from "react-hook-form";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import { sheet } from "@/components/display/sheet";
+import { glassSheet, sheet } from "@/components/display/sheet";
 import { Navigate, useLocation, type Location } from "react-router-dom";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { SCREEN_HEIGHT } from "@/components/layout/navbarHeight";
@@ -131,6 +131,8 @@ export const LoginPage = () => {
         <Box
           sx={{
             ...sheet,
+            // See-through, so what is behind it shows a little.
+            ...glassSheet,
             px: { xs: 3.5, md: 6 },
             pt: { xs: 5, md: 4 },
             pb: { xs: 5, md: 6 },
