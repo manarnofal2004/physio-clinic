@@ -96,10 +96,11 @@ export const LoginPage = () => {
         position: "relative",
         minHeight: { xs: "auto", md: `calc(${SCREEN_HEIGHT} - var(--banner-height, 0px))` },
         display: "flex",
-        alignItems: "center",
+        // Wide screens: the note hangs near the top, not in the middle of the photo.
+        alignItems: { xs: "center", md: "flex-start" },
         justifyContent: { xs: "center", md: "flex-end" },
         px: { xs: 2, md: 8 },
-        py: { xs: 4, md: 3 },
+        py: { xs: 4, md: 2 },
         overflow: "hidden",
       }}
     >
