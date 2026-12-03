@@ -13,13 +13,16 @@ const colors = {
     primary: "#4f6a2a",
     primaryDark: "#3a4f1e",
     tint: "#e3ead6", // tinted areas and selected states
-    wash: "#f5eee3", // light beige: the page background, hero, services, admin sidebar
+    wash: "#fbf3e4", // light beige: the page background, hero, services, admin sidebar
     paper: "#ffffff", // cards, menus and dialogs stay white on the beige
     text: "#1f2a1a",
     textMuted: "#5d6656",
     line: "#d9ddd2",
     warning: "#9a6b1f", // pending and waiting states
     panel: "#5f7a45", // softer olive for large coloured panels (services)
+    // One frame colour everywhere (sheets, the gallery mat, the chat, the wave bands):
+    // the dark olive, mostly see-through.
+    frame: "rgba(79, 106, 42, 0.35)",
   },
   dark: {
     primary: "#a9c27a",
@@ -32,6 +35,7 @@ const colors = {
     line: "#2c3426",
     warning: "#e0b45f",
     panel: "#2e3a22",
+    frame: "rgba(169, 194, 122, 0.3)",
   },
 } as const;
 
@@ -40,6 +44,7 @@ declare module "@mui/material/styles" {
   interface TypeBackground {
     wash: string;
     panel: string;
+    frame: string;
   }
 }
 
@@ -78,6 +83,7 @@ export const createAppTheme = (
           paper: c.paper,
           wash: c.wash,
           panel: c.panel,
+          frame: c.frame,
         },
         text: { primary: c.text, secondary: c.textMuted },
         divider: c.line,

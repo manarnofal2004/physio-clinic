@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Box, Button, Stack, Typography } from "@mui/material";
 import { useController, useForm, useWatch } from "react-hook-form";
@@ -85,6 +85,33 @@ export const BookingForm = () => {
     [setValue, isSubmitted],
   );
 
+  // When the form opens (and after "book another"), the first open day is chosen so its
+  // free times show at once. If that day has nothing left (late in the evening), the
+  // next open day is chosen instead, once.
+  const days = dateOptions.data;
+  const autoDay = useRef<string | null>(null);
+  const freeCount = availability.data?.slots.length;
+  useEffect(() => {
+    if (!days?.length || booked) return;
+    // Once the chosen day has shown free times, the choice is the visitor's: the
+    // minute refresh must not move the form to another day while they fill it in.
+    if (date && date === autoDay.current && freeCount) {
+      autoDay.current = "";
+      return;
+    }
+    if (!date && autoDay.current === null) {
+      autoDay.current = days[0] ?? null;
+      setValue("date", days[0] ?? "");
+    } else if (date && date === autoDay.current && date === days[0] && freeCount === 0 && days[1]) {
+      autoDay.current = days[1];
+      setValue("date", days[1]);
+    }
+  }, [days, date, booked, freeCount, setValue]);
+  // "Book another session" starts over, so the first day is chosen again.
+  useEffect(() => {
+    if (booked) autoDay.current = null;
+  }, [booked]);
+
   // Field messages are made when the form validates, so redo them when the language changes.
   useEffect(() => {
     if (isSubmitted) void trigger();
@@ -125,7 +152,7 @@ export const BookingForm = () => {
     >
       {content}
       {/* Wide screens: the card starts up by the section title, so it can be tall. */}
-      <Box sx={{ alignSelf: "start", mt: { md: "-96px" } }}>
+      <Box sx={{ alignSelf: "start", mt: { md: "-110px" } }}>
         <AppointmentCard
           name={booked ? booked.name : fullName}
           day={

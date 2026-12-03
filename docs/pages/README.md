@@ -73,7 +73,7 @@ Each feature folder keeps its own `api.ts` (requests and React Query hooks) next
 
 ### Look and feel (`theme/theme.ts`)
 
-- Palette "olive and stone": olive `#4f6a2a`, deep olive `#3a4f1e`, pale olive tint `#e3ead6`, beige `#f5eee3`, honey `#9a6b1f`; matching dark-mode values.
+- Palette "olive and stone": olive `#4f6a2a`, deep olive `#3a4f1e`, pale olive tint `#e3ead6`, beige `#fbf3e4`, frame `background.frame` (see-through olive), honey `#9a6b1f`; matching dark-mode values.
 - Component overrides give tables, dialogs, inputs, toggle buttons, tooltips and alerts the clinic's look, so pages do not repeat styling.
 - Page titles use the same italic Redaction / El Messiri face as the landing section titles.
 - Icons are honey everywhere; on filled buttons (such as "Write a report") they take the button's text colour so they stay visible.

@@ -108,7 +108,11 @@ export const PublicNavbar = () => {
     <AppBar
       position="sticky"
       color="inherit"
-      sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "background.default" }}
+      sx={{
+        borderBottom: "2px solid",
+        borderColor: "background.frame",
+        bgcolor: "background.default",
+      }}
     >
       <Toolbar sx={{ gap: 3, px: { md: 4 }, minHeight: NAVBAR_HEIGHT, height: NAVBAR_HEIGHT }}>
         {brand}

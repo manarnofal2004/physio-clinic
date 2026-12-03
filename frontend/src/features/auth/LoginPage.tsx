@@ -4,6 +4,7 @@ import { Alert, Box, Button, Divider, Link, Stack, Typography } from "@mui/mater
 import { useForm } from "react-hook-form";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import { glassSheet, sheet } from "@/components/display/sheet";
 import { Navigate, useLocation, type Location } from "react-router-dom";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { SCREEN_HEIGHT } from "@/components/layout/navbarHeight";
@@ -87,18 +88,19 @@ export const LoginPage = () => {
     return <Navigate to={from ?? homePathFor(user.role)} replace />;
   }
 
-  // The clinic's open door fills the screen; the form sits on a sheet of torn paper
-  // pinned beside it, like a note by the entrance, with a handwritten welcome.
+  // The clinic's open door fills the screen; the form sits on a see-through sheet
+  // beside it, like a note by the entrance, with a handwritten welcome.
   return (
     <Box
       sx={{
         position: "relative",
         minHeight: { xs: "auto", md: `calc(${SCREEN_HEIGHT} - var(--banner-height, 0px))` },
         display: "flex",
-        alignItems: "center",
+        // Wide screens: the note hangs near the top, not in the middle of the photo.
+        alignItems: { xs: "center", md: "flex-start" },
         justifyContent: { xs: "center", md: "flex-end" },
         px: { xs: 2, md: 8 },
-        py: { xs: 4, md: 3 },
+        py: { xs: 4, md: 2 },
         overflow: "hidden",
       }}
     >
@@ -124,16 +126,15 @@ export const LoginPage = () => {
           position: "relative",
           width: "100%",
           maxWidth: 480,
-          filter: "drop-shadow(0 18px 30px rgba(40, 30, 10, 0.35))",
         }}
       >
         <Box
           sx={{
-            backgroundImage: `url(/images/${theme.palette.mode === "light" ? "paper" : "paper-dark"}.webp)`,
-            backgroundSize: "100% 100%",
-            backgroundRepeat: "no-repeat",
+            ...sheet,
+            // See-through, so what is behind it shows a little.
+            ...glassSheet,
             px: { xs: 3.5, md: 6 },
-            pt: { xs: 5, md: 6 },
+            pt: { xs: 5, md: 4 },
             pb: { xs: 5, md: 6 },
             // Short laptop screens: a shorter note so it fits one screen with the
             // Google button.

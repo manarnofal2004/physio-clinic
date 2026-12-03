@@ -35,7 +35,7 @@ const readCollapsed = () => {
 };
 // The sidebar's deep olive, a shade darker at night; its text is cream.
 const SIDEBAR_BG = { light: "#3f5622", dark: "#10150c" };
-const CREAM = "#f5eee3";
+const CREAM = "#fbf3e4"; // the page beige (theme wash)
 
 // The shell of the staff panels: a deep olive sidebar with the logo and links, and the
 // page on a beige sheet with rounded corners beside it. The chosen link is a beige tab
@@ -112,7 +112,7 @@ export const PanelLayout = ({ navItems }: { navItems: PanelNavItem[] }) => {
                 borderTopLeftRadius: 999,
                 borderBottomLeftRadius: 999,
                 ...(!isDesktop && { borderRadius: 999, marginInlineEnd: "16px" }),
-                "&:hover": { bgcolor: "rgba(245, 238, 227, 0.08)", opacity: 1 },
+                "&:hover": { bgcolor: "rgba(251, 243, 228, 0.08)", opacity: 1 },
                 // The theme's olive focus ring can't be seen on the olive sidebar.
                 "&.Mui-focusVisible": { outlineColor: CREAM },
                 // The chosen page: a beige tab joined to the sheet.

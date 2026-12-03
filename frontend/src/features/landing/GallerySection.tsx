@@ -3,6 +3,7 @@ import { Box, ButtonBase, IconButton, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { sheet } from "@/components/display/sheet";
 import type { Translation } from "@/i18n/locales/en";
 import { LandingSection } from "./LandingSection";
 import { Scribble } from "./Scribble";
@@ -29,7 +30,7 @@ const FEATURE_HEIGHT = "calc(100svh - 236px)";
 // leaves the sheet that much more width than half, and the small photos keep about 3:2.
 const SHEET_TEXT = "364px";
 const GAP = "32px";
-const MAT = 12; // width of the cream mat around the large photo
+const MAT = 7; // width of the cream mat around the large photo
 const COLUMNS = `minmax(0, 1fr) min(calc((${FEATURE_HEIGHT} - ${MAT * 2}px) * 1.5 + ${MAT * 2}px), calc((100% - ${GAP} + ${SHEET_TEXT}) / 2))`;
 // On short laptop screens the sheet is wide and low, so the small photos go in one row.
 const SHORT = "@media (min-width: 900px) and (max-height: 760px)";
@@ -37,7 +38,7 @@ const SHORT = "@media (min-width: 900px) and (max-height: 760px)";
 // Handwriting for the captions: Caveat for Latin, Aref Ruqaa for Arabic.
 const HAND = '"Caveat", "Aref Ruqaa", cursive';
 
-// One large photo, and beside it a sheet of paper with torn edges: the place's name
+// One large photo, and beside it a sheet in an olive frame: the place's name
 // with a hand-drawn line under it and a sentence about it, the other photos glued on
 // with handwritten names, and arrows. The photos change by themselves every few
 // seconds.
@@ -98,23 +99,17 @@ export const GallerySection = () => {
           "@keyframes galleryFade": { from: { opacity: 0.4 }, to: { opacity: 1 } },
         }}
       >
-        {/* The sheet of paper, with a soft shadow that follows its torn edges. */}
+        {/* The sheet, with a soft shadow below it. */}
         <Box
           sx={{
             order: { xs: 2, md: 0 },
-            filter: "drop-shadow(0 10px 18px rgba(60, 50, 20, 0.18))",
           }}
         >
           <Box
             sx={{
               height: "100%",
               boxSizing: "border-box",
-              // A photo of real torn paper stretched to the sheet: cream in light
-              // mode, a dark olive stone version of the same sheet in dark mode.
-              // Separate properties: the RTL plugin garbles the shorthand.
-              backgroundImage: `url(/images/${theme.palette.mode === "light" ? "paper" : "paper-dark"}.webp)`,
-              backgroundSize: "100% 100%",
-              backgroundRepeat: "no-repeat",
+              ...sheet,
               px: { xs: 2.5, md: 3.5 },
               py: { xs: 3.5, md: 4 },
               display: "flex",
@@ -240,14 +235,13 @@ export const GallerySection = () => {
           </Box>
         </Box>
 
-        {/* The large photo, mounted like a print: a pale olive mat (the colour of the
-            navbar and icon bubbles) with a thin line
-            around the photo and a soft shadow, to match the paper sheet. */}
+        {/* The large photo, mounted like a print: a mat in the frame colour with a thin
+            line around the photo and a soft shadow, to match the sheet beside it. */}
         <Box
           sx={{
             alignSelf: "start", // sets the row height; the sheet stretches to match
             p: `${MAT}px`,
-            bgcolor: "action.selected",
+            bgcolor: "background.frame",
             borderRadius: "3px",
             boxShadow: "0 1px 2px rgba(60, 50, 20, 0.08), 0 16px 32px -14px rgba(60, 50, 20, 0.35)",
           }}

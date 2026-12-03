@@ -1,6 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import { glassSheet, sheet } from "@/components/display/sheet";
 
 // Handwriting for the filled-in lines: Caveat for Latin, Aref Ruqaa for Arabic.
 const HAND = '"Caveat", "Aref Ruqaa", cursive';
@@ -12,7 +13,7 @@ interface AppointmentCardProps {
   sent: boolean; // the request went out: the stamp is pressed on
 }
 
-// A clinic appointment card on torn paper, with the logo at the top, that fills in, in
+// A clinic appointment card on a see-through sheet, with the logo at the top, that fills in, in
 // dark honey handwriting, while the visitor fills the form. Once the request is sent a
 // round stamp over the lines says it is waiting for the clinic to confirm.
 export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps) => {
@@ -20,11 +21,14 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
   const theme = useTheme();
   const light = theme.palette.mode === "light";
   const rule = `1px solid ${alpha(theme.palette.primary.dark, 0.25)}`;
+  const isRtl = theme.direction === "rtl";
+  // The day and the time are written in with a pen stroke when they are picked; the name
+  // is typed letter by letter, so it appears as it is typed.
   const rows = [
-    { label: t("booking.card.name"), value: name },
-    { label: t("booking.card.day"), value: day },
-    { label: t("booking.card.time"), value: time },
-    { label: t("booking.card.session"), value: t("booking.card.sessionLength") },
+    { label: t("booking.card.name"), value: name, write: false },
+    { label: t("booking.card.day"), value: day, write: true },
+    { label: t("booking.card.time"), value: time, write: true },
+    { label: t("booking.card.session"), value: t("booking.card.sessionLength"), write: false },
   ];
 
   return (
@@ -33,21 +37,19 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
       aria-label={t("booking.card.label")}
       aria-live="polite"
       sx={{
-        filter: "drop-shadow(0 12px 20px rgba(60, 50, 20, 0.18))",
-        transform: "rotate(1.5deg)",
         maxWidth: 400,
-        mx: "auto",
+        // Phones: centred under the form. Wide screens: at the far side, on the panel.
+        marginInlineStart: "auto",
+        marginInlineEnd: { xs: "auto", md: 0 },
         width: "100%",
       }}
     >
       <Box
         sx={{
           position: "relative",
-          // The same torn paper as the gallery sheet. Separate properties: the RTL
-          // plugin garbles the shorthand.
-          backgroundImage: `url(/images/${light ? "paper" : "paper-dark"}.webp)`,
-          backgroundSize: "100% 100%",
-          backgroundRepeat: "no-repeat",
+          ...sheet,
+          // See-through, so what is behind it shows a little.
+          ...glassSheet,
           px: { xs: 3, md: 4 },
           pt: 4.5,
           pb: 5.5,
@@ -106,12 +108,34 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
                     fontSize: "1.6rem",
                     lineHeight: 1.15,
                     minHeight: "1.15em",
-                    // Dark honey ink, clear on the cream paper (lighter on the dark paper).
+                    // Dark honey ink, clear on the cream sheet (lighter on the dark one).
                     color: light ? "#6b4a12" : "#e7c98f",
                     "&:lang(ar)": { fontSize: "1.45rem" },
                   }}
                 >
-                  {row.value}
+                  {row.write && row.value ? (
+                    // A new key each time the value changes, so the pen writes it again.
+                    <Box
+                      key={row.value}
+                      component="span"
+                      sx={{
+                        display: "inline-block",
+                        // The pen moves the way the text runs.
+                        "@keyframes penWrite": {
+                          from: {
+                            clipPath: isRtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)",
+                          },
+                          to: { clipPath: "inset(0 0 0 0)" },
+                        },
+                        animation: "penWrite 550ms ease-out",
+                        "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+                      }}
+                    >
+                      {row.value}
+                    </Box>
+                  ) : (
+                    row.value
+                  )}
                 </Box>
               </Box>
             ))}

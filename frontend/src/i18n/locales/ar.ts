@@ -678,6 +678,7 @@ export const ar: Translation = {
     pageTitle: "اليوم، {{day}}",
     pageLabel: "مواعيد اليوم ساعة بساعة",
     tapHint: "اضغط على موعد متاح، فيُكتب في نموذج الحجز بالأسفل.",
+    otherDay: "اختر يوماً آخر من نموذج الحجز بالأسفل",
     bookAt: "احجز الساعة {{time}} اليوم",
     taken: "محجوز",
     unavailable: "غير متاح",

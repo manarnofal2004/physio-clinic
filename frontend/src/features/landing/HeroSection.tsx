@@ -42,8 +42,8 @@ export const HeroSection = () => {
             top: 0,
             bottom: 0,
             insetInlineEnd: 0,
-            width: "calc(100% + 28px)",
-            bgcolor: "action.selected",
+            width: "calc(100% + 16px)",
+            bgcolor: "background.frame",
             clipPath: "url(#hero-wave)",
           }}
         />

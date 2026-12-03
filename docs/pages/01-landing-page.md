@@ -30,20 +30,20 @@ PublicLayout
 
 ## Files
 
-| File                                                                        | Role                                                                                                      |
-| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `features/landing/LandingPage.tsx`                                          | Puts the sections in order                                                                                |
-| `features/landing/LandingSection.tsx`                                       | Shared frame: one screen tall on wide screens, `SectionTitle` (italic Redaction / El Messiri), intro line |
-| `features/landing/HeroSection.tsx`                                          | Headline, buttons, opening hours; photo clipped by a wave (`wave.tsx`)                                    |
-| `features/landing/ServicesSection.tsx`                                      | Six services as folder tabs over an olive panel with a photo                                              |
-| `features/landing/HowItWorksSection.tsx`                                    | Three steps placed along a spine drawing                                                                  |
-| `features/landing/GallerySection.tsx`                                       | Large photo that changes every 5 s, beside a torn-paper sheet with the other photos and handwritten names |
-| `features/landing/FaqSection.tsx`                                           | FAQ as a chat with the clinic: question bubbles, typing dots, answer bubbles                              |
-| `features/landing/ContactSection.tsx`                                       | Open/closed status in clinic time, week strip, details, Google map with a custom pin                      |
-| `components/layout/PublicNavbar.tsx`, `UserMenu.tsx`, `useActiveSection.ts` | Navbar, account menu, highlighting the section in view                                                    |
-| `components/layout/PublicFooter.tsx`                                        | Footer with four clinic photos, links, phone, hours                                                       |
-| `components/layout/useScrollToHash.ts`                                      | New pages open at the top; `/#section` links land on the section                                          |
-| `features/banners/AnnouncementBar.tsx`                                      | The announcement bar                                                                                      |
+| File                                                                        | Role                                                                                                              |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `features/landing/LandingPage.tsx`                                          | Puts the sections in order                                                                                        |
+| `features/landing/LandingSection.tsx`                                       | Shared frame: one screen tall on wide screens, `SectionTitle` (italic Redaction / El Messiri), intro line         |
+| `features/landing/HeroSection.tsx`                                          | Headline, buttons, opening hours; photo clipped by a wave (`wave.tsx`)                                            |
+| `features/landing/ServicesSection.tsx`                                      | Six services as folder tabs over an olive panel with a photo                                                      |
+| `features/landing/HowItWorksSection.tsx`                                    | Three steps placed along a spine drawing                                                                          |
+| `features/landing/GallerySection.tsx`                                       | Large photo that changes every 5 s, beside a sheet in the olive frame with the other photos and handwritten names |
+| `features/landing/FaqSection.tsx`                                           | FAQ as a chat with the clinic: question bubbles, typing dots, answer bubbles                                      |
+| `features/landing/ContactSection.tsx`                                       | Open/closed status in clinic time, week strip, details, Google map with a custom pin                              |
+| `components/layout/PublicNavbar.tsx`, `UserMenu.tsx`, `useActiveSection.ts` | Navbar, account menu, highlighting the section in view                                                            |
+| `components/layout/PublicFooter.tsx`                                        | Footer with four clinic photos, links, phone, hours                                                               |
+| `components/layout/useScrollToHash.ts`                                      | New pages open at the top; `/#section` links land on the section                                                  |
+| `features/banners/AnnouncementBar.tsx`                                      | The announcement bar                                                                                              |
 
 ## Data and API
 
@@ -59,22 +59,22 @@ All other content (texts, FAQ answers, opening hours, address) lives in the tran
 - **One screen per section.** On wide screens each section is `calc(100svh - 50px)` tall (`SCREEN_HEIGHT`). When the announcement bar shows, it sets the CSS variable `--banner-height` and the hero shrinks by that amount. Media queries for short screens (`max-height: 700px`) tighten spacing. Checked at 1366×650, 1366×768, 1440×900 and 1920×1080.
 - **Navbar.** `useActiveSection` uses an `IntersectionObserver` to know which section is on screen; that link gets a pale olive pill and a honey dot (`aria-current="location"`). Logged-in users see their initials and a menu (dashboard, log out) instead of "Log in". On phones the links move into a `Drawer`.
 - **Announcement bar.** Rotates banners every 6 s (paused on hover/focus and for reduced motion). Two looks: announcement (olive, megaphone) and schedule update (honey, clock). Closing it stores `id:updatedAt` in `localStorage`, so an edited banner shows again.
-- **Gallery.** `setTimeout` advances the photo every 5 s; paused on hover/focus and when the user prefers reduced motion. The paper sheet is a real torn-paper image (light and dark versions).
+- **Gallery.** `setTimeout` advances the photo every 5 s; paused on hover/focus and when the user prefers reduced motion. The sheet uses the shared `components/display/sheet.ts` style (cream, olive frame, soft shadow).
 - **FAQ.** Tapping a question sets `typing` for 700 ms (dots), then shows the answer bubble. One answer open at a time. The background is a doodle pattern used as a CSS mask, so its colour follows the theme.
 - **Contact.** `Intl.DateTimeFormat` with `Asia/Hebron` gives the clinic's weekday and hour; "Open now" / "Opens tomorrow at 8:00" is recomputed every minute. The map is a Google Maps embed; the red pin is replaced by the clinic's own pin (`pointer-events: none`, so the map stays usable).
 - **Scrolling.** A new page starts at the top. A link such as "Book a session" from another page scrolls to `#booking` and re-checks for 1.5 s while images load, unless the visitor scrolls.
 
 ## States
 
-| State                 | Handling                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| No banners / API down | The bar does not render; the rest of the page is unaffected                             |
-| Reduced motion        | Gallery, banner rotation and pulsing dots stop                                          |
-| Dark mode             | Every colour comes from the theme; images have dark versions where needed (paper, logo) |
+| State                 | Handling                                                       |
+| --------------------- | -------------------------------------------------------------- |
+| No banners / API down | The bar does not render; the rest of the page is unaffected    |
+| Reduced motion        | Gallery, banner rotation and pulsing dots stop                 |
+| Dark mode             | Every colour comes from the theme; the logo has a dark version |
 
 ## Languages and direction
 
-Every string is in `en.ts` / `ar.ts`. In Arabic the layout mirrors (photos, arrows, the spine drawing, the paper sheet). Section titles use El Messiri, intros Amiri, handwriting Aref Ruqaa.
+Every string is in `en.ts` / `ar.ts`. In Arabic the layout mirrors (photos, arrows, the spine drawing, the waves). Section titles use El Messiri, intros Amiri, handwriting Aref Ruqaa.
 
 ## Responsive
 

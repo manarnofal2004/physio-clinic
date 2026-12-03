@@ -133,8 +133,8 @@ export const FaqSection = () => {
           overflow: "hidden",
           // A pale olive frame, the colour of the bubbles, like the mat around the
           // gallery photo.
-          border: "10px solid",
-          borderColor: "action.selected",
+          border: "6px solid",
+          borderColor: "background.frame",
           boxSizing: "border-box",
           minHeight: { md: "calc(100svh - 240px)" },
           display: "flex",
@@ -155,7 +155,7 @@ export const FaqSection = () => {
             position: "absolute",
             inset: 0,
             bgcolor: "primary.main",
-            opacity: (th) => (th.palette.mode === "light" ? 0.13 : 0.18),
+            opacity: (th) => (th.palette.mode === "light" ? 0.24 : 0.26),
             maskImage: "url(/images/chat-pattern.png)",
             maskSize: "380px",
             maskRepeat: "repeat",
