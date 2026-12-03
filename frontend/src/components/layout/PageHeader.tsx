@@ -40,7 +40,8 @@ export const PageHeader = ({ title, subtitle, actions }: PageHeaderProps) => (
       )}
     </Box>
     {actions && (
-      <Stack direction="row" spacing={1}>
+      // The buttons keep their width, so the text beside them wraps instead.
+      <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
         {actions}
       </Stack>
     )}

@@ -56,6 +56,15 @@ export interface DataTableProps<T> {
   /** Shown inside the table when there are no rows. Pagination is hidden when total is 0. */
   emptyState?: ReactNode;
 }
+// Tablets: tighter cells, and the column of buttons stays in view while a wide table
+// scrolls sideways under it.
+const cellSx = { px: { xs: 1, lg: 2 } };
+const buttonsCellSx = {
+  ...cellSx,
+  position: { xs: "sticky", lg: "static" },
+  insetInlineEnd: 0,
+  zIndex: 1,
+};
 
 export function DataTable<T>({
   columns,
@@ -154,7 +163,10 @@ export function DataTable<T>({
                 <TableCell
                   key={column.id}
                   align={column.align}
-                  sx={{ width: column.width, fontWeight: 600 }}
+                  sx={[
+                    column.srHeader ? buttonsCellSx : cellSx,
+                    { width: column.width, fontWeight: 600 },
+                  ]}
                   sortDirection={sortBy === column.id ? sortDirection : false}
                 >
                   {column.sortable && onSortChange ? (
@@ -193,7 +205,18 @@ export function DataTable<T>({
                 sx={onRowClick ? { cursor: "pointer" } : undefined}
               >
                 {columns.map((column) => (
-                  <TableCell key={column.id} align={column.align}>
+                  <TableCell
+                    key={column.id}
+                    align={column.align}
+                    sx={
+                      column.srHeader
+                        ? [
+                            buttonsCellSx,
+                            { bgcolor: { xs: "background.paper", lg: "transparent" } },
+                          ]
+                        : cellSx
+                    }
+                  >
                     {column.render(row)}
                   </TableCell>
                 ))}

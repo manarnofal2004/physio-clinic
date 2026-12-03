@@ -70,13 +70,14 @@ export const MyReportsPage = () => {
                 <Stack
                   direction="row"
                   spacing={1}
+                  useFlexGap
                   sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5, mb: 0.75 }}
                 >
                   <Typography sx={{ fontWeight: 700 }}>
                     {formatDay(r.date, i18n.language)}
                   </Typography>
                   {r.therapistName && (
-                    <Typography color="text.secondary">· {r.therapistName}</Typography>
+                    <Typography color="text.secondary">{r.therapistName}</Typography>
                   )}
                   <ProgressChip progress={r.progress} />
                 </Stack>

@@ -103,6 +103,7 @@ export const RescheduleNews = () => {
                 aria-hidden
                 direction="row"
                 spacing={1}
+                useFlexGap
                 sx={{ alignItems: "center", flexWrap: "wrap", mt: 0.5 }}
               >
                 {sameDay && (

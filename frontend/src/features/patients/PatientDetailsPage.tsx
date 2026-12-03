@@ -83,7 +83,7 @@ export const PatientDetailsPage = () => {
           <Typography variant="h4" component="h1" sx={{ color: "primary.dark" }}>
             {p.fullName}
           </Typography>
-          <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: "wrap", rowGap: 1 }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1, flexWrap: "wrap", rowGap: 1 }}>
             <Chip
               size="small"
               variant="outlined"
@@ -100,6 +100,7 @@ export const PatientDetailsPage = () => {
           <Stack
             direction="row"
             spacing={1}
+            useFlexGap
             sx={{ flexWrap: "wrap", rowGap: 1, alignSelf: { xs: "flex-start", sm: "auto" } }}
           >
             <Button

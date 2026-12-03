@@ -41,7 +41,16 @@ export const TimePicker = ({ slots, value, onChange }: TimePickerProps) => {
         size="small"
         value={current}
         onChange={(_, next: Period | null) => next && setPeriod(next)}
-        sx={{ mb: 1, "& .MuiToggleButton-root": { px: 1.75, py: 0.25, textTransform: "none" } }}
+        sx={{
+          mb: 1,
+          "& .MuiToggleButton-root": {
+            // Four of these must fit beside each other on the narrowest phones.
+            px: { xs: 1, sm: 1.75 },
+            py: 0.25,
+            textTransform: "none",
+            "@media (pointer: coarse)": { minHeight: 40 },
+          },
+        }}
       >
         {periods.map((p) => (
           <ToggleButton key={p} value={p}>

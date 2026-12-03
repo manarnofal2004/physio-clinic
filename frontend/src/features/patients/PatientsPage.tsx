@@ -98,7 +98,7 @@ export const PatientsPage = () => {
       id: "age",
       header: t("patientsAdmin.age"),
       sortable: true,
-      render: (p) => p.age,
+      render: (p) => <Typography variant="body2">{p.age}</Typography>,
     },
     {
       id: "condition",
@@ -106,7 +106,12 @@ export const PatientsPage = () => {
       render: (p) => (
         // dir="auto": a long text is cut at its end, in both languages. The RTL plugin turns
         // "left" into "right" in Arabic, so the text stays under its header.
-        <Typography variant="body2" dir="auto" noWrap sx={{ maxWidth: 260, textAlign: "left" }}>
+        <Typography
+          variant="body2"
+          dir="auto"
+          noWrap
+          sx={{ maxWidth: { xs: 260, sm: 120, lg: 260 }, textAlign: "left" }}
+        >
           {p.condition}
         </Typography>
       ),
