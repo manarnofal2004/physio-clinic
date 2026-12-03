@@ -89,7 +89,8 @@ export function DataTable<T>({
       count={total}
       page={page}
       rowsPerPage={rowsPerPage}
-      rowsPerPageOptions={rowsPerPageOptions}
+      // No room for it on phones: it pushed the next-page arrow off the screen in Arabic.
+      rowsPerPageOptions={isPhone ? [] : rowsPerPageOptions}
       onPageChange={(_, newPage) => onPageChange(newPage)}
       onRowsPerPageChange={(event) => onRowsPerPageChange(Number(event.target.value))}
       labelRowsPerPage={paginationLabels?.rowsPerPage}
