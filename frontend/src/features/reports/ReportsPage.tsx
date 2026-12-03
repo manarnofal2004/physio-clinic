@@ -42,6 +42,10 @@ export const ReportsPage = () => {
   const [adding, setAdding] = useState(false);
   const reports = useReports(filter);
   const set = (patch: Partial<ReportsFilter>) => setFilter((f) => ({ ...f, ...patch, page: 1 }));
+  const clearFilters = () => {
+    setTyped("");
+    set({ search: "", progress: "", from: "", to: "" });
+  };
   const filtered = Boolean(filter.search || filter.progress || filter.from || filter.to);
   // A typed day can still land outside the calendar's limits, so say so.
   const rangeWrong = Boolean(filter.from && filter.to && filter.from > filter.to);
@@ -121,6 +125,7 @@ export const ReportsPage = () => {
         actions={
           <>
             <ExportMenu
+              disabled={rangeWrong}
               onExport={(format) =>
                 downloadReports(filter, format).catch(() =>
                   notify.error(t("reportsAdmin.errors.failed")),
@@ -191,14 +196,7 @@ export const ReportsPage = () => {
           error={rangeWrong || undefined}
           helperText={rangeWrong ? t("reportsAdmin.rangeError") : undefined}
         />
-        {filtered && (
-          <ClearFiltersButton
-            onClick={() => {
-              setTyped("");
-              set({ search: "", progress: "", from: "", to: "" });
-            }}
-          />
-        )}
+        {filtered && <ClearFiltersButton onClick={clearFilters} />}
       </Stack>
 
       {reports.isError ? (
@@ -227,6 +225,7 @@ export const ReportsPage = () => {
               <EmptyState
                 title={t(filtered ? "reportsAdmin.empty" : "reportsAdmin.none")}
                 description={t(filtered ? "reportsAdmin.emptyHint" : "reportsAdmin.noneHint")}
+                action={filtered && <ClearFiltersButton onClick={clearFilters} />}
               />
             )
           }

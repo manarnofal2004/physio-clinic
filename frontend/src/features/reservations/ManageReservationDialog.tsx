@@ -20,10 +20,9 @@ import {
   type ReservationUpdate,
 } from "@shared/api-types";
 import { useAvailability, useDateOptions } from "@/features/booking/hooks";
-import { clinicDay, clinicTime } from "@/features/dashboard/format";
+import { clinicDay, clinicDayLabel, clinicTime } from "@/lib/dates";
 import { ApiError } from "@/lib/api/apiError";
 import { useFreeTherapists, useReservationMutations } from "./api";
-import { sessionDay } from "./format";
 import { ReservationStatusChip } from "./ReservationStatusChip";
 
 // Accept, decline or cancel a reservation, choose its physiotherapist and write staff
@@ -75,7 +74,7 @@ export const ManageReservationDialog = ({
   // The chosen physiotherapist must be free at that time, not just chosen earlier.
   const therapistFree = free.data?.some((th) => th.id === therapistId) ?? false;
   const missingTherapist = accepting && !therapistFree;
-  const when = (iso: string) => `${sessionDay(iso, i18n.language)} · ${clinicTime(iso)}`;
+  const when = (iso: string) => `${clinicDayLabel(iso, i18n.language)} · ${clinicTime(iso)}`;
 
   // The server's reason when a save fails: the time or physiotherapist is no longer
   // free, or anything else.
@@ -132,7 +131,9 @@ export const ManageReservationDialog = ({
           )}
           {r.reviewedAt && (
             <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-              {t("reservationsAdmin.reviewedAt", { when: sessionDay(r.reviewedAt, i18n.language) })}
+              {t("reservationsAdmin.reviewedAt", {
+                when: clinicDayLabel(r.reviewedAt, i18n.language),
+              })}
             </Typography>
           )}
           {r.notes && (
@@ -175,7 +176,7 @@ export const ManageReservationDialog = ({
             >
               {days.map((d) => (
                 <MenuItem key={d} value={d}>
-                  {sessionDay(`${d}T12:00:00Z`, i18n.language)}
+                  {clinicDayLabel(`${d}T12:00:00Z`, i18n.language)}
                 </MenuItem>
               ))}
             </TextField>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Stack, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 
 interface EmptyStateProps {
   title: string;
@@ -19,6 +19,7 @@ export const EmptyState = ({ title, description, icon, action }: EmptyStateProps
         {description}
       </Typography>
     )}
-    {action}
+    {/* The box keeps the action in the middle, whatever its own alignment is. */}
+    {action && <Box>{action}</Box>}
   </Stack>
 );

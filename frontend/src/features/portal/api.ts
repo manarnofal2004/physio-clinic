@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import type { ApiPaginated, ApiSuccess, Patient, Report, Reservation } from "@shared/api-types";
-import { clinicDay } from "@/features/dashboard/format";
+import { clinicDay } from "@/lib/dates";
 import { ApiError } from "@/lib/api/apiError";
 import { apiClient } from "@/lib/api/client";
 

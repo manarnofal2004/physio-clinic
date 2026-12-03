@@ -7,7 +7,14 @@ export type ExportFormat = "xlsx" | "csv";
 
 // One "Export" button with two choices: a styled Excel file in the clinic's colours,
 // or a plain CSV. `onExport` downloads the file; the button spins until it is done.
-export const ExportMenu = ({ onExport }: { onExport: (format: ExportFormat) => Promise<void> }) => {
+// `disabled` turns it off, for example while the page's filters are wrong.
+export const ExportMenu = ({
+  onExport,
+  disabled = false,
+}: {
+  onExport: (format: ExportFormat) => Promise<void>;
+  disabled?: boolean;
+}) => {
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [busy, setBusy] = useState(false);
@@ -24,6 +31,7 @@ export const ExportMenu = ({ onExport }: { onExport: (format: ExportFormat) => P
         startIcon={<Download size={18} />}
         endIcon={<ChevronDown size={16} />}
         loading={busy}
+        disabled={disabled}
         aria-haspopup="menu"
         aria-expanded={Boolean(anchor)}
         onClick={(event) => setAnchor(event.currentTarget)}

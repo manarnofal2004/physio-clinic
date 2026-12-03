@@ -42,7 +42,7 @@ frontend/src/
 ├── components/     shared UI: layouts, data table, feedback states, form fields, notifications
 ├── features/       one folder per feature: landing, booking, availability, auth, privacy, banners, users, therapists, patients, reports, dashboard, therapist
 ├── i18n/           i18next setup and the en / ar dictionaries
-├── lib/            API client, API error type, auth token storage, env
+├── lib/            API client, API error type, auth token storage, env, date helpers
 └── theme/          colours, typography, component overrides, fonts, light/dark + direction
 ```
 
