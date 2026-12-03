@@ -121,6 +121,7 @@ export const ReportsPage = () => {
         actions={
           <>
             <ExportMenu
+              disabled={rangeWrong}
               onExport={(format) =>
                 downloadReports(filter, format).catch(() =>
                   notify.error(t("reportsAdmin.errors.failed")),
