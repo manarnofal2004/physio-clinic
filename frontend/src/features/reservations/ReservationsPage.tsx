@@ -133,6 +133,7 @@ export const ReservationsPage = () => {
           {
             id: "take",
             header: "",
+            srHeader: t("common.actions"),
             align: "right" as const,
             render: (r: Reservation) =>
               r.status === "pending" ? (
