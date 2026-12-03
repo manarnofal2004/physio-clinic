@@ -16,10 +16,10 @@ export const sheet = {
   boxShadow: "0 28px 50px -30px rgba(60, 50, 20, 0.45)",
 } as const;
 
-// The see-through version for the booking card and the login note: the cream at 70%,
-// with a light blur so the writing on it stays easy to read.
+// The see-through version for the booking card and the login note: the cream at 88%,
+// with a light blur. Not lower: over the login photo the text would drop under 4.5:1.
 export const glassSheet = {
   bgcolor: (theme: Theme) =>
-    theme.palette.mode === "light" ? "rgba(246, 231, 205, 0.7)" : "rgba(27, 33, 23, 0.7)",
+    theme.palette.mode === "light" ? "rgba(246, 231, 205, 0.88)" : "rgba(27, 33, 23, 0.88)",
   backdropFilter: "blur(3px)",
 } as const;

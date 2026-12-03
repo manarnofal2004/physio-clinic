@@ -102,6 +102,12 @@ export const BookingForm = () => {
   const freeCount = availability.data?.slots.length;
   useEffect(() => {
     if (!days?.length || booked) return;
+    // Once the chosen day has shown free times, the choice is the visitor's: the
+    // minute refresh must not move the form to another day while they fill it in.
+    if (date && date === autoDay.current && freeCount) {
+      autoDay.current = "";
+      return;
+    }
     if (!date && autoDay.current === null) {
       autoDay.current = days[0] ?? null;
       setValue("date", days[0] ?? "");

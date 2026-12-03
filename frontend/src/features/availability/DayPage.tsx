@@ -127,7 +127,10 @@ export const DayPage = ({
         },
         "@media (prefers-reduced-motion: reduce)": {
           "& .pen-nearest path": { animation: "none", strokeDashoffset: 0 },
-          "& .free-time:hover .pen-hover path": { animation: "none", strokeDashoffset: 0 },
+          "& .free-time:hover .pen-hover path, & .free-time.Mui-focusVisible .pen-hover path": {
+            animation: "none",
+            strokeDashoffset: 0,
+          },
           "& .now-line": { animation: "none", transform: "none" },
         },
         mx: "auto",
