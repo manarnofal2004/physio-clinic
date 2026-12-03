@@ -42,7 +42,7 @@ frontend/src/
 ├── components/     shared UI: layouts, data table, feedback states, form fields, notifications
 ├── features/       one folder per feature: landing, booking, availability, auth, privacy, banners, users, therapists, patients, reports, dashboard, therapist
 ├── i18n/           i18next setup and the en / ar dictionaries
-├── lib/            API client, API error type, auth token storage, env
+├── lib/            API client, API error type, auth token storage, env, date helpers
 └── theme/          colours, typography, component overrides, fonts, light/dark + direction
 ```
 
@@ -83,6 +83,7 @@ Each feature folder keeps its own `api.ts` (requests and React Query hooks) next
 
 - Every visible string comes from `i18n/locales/en.ts`; `ar.ts` has the same keys (TypeScript checks this).
 - Switching language also flips the page direction; MUI and Emotion mirror margins and paddings. Phone numbers, emails and times are forced left-to-right.
+- Text people write can be in either language. Put it in a `<bdi>` when showing it, so each line follows its own direction; text fields already do this (both rules are in `theme/theme.ts`).
 
 ### States every page handles
 

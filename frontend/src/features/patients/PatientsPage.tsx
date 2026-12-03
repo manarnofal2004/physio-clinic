@@ -58,6 +58,10 @@ export const PatientsPage = () => {
   const patients = usePatients(filter);
   // Any change to the filters goes back to the first page.
   const set = (patch: Partial<PatientsFilter>) => setFilter((f) => ({ ...f, ...patch, page: 1 }));
+  const clearFilters = () => {
+    setTyped("");
+    set({ search: "", status: "", hidden: false });
+  };
   const filtered = Boolean(filter.search || filter.status || filter.hidden);
 
   // Search 350 ms after the user stops typing, not on every key.
@@ -85,8 +89,8 @@ export const PatientsPage = () => {
       id: "phone",
       header: t("patientsAdmin.phone"),
       render: (p) => (
-        <Typography variant="body2" dir="ltr" sx={{ textAlign: "start" }}>
-          {p.phone}
+        <Typography variant="body2">
+          <bdi dir="ltr">{p.phone}</bdi>
         </Typography>
       ),
     },
@@ -94,13 +98,20 @@ export const PatientsPage = () => {
       id: "age",
       header: t("patientsAdmin.age"),
       sortable: true,
-      render: (p) => p.age,
+      render: (p) => <Typography variant="body2">{p.age}</Typography>,
     },
     {
       id: "condition",
       header: t("patientsAdmin.condition"),
       render: (p) => (
-        <Typography variant="body2" sx={{ maxWidth: 260 }} noWrap>
+        // dir="auto": a long text is cut at its end, in both languages. The RTL plugin turns
+        // "left" into "right" in Arabic, so the text stays under its header.
+        <Typography
+          variant="body2"
+          dir="auto"
+          noWrap
+          sx={{ maxWidth: { xs: 260, sm: 120, lg: 260 }, textAlign: "left" }}
+        >
           {p.condition}
         </Typography>
       ),
@@ -222,14 +233,7 @@ export const PatientsPage = () => {
             sx={{ whiteSpace: "nowrap" }}
           />
         )}
-        {filtered && (
-          <ClearFiltersButton
-            onClick={() => {
-              setTyped("");
-              set({ search: "", status: "", hidden: false });
-            }}
-          />
-        )}
+        {filtered && <ClearFiltersButton onClick={clearFilters} />}
       </Stack>
 
       {patients.isError ? (
@@ -263,6 +267,7 @@ export const PatientsPage = () => {
               <EmptyState
                 title={t(filtered ? "patientsAdmin.empty" : "patientsAdmin.none")}
                 description={t(filtered ? "patientsAdmin.emptyHint" : "patientsAdmin.noneHint")}
+                action={filtered && <ClearFiltersButton onClick={clearFilters} />}
               />
             )
           }

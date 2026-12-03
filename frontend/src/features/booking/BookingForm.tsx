@@ -9,6 +9,7 @@ import { LoadingState } from "@/components/feedback/LoadingState";
 import { FormTextField } from "@/components/form/FormTextField";
 import type { Translation } from "@/i18n/locales/en";
 import { ApiError } from "@/lib/api/apiError";
+import { calendarDayName } from "@/lib/dates";
 import { AppointmentCard } from "./AppointmentCard";
 import { createBookingSchema, type BookingValues } from "./bookingSchema";
 import { DayPicker } from "./DayPicker";
@@ -45,16 +46,6 @@ const bookingErrorFor = (error: unknown): BookingError => {
       return "unexpected";
   }
 };
-
-// The name of a clinic day. This only labels a calendar date, so UTC keeps it from shifting
-// with the visitor's timezone. Times are never converted: they come from the server as text.
-const formatDay = (date: string, language: string) =>
-  new Intl.DateTimeFormat(language === "ar" ? "ar-u-nu-latn" : "en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
 
 export const BookingForm = () => {
   const { t, i18n } = useTranslation();
@@ -139,9 +130,9 @@ export const BookingForm = () => {
           name={booked ? booked.name : fullName}
           day={
             booked
-              ? formatDay(booked.date, i18n.language)
+              ? calendarDayName(booked.date, i18n.language)
               : date
-                ? formatDay(date, i18n.language)
+                ? calendarDayName(date, i18n.language)
                 : ""
           }
           time={booked ? booked.time : chosenTime}
@@ -159,7 +150,7 @@ export const BookingForm = () => {
         </Typography>
         <Typography color="text.secondary">
           {t("booking.success.text", {
-            date: formatDay(booked.date, i18n.language),
+            date: calendarDayName(booked.date, i18n.language),
             time: booked.time,
           })}
         </Typography>
@@ -187,6 +178,19 @@ export const BookingForm = () => {
   }
 
   const pickerLabel = { mb: 0.75, fontSize: "1.05rem", color: "primary.dark" };
+  // The day and the time are groups of buttons, so screen readers need a name for each group.
+  // The ref and tabIndex let the form move there when the day or the time is missing.
+  const pickerGroup = (
+    name: "day" | "time",
+    { field, fieldState }: typeof dateField | typeof timeField,
+  ) => ({
+    ref: field.ref,
+    role: "group",
+    tabIndex: -1,
+    "aria-labelledby": `booking-${name}`,
+    "aria-describedby": fieldState.error ? `booking-${name}-error` : undefined,
+    sx: { outline: "none", scrollMarginTop: "72px" }, // stop below the sticky navbar
+  });
 
   // What to say under the time field while it has nothing to choose from.
   const timeHint = !date
@@ -202,8 +206,10 @@ export const BookingForm = () => {
       spacing={{ xs: 2, md: 1.75 }}
       onSubmit={(event) => void handleSubmit(onSubmit)(event)}
     >
-      <Box>
-        <Typography sx={pickerLabel}>{t("booking.chooseDay")}</Typography>
+      <Box {...pickerGroup("day", dateField)}>
+        <Typography id="booking-day" sx={pickerLabel}>
+          {t("booking.chooseDay")}
+        </Typography>
         <DayPicker
           days={dateOptions.data}
           value={dateField.field.value}
@@ -214,13 +220,15 @@ export const BookingForm = () => {
           }}
         />
         {dateField.fieldState.error && (
-          <Typography color="error" variant="body2" sx={{ mt: 0.5 }}>
+          <Typography id="booking-day-error" color="error" variant="body2" sx={{ mt: 0.5 }}>
             {dateField.fieldState.error.message}
           </Typography>
         )}
       </Box>
-      <Box>
-        <Typography sx={pickerLabel}>{t("booking.chooseTime")}</Typography>
+      <Box {...pickerGroup("time", timeField)}>
+        <Typography id="booking-time" sx={pickerLabel}>
+          {t("booking.chooseTime")}
+        </Typography>
         {timeHint ? (
           <Typography color="text.secondary" variant="body2">
             {timeHint}
@@ -235,7 +243,7 @@ export const BookingForm = () => {
           )
         )}
         {timeField.fieldState.error && (
-          <Typography color="error" variant="body2" sx={{ mt: 0.5 }}>
+          <Typography id="booking-time-error" color="error" variant="body2" sx={{ mt: 0.5 }}>
             {timeField.fieldState.error.message}
           </Typography>
         )}

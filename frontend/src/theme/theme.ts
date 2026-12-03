@@ -94,6 +94,11 @@ export const createAppTheme = (
         button: { textTransform: "none", fontWeight: 400, letterSpacing: 0, fontSize: "1rem" },
       },
       components: {
+        // Text people wrote (notes, diagnoses) sits in a <bdi>. Each line of it takes its own
+        // direction, so a full stop stays at the end of both English and Arabic lines.
+        MuiCssBaseline: {
+          styleOverrides: { "bdi:not([dir])": { unicodeBidi: "plaintext" } },
+        },
         // Every button, link button, tab and icon button gets a clear ring when it is
         // reached with the keyboard (not on a mouse click), in light and dark.
         MuiButtonBase: {
@@ -159,6 +164,11 @@ export const createAppTheme = (
           styleOverrides: {
             root: { backgroundColor: c.paper, borderRadius: 10 },
             notchedOutline: { borderColor: c.line },
+            // Typed text runs in its own direction: English from the left on an Arabic page,
+            // and the reverse. Selects and number fields keep the page's direction.
+            input: {
+              "&:is(input, textarea):not([inputmode='numeric'])": { unicodeBidi: "plaintext" },
+            },
           },
         },
         // The date picker draws its own field, so it needs the same look.

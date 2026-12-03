@@ -17,6 +17,8 @@ export const Bubble = ({ selected, onClick, children, label }: BubbleProps) => (
     sx={{
       px: 1.5,
       py: 0.6,
+      // Touch screens: tall enough for a finger.
+      "@media (pointer: coarse)": { minHeight: 40 },
       borderRadius: 999,
       fontFamily: "inherit",
       fontSize: "0.95rem",

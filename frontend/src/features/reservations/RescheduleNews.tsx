@@ -14,7 +14,8 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { clinicDay, clinicTime, srOnly } from "@/features/dashboard/format";
+import { CLINIC_TIME_ZONE, clinicDay, clinicTime, dateLocale } from "@/lib/dates";
+import { srOnly } from "@/lib/srOnly";
 import { useRescheduleNews } from "./api";
 
 // A clinic day ("YYYY-MM-DD") moved by a number of days. dayjs reads the text as a
@@ -24,11 +25,11 @@ const shiftDay = (day: string, days: number) => dayjs(day).add(days, "day").form
 // "Sun 6 Dec" for the clinic day a moment falls on. No year: the news is about days
 // close to today.
 const shortDay = (iso: string, language: string) =>
-  new Intl.DateTimeFormat(language === "ar" ? "ar-u-nu-latn" : "en-GB", {
+  new Intl.DateTimeFormat(dateLocale(language), {
     weekday: "short",
     day: "numeric",
     month: "short",
-    timeZone: "Asia/Hebron",
+    timeZone: CLINIC_TIME_ZONE,
   }).format(new Date(iso));
 
 // Staff news: the sessions that were moved to another time on one day, with arrows
@@ -102,6 +103,7 @@ export const RescheduleNews = () => {
                 aria-hidden
                 direction="row"
                 spacing={1}
+                useFlexGap
                 sx={{ alignItems: "center", flexWrap: "wrap", mt: 0.5 }}
               >
                 {sameDay && (

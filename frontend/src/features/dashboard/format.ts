@@ -1,10 +1,10 @@
 // Helpers for the dashboard: month names, round chart tops and the clinic's clock.
 
-const locale = (language: string) => (language === "ar" ? "ar-u-nu-latn" : "en-GB");
+import { CLINIC_TIME_ZONE, dateLocale } from "@/lib/dates";
 
 // "2026-10" → "Oct" / "October 2026", in the page language with Latin digits.
 export const monthLabel = (month: string, language: string, long = false) =>
-  new Intl.DateTimeFormat(locale(language), {
+  new Intl.DateTimeFormat(dateLocale(language), {
     month: long ? "long" : "short",
     ...(long && { year: "numeric" }),
     timeZone: "UTC",
@@ -16,7 +16,7 @@ export const clinicHour = (now = new Date()) =>
     new Intl.DateTimeFormat("en-GB", {
       hour: "numeric",
       hourCycle: "h23",
-      timeZone: "Asia/Hebron",
+      timeZone: CLINIC_TIME_ZONE,
     }).format(now),
   );
 
@@ -27,7 +27,7 @@ export const clinicNow = (now = new Date()) => {
     hour: "numeric",
     minute: "numeric",
     hourCycle: "h23",
-    timeZone: "Asia/Hebron",
+    timeZone: CLINIC_TIME_ZONE,
   }).formatToParts(now);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -37,26 +37,13 @@ export const clinicNow = (now = new Date()) => {
   };
 };
 
-// "09:30" for a session, in clinic time.
-export const clinicTime = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone: "Asia/Hebron",
-  }).format(new Date(iso));
-
-// "2026-11-16" for the clinic day a moment falls on.
-export const clinicDay = (iso: string | Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hebron" }).format(new Date(iso));
-
 // "Monday, 16 November" in the clinic's time zone.
 export const clinicToday = (language: string, now = new Date()) =>
-  new Intl.DateTimeFormat(locale(language), {
+  new Intl.DateTimeFormat(dateLocale(language), {
     weekday: "long",
     day: "numeric",
     month: "long",
-    timeZone: "Asia/Hebron",
+    timeZone: CLINIC_TIME_ZONE,
   }).format(now);
 
 // Hidden from the eye but read by screen readers: the data tables behind the charts.

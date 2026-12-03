@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import type { Slot, TodayOverview } from "@shared/api-types";
 import { srOnly } from "@/features/dashboard/format";
 import { pickSlot } from "@/features/booking/pickSlot";
-import { clinicMinutes, clinicTime } from "./clinicTime";
+import { clinicTime } from "@/lib/dates";
+import { clinicMinutes } from "./clinicTime";
 
 // Handwriting, as on the appointment card and the gallery captions.
 const HAND = '"Caveat", "Aref Ruqaa", cursive';

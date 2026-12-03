@@ -1,8 +1,7 @@
 import { Alert, AlertTitle, Box, Button, Link } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink } from "react-router-dom";
-import { clinicTime } from "@/features/dashboard/format";
-import { clinicDayLabel } from "./format";
+import { clinicDayLabel, clinicTime } from "@/lib/dates";
 import { useRecentMoves } from "./recentMoves";
 
 // Tells the patient the clinic moved one of their upcoming sessions. Short on My
@@ -26,7 +25,7 @@ export const MovedSessionsAlert = ({ compact = false }: { compact?: boolean }) =
       severity="warning"
       sx={{ mb: 3 }}
       action={
-        <Button color="inherit" size="small" onClick={dismiss}>
+        <Button color="inherit" size="small" onClick={dismiss} sx={{ whiteSpace: "nowrap" }}>
           {t("portal.movedAlert.gotIt")}
         </Button>
       }

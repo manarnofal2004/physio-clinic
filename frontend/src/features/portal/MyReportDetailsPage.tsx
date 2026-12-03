@@ -4,10 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ErrorState } from "@/components/feedback/ErrorState";
-import { Part } from "@/components/display/Part";
-import { LoadingState } from "@/components/feedback/LoadingState";
-import { useNotify } from "@/components/notifications/useNotify";
+import { ErrorState, LoadingState, Part, useNotify } from "@/components";
 import { AttachmentThumb } from "@/features/reports/FileUploader";
 import { ProgressChip } from "@/features/reports/ProgressChip";
 import { formatDay } from "@/features/reports/format";
@@ -76,6 +73,7 @@ export const MyReportDetailsPage = () => {
         <Stack
           direction="row"
           spacing={1.5}
+          useFlexGap
           sx={{ mt: 1, mb: 3, alignItems: "center", flexWrap: "wrap", rowGap: 1 }}
         >
           {r.therapistName && <Typography color="text.secondary">{r.therapistName}</Typography>}

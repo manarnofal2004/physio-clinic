@@ -19,11 +19,11 @@ import {
   type ReservationStatus,
   type ReservationUpdate,
 } from "@shared/api-types";
+import { ErrorState } from "@/components";
 import { useAvailability, useDateOptions } from "@/features/booking/hooks";
-import { clinicDay, clinicTime } from "@/features/dashboard/format";
+import { clinicDay, clinicDayLabel, clinicTime } from "@/lib/dates";
 import { ApiError } from "@/lib/api/apiError";
 import { useFreeTherapists, useReservationMutations } from "./api";
-import { sessionDay } from "./format";
 import { ReservationStatusChip } from "./ReservationStatusChip";
 
 // Accept, decline or cancel a reservation, choose its physiotherapist and write staff
@@ -75,7 +75,9 @@ export const ManageReservationDialog = ({
   // The chosen physiotherapist must be free at that time, not just chosen earlier.
   const therapistFree = free.data?.some((th) => th.id === therapistId) ?? false;
   const missingTherapist = accepting && !therapistFree;
-  const when = (iso: string) => `${sessionDay(iso, i18n.language)} · ${clinicTime(iso)}`;
+  // Lists that didn't load. Without a message their fields would only look empty.
+  const failedLists = [dateOptions, availability, free].filter((list) => list.isError);
+  const when = (iso: string) => `${clinicDayLabel(iso, i18n.language)} · ${clinicTime(iso)}`;
 
   // The server's reason when a save fails: the time or physiotherapist is no longer
   // free, or anything else.
@@ -110,6 +112,7 @@ export const ManageReservationDialog = ({
           <Stack
             direction="row"
             spacing={1}
+            useFlexGap
             sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}
           >
             <Typography sx={{ fontWeight: 700 }}>{r.fullName}</Typography>
@@ -132,7 +135,9 @@ export const ManageReservationDialog = ({
           )}
           {r.reviewedAt && (
             <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-              {t("reservationsAdmin.reviewedAt", { when: sessionDay(r.reviewedAt, i18n.language) })}
+              {t("reservationsAdmin.reviewedAt", {
+                when: clinicDayLabel(r.reviewedAt, i18n.language),
+              })}
             </Typography>
           )}
           {r.notes && (
@@ -140,7 +145,7 @@ export const ManageReservationDialog = ({
               <Box component="span" sx={{ fontWeight: 600 }}>
                 {t("reservationsAdmin.notes")}:
               </Box>{" "}
-              {r.notes}
+              <bdi>{r.notes}</bdi>
             </Typography>
           )}
         </Box>
@@ -175,7 +180,7 @@ export const ManageReservationDialog = ({
             >
               {days.map((d) => (
                 <MenuItem key={d} value={d}>
-                  {sessionDay(`${d}T12:00:00Z`, i18n.language)}
+                  {clinicDayLabel(`${d}T12:00:00Z`, i18n.language)}
                 </MenuItem>
               ))}
             </TextField>
@@ -188,7 +193,7 @@ export const ManageReservationDialog = ({
               disabled={availability.isPending || times.length === 0}
               error={tried && missingTime}
               helperText={
-                !availability.isPending && times.length === 0
+                availability.isSuccess && times.length === 0
                   ? t("reservationsAdmin.noSlots")
                   : tried && missingTime
                     ? t("reservationsAdmin.errors.time")
@@ -235,7 +240,13 @@ export const ManageReservationDialog = ({
             minRows={3}
             slotProps={{ htmlInput: { maxLength: 2000 } }}
           />
-
+          {failedLists.length > 0 && (
+            <ErrorState
+              title={t("reservationsAdmin.errors.lists")}
+              retryLabel={t("reservationsAdmin.retry")}
+              onRetry={() => failedLists.forEach((list) => void list.refetch())}
+            />
+          )}
           {update.isError && <Alert severity="error">{errorText}</Alert>}
         </Stack>
       </DialogContent>

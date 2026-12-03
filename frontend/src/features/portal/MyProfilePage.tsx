@@ -1,11 +1,7 @@
 import type { ReactNode } from "react";
 import { Box, Chip } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { ErrorState } from "@/components/feedback/ErrorState";
-import { Field } from "@/components/display/Field";
-import { Section } from "@/components/display/Section";
-import { LoadingState } from "@/components/feedback/LoadingState";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { ErrorState, Field, LoadingState, PageHeader, Section } from "@/components";
 import { formatDay } from "@/features/reports/format";
 import { ApiError } from "@/lib/api/apiError";
 import { useMyPatient } from "./api";

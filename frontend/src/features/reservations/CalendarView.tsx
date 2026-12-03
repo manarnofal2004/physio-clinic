@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { clinicMinutes } from "@/features/availability/clinicTime";
-import { clinicDay, clinicTime } from "@/features/dashboard/format";
+import { clinicDay, clinicTime } from "@/lib/dates";
 import { TherapistAvatar } from "@/features/therapists/TherapistAvatar";
 import { toMinutes } from "@/features/therapists/schedule";
 import { useReservations } from "./api";

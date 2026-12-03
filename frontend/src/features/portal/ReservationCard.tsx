@@ -2,8 +2,7 @@ import { Box, Chip, Stack, Typography } from "@mui/material";
 import { CalendarClock, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Reservation, ReservationStatus } from "@shared/api-types";
-import { clinicTime } from "@/features/dashboard/format";
-import { clinicDayLabel } from "./format";
+import { clinicDayLabel, clinicTime } from "@/lib/dates";
 
 // The chip colour for each status: honey while waiting, olive when confirmed, red when
 // declined, grey when cancelled.
@@ -37,6 +36,7 @@ export const ReservationCard = ({ reservation: r }: { reservation: Reservation }
       <Stack
         direction="row"
         spacing={1.5}
+        useFlexGap
         sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}
       >
         <Box sx={{ display: "flex" }}>
@@ -67,7 +67,7 @@ export const ReservationCard = ({ reservation: r }: { reservation: Reservation }
           <Box component="span" sx={{ fontWeight: 600 }}>
             {t("portal.reservations.yourNote")}:
           </Box>{" "}
-          {r.notes}
+          <bdi>{r.notes}</bdi>
         </Typography>
       )}
     </Box>

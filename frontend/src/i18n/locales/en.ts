@@ -51,6 +51,7 @@ export const en = {
     retry: "Try again",
     errors: {
       load: "We couldn't load the patients.",
+      loadOne: "We couldn't load this patient.",
       notFound: "This patient could not be found.",
       fullName: "Write 2 to 120 characters.",
       phone: "Enter a valid phone number (6 to 30 characters).",
@@ -142,7 +143,6 @@ export const en = {
     adminNotes: "Staff notes",
     reviewedAt: "Reviewed {{when}}",
     movedFrom: "Moved from {{when}}",
-    manage: "Manage",
     manageTitle: "Manage reservation",
     take: "Take",
     taken: "The session is yours",
@@ -199,6 +199,7 @@ export const en = {
     },
     errors: {
       load: "We couldn't load the reservations.",
+      lists: "We couldn't load the days, times or physiotherapists.",
       therapist: "Choose the physiotherapist who will see this patient.",
       time: "Choose a new time for this session.",
       slotUnavailable: "This time is no longer free. Pick another time or physiotherapist.",
@@ -741,7 +742,6 @@ export const en = {
     fullName: "Full name",
     phone: "Phone number",
     age: "Age",
-    date: "Day",
     notes: "Notes (optional)",
     submit: "Send booking request",
     pickDayFirst: "Choose a day first",

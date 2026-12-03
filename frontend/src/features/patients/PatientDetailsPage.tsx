@@ -4,13 +4,9 @@ import { useTheme } from "@mui/material/styles";
 import { ArrowLeft, ArrowRight, CircleCheck, Eye, EyeOff, Pencil, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
-import { Field } from "@/components/display/Field";
-import { Section } from "@/components/display/Section";
-import { ErrorState } from "@/components/feedback/ErrorState";
-import { LoadingState } from "@/components/feedback/LoadingState";
-import { useNotify } from "@/components/notifications/useNotify";
+import { ConfirmDialog, ErrorState, Field, LoadingState, Section, useNotify } from "@/components";
 import { useAuth } from "@/features/auth/useAuth";
+import { ApiError } from "@/lib/api/apiError";
 import { formatDay } from "@/features/reports/format";
 import { usePatient, usePatientMutations } from "./api";
 import { PatientDialog } from "./PatientDialog";
@@ -37,15 +33,24 @@ export const PatientDetailsPage = () => {
   const Back = isRtl ? ArrowRight : ArrowLeft;
 
   if (patient.isPending) return <LoadingState label={t("common.loading")} />;
-  // The server answers 404 for a patient outside the user's scope, too.
-  if (patient.isError)
-    return (
+  if (patient.isError) {
+    // 404: no such patient, or outside the user's scope. 400: a broken link. Asking again
+    // would not help there; after any other error (a lost connection) it can.
+    const status = patient.error instanceof ApiError ? patient.error.status : null;
+    return status === 404 || status === 400 ? (
       <ErrorState
         title={t("patientsAdmin.errors.notFound")}
         retryLabel={t("patientsAdmin.backToList")}
         onRetry={() => navigate(listPath)}
       />
+    ) : (
+      <ErrorState
+        title={t("patientsAdmin.errors.loadOne")}
+        retryLabel={t("patientsAdmin.retry")}
+        onRetry={() => void patient.refetch()}
+      />
     );
+  }
 
   const p = patient.data;
   const isActive = p.status === "active";
@@ -88,7 +93,7 @@ export const PatientDetailsPage = () => {
           <Typography variant="h4" component="h1" sx={{ color: "primary.dark" }}>
             {p.fullName}
           </Typography>
-          <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: "wrap", rowGap: 1 }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1, flexWrap: "wrap", rowGap: 1 }}>
             <Chip
               size="small"
               variant="outlined"
@@ -105,6 +110,7 @@ export const PatientDetailsPage = () => {
           <Stack
             direction="row"
             spacing={1}
+            useFlexGap
             sx={{ flexWrap: "wrap", rowGap: 1, alignSelf: { xs: "flex-start", sm: "auto" } }}
           >
             <Button

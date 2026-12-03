@@ -1,15 +1,15 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import type { ApiPaginated, ApiSuccess, Patient, Report, Reservation } from "@shared/api-types";
-import { clinicDay } from "@/features/dashboard/format";
+import { clinicDay } from "@/lib/dates";
 import { ApiError } from "@/lib/api/apiError";
 import { apiClient } from "@/lib/api/client";
 
 // The logged-in patient's own data: GET /api/me/... and their GET /api/reservations.
 const PORTAL_KEY = ["portal"];
 
-export const MY_REPORTS_PAGE_SIZE = 10;
-export const MY_PAST_RESERVATIONS_PAGE_SIZE = 10;
+const MY_REPORTS_PAGE_SIZE = 10;
+const MY_PAST_RESERVATIONS_PAGE_SIZE = 10;
 
 // A missing record or report (NOT_FOUND) will not appear by asking again, so only
 // other errors (a dropped connection, a server restart) are retried, up to 3 times.

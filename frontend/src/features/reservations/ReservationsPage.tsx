@@ -21,13 +21,12 @@ import { DateInput } from "@/components/form/DateInput";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useNotify } from "@/components/notifications/useNotify";
 import { useAuth } from "@/features/auth/useAuth";
-import { clinicDay, clinicTime } from "@/features/dashboard/format";
+import { clinicDay, clinicDayLabel, clinicTime } from "@/lib/dates";
 import { useTherapistOptions } from "@/features/users/api";
 import { ApiError } from "@/lib/api/apiError";
 import { useReservationMutations, useReservations, type ReservationsFilter } from "./api";
 import { CalendarView } from "./CalendarView";
 import { ManageReservationDialog } from "./ManageReservationDialog";
-import { sessionDay } from "./format";
 import { RescheduleNews } from "./RescheduleNews";
 import { ReservationStatusChip } from "./ReservationStatusChip";
 
@@ -82,6 +81,7 @@ export const ReservationsPage = () => {
   // Changing a filter goes back to the first page.
   const set = (patch: Partial<ReservationsFilter>) =>
     setFilter((f) => ({ ...f, ...patch, page: 1 }));
+  const clearFilters = () => set({ status: "", therapistId: "", from: today, to: "" });
   // A typed day can still land outside the calendar's limits, so say so.
   const rangeWrong = Boolean(filter.from && filter.to && filter.from > filter.to);
 
@@ -99,7 +99,7 @@ export const ReservationsPage = () => {
       render: (r) => (
         <Box>
           <Typography sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-            {sessionDay(r.scheduledAt, i18n.language)}
+            {clinicDayLabel(r.scheduledAt, i18n.language)}
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {clinicTime(r.scheduledAt)}
@@ -116,8 +116,8 @@ export const ReservationsPage = () => {
       id: "phone",
       header: t("reservationsAdmin.phone"),
       render: (r) => (
-        <Typography variant="body2" dir="ltr" sx={{ textAlign: "start" }}>
-          {r.phone}
+        <Typography variant="body2">
+          <bdi dir="ltr">{r.phone}</bdi>
         </Typography>
       ),
     },
@@ -146,6 +146,7 @@ export const ReservationsPage = () => {
           {
             id: "take",
             header: "",
+            srHeader: t("common.actions"),
             align: "right" as const,
             render: (r: Reservation) =>
               r.status === "pending" ? (
@@ -250,11 +251,7 @@ export const ReservationsPage = () => {
               error={rangeWrong || undefined}
               helperText={rangeWrong ? t("reservationsAdmin.rangeError") : undefined}
             />
-            {filtered && (
-              <ClearFiltersButton
-                onClick={() => set({ status: "", therapistId: "", from: today, to: "" })}
-              />
-            )}
+            {filtered && <ClearFiltersButton onClick={clearFilters} />}
           </Stack>
           {reservations.isError ? (
             <ErrorState
@@ -284,6 +281,7 @@ export const ReservationsPage = () => {
                     description={t(
                       filtered ? "reservationsAdmin.emptyHint" : "reservationsAdmin.noneHint",
                     )}
+                    action={filtered && <ClearFiltersButton onClick={clearFilters} />}
                   />
                 )
               }

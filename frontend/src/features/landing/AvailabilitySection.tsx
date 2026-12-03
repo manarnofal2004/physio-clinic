@@ -5,16 +5,8 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { DayPage } from "@/features/availability/DayPage";
 import { useAvailability, useDateOptions, useTodayOverview } from "@/features/booking/hooks";
+import { calendarDayName } from "@/lib/dates";
 import { LandingSection } from "./LandingSection";
-
-// "Sunday 30 November": a calendar day from the server, named in the page language.
-const dayName = (date: string, language: string) =>
-  new Intl.DateTimeFormat(language === "ar" ? "ar-u-nu-latn" : "en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
 
 // Today at the clinic, as a page of the appointment book: every time of the day,
 // booked ones struck through and free ones ready to tap, which fills in the booking
@@ -58,7 +50,7 @@ export const AvailabilitySection = () => {
           </Typography>
           {nextDay && (
             <Typography sx={{ mt: 1, fontSize: "1.15rem", color: "text.secondary" }}>
-              {t("availability.nextDay", { day: dayName(nextDay, i18n.language) })}
+              {t("availability.nextDay", { day: calendarDayName(nextDay, i18n.language) })}
             </Typography>
           )}
           <Button
@@ -87,7 +79,7 @@ export const AvailabilitySection = () => {
         <DayPage
           overview={o}
           slots={slots.data.slots}
-          title={t("availability.pageTitle", { day: dayName(o.date, i18n.language) })}
+          title={t("availability.pageTitle", { day: calendarDayName(o.date, i18n.language) })}
           note={
             left > 0 ? t("availability.freeToday", { count: left }) : t("availability.fullToday")
           }
