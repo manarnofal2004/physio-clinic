@@ -66,7 +66,7 @@ export const ReservationCard = ({ reservation: r }: { reservation: Reservation }
           <Box component="span" sx={{ fontWeight: 600 }}>
             {t("portal.reservations.yourNote")}:
           </Box>{" "}
-          {r.notes}
+          <bdi>{r.notes}</bdi>
         </Typography>
       )}
     </Box>

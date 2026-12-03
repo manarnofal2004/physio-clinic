@@ -89,8 +89,8 @@ export const PatientsPage = () => {
       id: "phone",
       header: t("patientsAdmin.phone"),
       render: (p) => (
-        <Typography variant="body2" dir="ltr" sx={{ textAlign: "start" }}>
-          {p.phone}
+        <Typography variant="body2">
+          <bdi dir="ltr">{p.phone}</bdi>
         </Typography>
       ),
     },
@@ -104,7 +104,9 @@ export const PatientsPage = () => {
       id: "condition",
       header: t("patientsAdmin.condition"),
       render: (p) => (
-        <Typography variant="body2" sx={{ maxWidth: 260 }} noWrap>
+        // dir="auto": a long text is cut at its end, in both languages. The RTL plugin turns
+        // "left" into "right" in Arabic, so the text stays under its header.
+        <Typography variant="body2" dir="auto" noWrap sx={{ maxWidth: 260, textAlign: "left" }}>
           {p.condition}
         </Typography>
       ),

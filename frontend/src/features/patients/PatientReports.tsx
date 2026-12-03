@@ -97,7 +97,12 @@ export const PatientReports = ({
                   )}
                   <ProgressChip progress={r.progress} />
                 </Stack>
-                <Typography color="text.secondary" noWrap sx={{ mt: 0.25 }}>
+                <Typography
+                  color="text.secondary"
+                  dir="auto"
+                  noWrap
+                  sx={{ mt: 0.25, textAlign: "left" }}
+                >
                   {r.diagnosis}
                 </Typography>
               </Box>

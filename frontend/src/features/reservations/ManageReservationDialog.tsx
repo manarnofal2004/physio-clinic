@@ -141,7 +141,7 @@ export const ManageReservationDialog = ({
               <Box component="span" sx={{ fontWeight: 600 }}>
                 {t("reservationsAdmin.notes")}:
               </Box>{" "}
-              {r.notes}
+              <bdi>{r.notes}</bdi>
             </Typography>
           )}
         </Box>

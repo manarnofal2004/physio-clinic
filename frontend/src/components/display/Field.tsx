@@ -16,7 +16,8 @@ export const Field = ({
       {label}
     </Typography>
     <Typography component="div" sx={{ fontWeight: 500, whiteSpace: "pre-wrap" }}>
-      {children}
+      {/* bdi: English text keeps its full stop at the end on an Arabic page, and the reverse. */}
+      <bdi>{children}</bdi>
     </Typography>
   </Box>
 );

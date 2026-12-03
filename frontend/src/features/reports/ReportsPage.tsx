@@ -86,7 +86,7 @@ export const ReportsPage = () => {
             maxWidth: 360,
           }}
         >
-          {r.diagnosis}
+          <bdi>{r.diagnosis}</bdi>
         </Typography>
       ),
     },
