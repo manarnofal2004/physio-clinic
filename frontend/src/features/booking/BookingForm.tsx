@@ -178,6 +178,19 @@ export const BookingForm = () => {
   }
 
   const pickerLabel = { mb: 0.75, fontSize: "1.05rem", color: "primary.dark" };
+  // The day and the time are groups of buttons, so screen readers need a name for each group.
+  // The ref and tabIndex let the form move there when the day or the time is missing.
+  const pickerGroup = (
+    name: "day" | "time",
+    { field, fieldState }: typeof dateField | typeof timeField,
+  ) => ({
+    ref: field.ref,
+    role: "group",
+    tabIndex: -1,
+    "aria-labelledby": `booking-${name}`,
+    "aria-describedby": fieldState.error ? `booking-${name}-error` : undefined,
+    sx: { outline: "none", scrollMarginTop: "72px" }, // stop below the sticky navbar
+  });
 
   // What to say under the time field while it has nothing to choose from.
   const timeHint = !date
@@ -193,8 +206,10 @@ export const BookingForm = () => {
       spacing={{ xs: 2, md: 1.75 }}
       onSubmit={(event) => void handleSubmit(onSubmit)(event)}
     >
-      <Box>
-        <Typography sx={pickerLabel}>{t("booking.chooseDay")}</Typography>
+      <Box {...pickerGroup("day", dateField)}>
+        <Typography id="booking-day" sx={pickerLabel}>
+          {t("booking.chooseDay")}
+        </Typography>
         <DayPicker
           days={dateOptions.data}
           value={dateField.field.value}
@@ -205,13 +220,15 @@ export const BookingForm = () => {
           }}
         />
         {dateField.fieldState.error && (
-          <Typography color="error" variant="body2" sx={{ mt: 0.5 }}>
+          <Typography id="booking-day-error" color="error" variant="body2" sx={{ mt: 0.5 }}>
             {dateField.fieldState.error.message}
           </Typography>
         )}
       </Box>
-      <Box>
-        <Typography sx={pickerLabel}>{t("booking.chooseTime")}</Typography>
+      <Box {...pickerGroup("time", timeField)}>
+        <Typography id="booking-time" sx={pickerLabel}>
+          {t("booking.chooseTime")}
+        </Typography>
         {timeHint ? (
           <Typography color="text.secondary" variant="body2">
             {timeHint}
@@ -226,7 +243,7 @@ export const BookingForm = () => {
           )
         )}
         {timeField.fieldState.error && (
-          <Typography color="error" variant="body2" sx={{ mt: 0.5 }}>
+          <Typography id="booking-time-error" color="error" variant="body2" sx={{ mt: 0.5 }}>
             {timeField.fieldState.error.message}
           </Typography>
         )}
