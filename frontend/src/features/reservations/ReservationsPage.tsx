@@ -103,8 +103,8 @@ export const ReservationsPage = () => {
       id: "phone",
       header: t("reservationsAdmin.phone"),
       render: (r) => (
-        <Typography variant="body2" dir="ltr" sx={{ textAlign: "start" }}>
-          {r.phone}
+        <Typography variant="body2">
+          <bdi dir="ltr">{r.phone}</bdi>
         </Typography>
       ),
     },

@@ -89,8 +89,8 @@ export const PatientsPage = () => {
       id: "phone",
       header: t("patientsAdmin.phone"),
       render: (p) => (
-        <Typography variant="body2" dir="ltr" sx={{ textAlign: "start" }}>
-          {p.phone}
+        <Typography variant="body2">
+          <bdi dir="ltr">{p.phone}</bdi>
         </Typography>
       ),
     },
