@@ -3,6 +3,7 @@ import { CalendarClock, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Reservation, ReservationStatus } from "@shared/api-types";
 import { clinicDayLabel, clinicTime } from "@/lib/dates";
+
 // The chip colour for each status: honey while waiting, olive when confirmed, red when
 // declined, grey when cancelled.
 const STATUS_COLORS: Record<ReservationStatus, "warning" | "primary" | "error" | "default"> = {
