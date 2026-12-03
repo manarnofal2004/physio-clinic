@@ -36,6 +36,7 @@ export const ReservationCard = ({ reservation: r }: { reservation: Reservation }
       <Stack
         direction="row"
         spacing={1.5}
+        useFlexGap
         sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}
       >
         <Box sx={{ display: "flex" }}>

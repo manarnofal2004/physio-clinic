@@ -87,6 +87,7 @@ export const PatientReports = ({
                 <Stack
                   direction="row"
                   spacing={1}
+                  useFlexGap
                   sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}
                 >
                   <Typography sx={{ fontWeight: 700 }}>

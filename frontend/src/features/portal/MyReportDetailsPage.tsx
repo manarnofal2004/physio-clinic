@@ -73,6 +73,7 @@ export const MyReportDetailsPage = () => {
         <Stack
           direction="row"
           spacing={1.5}
+          useFlexGap
           sx={{ mt: 1, mb: 3, alignItems: "center", flexWrap: "wrap", rowGap: 1 }}
         >
           {r.therapistName && <Typography color="text.secondary">{r.therapistName}</Typography>}

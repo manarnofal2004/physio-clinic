@@ -109,6 +109,7 @@ export const ManageReservationDialog = ({
           <Stack
             direction="row"
             spacing={1}
+            useFlexGap
             sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}
           >
             <Typography sx={{ fontWeight: 700 }}>{r.fullName}</Typography>
