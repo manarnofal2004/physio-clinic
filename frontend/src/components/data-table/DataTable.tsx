@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   Box,
+  ButtonBase,
   Paper,
   Stack,
   Table,
@@ -106,47 +107,69 @@ export function DataTable<T>({
       labelDisplayedRows={paginationLabels?.displayedRows}
     />
   );
+  // A row opens on a click anywhere. The keyboard and screen readers need something they
+  // can reach, so the first column's content is a button that does the same.
+  const opener = (row: T, content: ReactNode) =>
+    onRowClick ? (
+      <ButtonBase
+        component="div"
+        disableRipple
+        onClick={(event) => {
+          event.stopPropagation(); // the row itself would open it a second time
+          onRowClick(row);
+        }}
+        sx={{ justifyContent: "flex-start", textAlign: "start", borderRadius: 1 }}
+      >
+        {content}
+      </ButtonBase>
+    ) : (
+      content
+    );
 
   // On phones a wide table hides its last columns, so each row becomes a short
   // stack: the first column as its title, then "label  value" lines.
   if (isPhone) {
     const [first, ...rest] = columns;
     return (
-      <Paper variant="outlined" aria-label={ariaLabel} role="list">
+      <Paper variant="outlined">
         {rows.length === 0 && emptyState}
-        {rows.map((row) => (
-          <Box
-            key={getRowId(row)}
-            role="listitem"
-            onClick={onRowClick ? () => onRowClick(row) : undefined}
-            sx={{
-              px: 2,
-              py: 1.5,
-              borderBottom: 1,
-              borderColor: "divider",
-              cursor: onRowClick ? "pointer" : undefined,
-            }}
-          >
-            {first && <Box sx={{ mb: 0.75, fontWeight: 600 }}>{first.render(row)}</Box>}
-            {rest.map((column) => (
-              <Stack
-                key={column.id}
-                direction="row"
-                spacing={2}
-                sx={{ justifyContent: "space-between", alignItems: "center", py: 0.4 }}
-              >
-                {column.header ? (
-                  <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>
-                    {column.header}
-                  </Typography>
-                ) : (
-                  <span />
-                )}
-                <Box sx={{ minWidth: 0, textAlign: "end" }}>{column.render(row)}</Box>
-              </Stack>
-            ))}
-          </Box>
-        ))}
+        <Box role="list" aria-label={ariaLabel}>
+          {rows.map((row) => (
+            <Box
+              key={getRowId(row)}
+              role="listitem"
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              sx={{
+                px: 2,
+                py: 1.5,
+                borderBottom: 1,
+                borderColor: "divider",
+                cursor: onRowClick ? "pointer" : undefined,
+              }}
+            >
+              {first && (
+                <Box sx={{ mb: 0.75, fontWeight: 600 }}>{opener(row, first.render(row))}</Box>
+              )}
+              {rest.map((column) => (
+                <Stack
+                  key={column.id}
+                  direction="row"
+                  spacing={2}
+                  sx={{ justifyContent: "space-between", alignItems: "center", py: 0.4 }}
+                >
+                  {column.header ? (
+                    <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>
+                      {column.header}
+                    </Typography>
+                  ) : (
+                    <span />
+                  )}
+                  <Box sx={{ minWidth: 0, textAlign: "end" }}>{column.render(row)}</Box>
+                </Stack>
+              ))}
+            </Box>
+          ))}
+        </Box>
         {pagination}
       </Paper>
     );
@@ -204,7 +227,7 @@ export function DataTable<T>({
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 sx={onRowClick ? { cursor: "pointer" } : undefined}
               >
-                {columns.map((column) => (
+                {columns.map((column, i) => (
                   <TableCell
                     key={column.id}
                     align={column.align}
@@ -217,7 +240,7 @@ export function DataTable<T>({
                         : cellSx
                     }
                   >
-                    {column.render(row)}
+                    {i === 0 ? opener(row, column.render(row)) : column.render(row)}
                   </TableCell>
                 ))}
               </TableRow>
