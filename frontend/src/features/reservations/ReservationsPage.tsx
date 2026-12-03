@@ -69,6 +69,7 @@ export const ReservationsPage = () => {
   // Changing a filter goes back to the first page.
   const set = (patch: Partial<ReservationsFilter>) =>
     setFilter((f) => ({ ...f, ...patch, page: 1 }));
+  const clearFilters = () => set({ status: "", therapistId: "", from: today, to: "" });
   // A typed day can still land outside the calendar's limits, so say so.
   const rangeWrong = Boolean(filter.from && filter.to && filter.from > filter.to);
 
@@ -212,11 +213,7 @@ export const ReservationsPage = () => {
           error={rangeWrong || undefined}
           helperText={rangeWrong ? t("reservationsAdmin.rangeError") : undefined}
         />
-        {filtered && (
-          <ClearFiltersButton
-            onClick={() => set({ status: "", therapistId: "", from: today, to: "" })}
-          />
-        )}
+        {filtered && <ClearFiltersButton onClick={clearFilters} />}
       </Stack>
       {reservations.isError ? (
         <ErrorState
@@ -246,6 +243,7 @@ export const ReservationsPage = () => {
                 description={t(
                   filtered ? "reservationsAdmin.emptyHint" : "reservationsAdmin.noneHint",
                 )}
+                action={filtered && <ClearFiltersButton onClick={clearFilters} />}
               />
             )
           }

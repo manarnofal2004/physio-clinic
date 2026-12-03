@@ -54,6 +54,10 @@ export const UsersPage = () => {
   const [editing, setEditing] = useState<User | null>(null);
   const users = useUsers(filter);
   const filtered = Boolean(filter.search || filter.role || filter.isActive);
+  const clearFilters = () => {
+    setTyped("");
+    setFilter((f) => ({ ...f, search: "", role: "", isActive: "", page: 1 }));
+  };
 
   // Search a moment after the admin stops typing, not on every key.
   useEffect(() => {
@@ -215,14 +219,7 @@ export const UsersPage = () => {
           <MenuItem value="true">{t("usersAdmin.active")}</MenuItem>
           <MenuItem value="false">{t("usersAdmin.inactive")}</MenuItem>
         </TextField>
-        {filtered && (
-          <ClearFiltersButton
-            onClick={() => {
-              setTyped("");
-              setFilter((f) => ({ ...f, search: "", role: "", isActive: "", page: 1 }));
-            }}
-          />
-        )}
+        {filtered && <ClearFiltersButton onClick={clearFilters} />}
       </Stack>
 
       {users.isError ? (
@@ -246,7 +243,11 @@ export const UsersPage = () => {
             users.isPending ? (
               <LoadingState label={t("common.loading")} />
             ) : (
-              <EmptyState title={t("usersAdmin.empty")} description={t("usersAdmin.emptyHint")} />
+              <EmptyState
+                title={t("usersAdmin.empty")}
+                description={t("usersAdmin.emptyHint")}
+                action={filtered && <ClearFiltersButton onClick={clearFilters} />}
+              />
             )
           }
         />

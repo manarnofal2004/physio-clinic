@@ -58,6 +58,10 @@ export const PatientsPage = () => {
   const patients = usePatients(filter);
   // Any change to the filters goes back to the first page.
   const set = (patch: Partial<PatientsFilter>) => setFilter((f) => ({ ...f, ...patch, page: 1 }));
+  const clearFilters = () => {
+    setTyped("");
+    set({ search: "", status: "", hidden: false });
+  };
   const filtered = Boolean(filter.search || filter.status || filter.hidden);
 
   // Search 350 ms after the user stops typing, not on every key.
@@ -222,14 +226,7 @@ export const PatientsPage = () => {
             sx={{ whiteSpace: "nowrap" }}
           />
         )}
-        {filtered && (
-          <ClearFiltersButton
-            onClick={() => {
-              setTyped("");
-              set({ search: "", status: "", hidden: false });
-            }}
-          />
-        )}
+        {filtered && <ClearFiltersButton onClick={clearFilters} />}
       </Stack>
 
       {patients.isError ? (
@@ -263,6 +260,7 @@ export const PatientsPage = () => {
               <EmptyState
                 title={t(filtered ? "patientsAdmin.empty" : "patientsAdmin.none")}
                 description={t(filtered ? "patientsAdmin.emptyHint" : "patientsAdmin.noneHint")}
+                action={filtered && <ClearFiltersButton onClick={clearFilters} />}
               />
             )
           }
