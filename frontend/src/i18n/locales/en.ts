@@ -161,6 +161,7 @@ export const en = {
     retry: "Try again",
     errors: {
       load: "We couldn't load the reservations.",
+      lists: "We couldn't load the days, times or physiotherapists.",
       therapist: "Choose the physiotherapist who will see this patient.",
       time: "Choose a new time for this session.",
       slotUnavailable: "This time is no longer free. Pick another time or physiotherapist.",
