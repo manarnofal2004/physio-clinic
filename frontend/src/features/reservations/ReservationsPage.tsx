@@ -11,12 +11,11 @@ import { DateInput } from "@/components/form/DateInput";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useNotify } from "@/components/notifications/useNotify";
 import { useAuth } from "@/features/auth/useAuth";
-import { clinicDay, clinicTime } from "@/lib/dates";
+import { clinicDay, clinicDayLabel, clinicTime } from "@/lib/dates";
 import { useTherapistOptions } from "@/features/users/api";
 import { ApiError } from "@/lib/api/apiError";
 import { useReservationMutations, useReservations, type ReservationsFilter } from "./api";
 import { ManageReservationDialog } from "./ManageReservationDialog";
-import { sessionDay } from "./format";
 import { RescheduleNews } from "./RescheduleNews";
 import { ReservationStatusChip } from "./ReservationStatusChip";
 
@@ -87,7 +86,7 @@ export const ReservationsPage = () => {
       render: (r) => (
         <Box>
           <Typography sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-            {sessionDay(r.scheduledAt, i18n.language)}
+            {clinicDayLabel(r.scheduledAt, i18n.language)}
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {clinicTime(r.scheduledAt)}

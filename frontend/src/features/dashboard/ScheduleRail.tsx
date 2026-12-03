@@ -10,7 +10,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { TherapistAvatar } from "@/features/therapists/TherapistAvatar";
 import { useMonthSessions } from "./api";
-import { clinicDay, clinicTime } from "@/lib/dates";
+import { clinicDay, clinicTime, dateLocale } from "@/lib/dates";
 
 // A day in the calendar, with a small honey dot when it has sessions, and a honey ring on today.
 const DayWithDot = (props: PickerDayProps & { marked?: Set<string> }) => {
@@ -123,7 +123,7 @@ export const ScheduleRail = ({ therapists }: { therapists: Therapist[] }) => {
   }
   const chosen = byDay.get(day.format("YYYY-MM-DD")) ?? [];
   const therapistById = new Map(therapists.map((th) => [th.id, th]));
-  const dayTitle = new Intl.DateTimeFormat(i18n.language === "ar" ? "ar-u-nu-latn" : "en-GB", {
+  const dayTitle = new Intl.DateTimeFormat(dateLocale(i18n.language), {
     weekday: "long",
     day: "numeric",
     month: "long",

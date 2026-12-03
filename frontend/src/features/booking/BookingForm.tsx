@@ -9,6 +9,7 @@ import { LoadingState } from "@/components/feedback/LoadingState";
 import { FormTextField } from "@/components/form/FormTextField";
 import type { Translation } from "@/i18n/locales/en";
 import { ApiError } from "@/lib/api/apiError";
+import { calendarDayName } from "@/lib/dates";
 import { AppointmentCard } from "./AppointmentCard";
 import { createBookingSchema, type BookingValues } from "./bookingSchema";
 import { DayPicker } from "./DayPicker";
@@ -45,16 +46,6 @@ const bookingErrorFor = (error: unknown): BookingError => {
       return "unexpected";
   }
 };
-
-// The name of a clinic day. This only labels a calendar date, so UTC keeps it from shifting
-// with the visitor's timezone. Times are never converted: they come from the server as text.
-const formatDay = (date: string, language: string) =>
-  new Intl.DateTimeFormat(language === "ar" ? "ar-u-nu-latn" : "en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
 
 export const BookingForm = () => {
   const { t, i18n } = useTranslation();
@@ -139,9 +130,9 @@ export const BookingForm = () => {
           name={booked ? booked.name : fullName}
           day={
             booked
-              ? formatDay(booked.date, i18n.language)
+              ? calendarDayName(booked.date, i18n.language)
               : date
-                ? formatDay(date, i18n.language)
+                ? calendarDayName(date, i18n.language)
                 : ""
           }
           time={booked ? booked.time : chosenTime}
@@ -159,7 +150,7 @@ export const BookingForm = () => {
         </Typography>
         <Typography color="text.secondary">
           {t("booking.success.text", {
-            date: formatDay(booked.date, i18n.language),
+            date: calendarDayName(booked.date, i18n.language),
             time: booked.time,
           })}
         </Typography>

@@ -3,6 +3,7 @@ import { Box, IconButton } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { dateLocale } from "@/lib/dates";
 import { Bubble } from "./Bubble";
 
 const PER_PAGE = 5; // one clinic week (Sunday to Thursday) at a time
@@ -16,7 +17,7 @@ interface DayPickerProps {
 // A short day label such as "Sun 8" (UTC, so the calendar date never shifts).
 const shortDay = (date: string, language: string) => {
   const day = new Date(`${date}T00:00:00Z`);
-  const locale = language === "ar" ? "ar-u-nu-latn" : "en-GB";
+  const locale = dateLocale(language);
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(
     day,
   );
