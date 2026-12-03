@@ -80,7 +80,7 @@ export const MyReportsPage = () => {
                   )}
                   <ProgressChip progress={r.progress} />
                 </Stack>
-                <Typography color="text.secondary" noWrap>
+                <Typography color="text.secondary" dir="auto" noWrap sx={{ textAlign: "left" }}>
                   {r.diagnosis}
                 </Typography>
               </Box>
