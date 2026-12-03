@@ -98,7 +98,7 @@ export const PatientsPage = () => {
       id: "age",
       header: t("patientsAdmin.age"),
       sortable: true,
-      render: (p) => p.age,
+      render: (p) => <Typography variant="body2">{p.age}</Typography>,
     },
     {
       id: "condition",

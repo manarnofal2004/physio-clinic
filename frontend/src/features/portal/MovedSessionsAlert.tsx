@@ -25,7 +25,7 @@ export const MovedSessionsAlert = ({ compact = false }: { compact?: boolean }) =
       severity="warning"
       sx={{ mb: 3 }}
       action={
-        <Button color="inherit" size="small" onClick={dismiss}>
+        <Button color="inherit" size="small" onClick={dismiss} sx={{ whiteSpace: "nowrap" }}>
           {t("portal.movedAlert.gotIt")}
         </Button>
       }
