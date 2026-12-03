@@ -1,4 +1,5 @@
-export * from "./data-table/DataTable";
+// DataTable is left out on purpose: it is large, so the pages with a table import it from
+// its own file, and the other pages don't load it.
 export * from "./feedback/ConfirmDialog";
 export * from "./feedback/EmptyState";
 export * from "./feedback/LoadingState";
