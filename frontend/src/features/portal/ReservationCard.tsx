@@ -2,7 +2,7 @@ import { Box, Chip, Stack, Typography } from "@mui/material";
 import { CalendarClock, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Reservation, ReservationStatus } from "@shared/api-types";
-import { clinicTime } from "@/features/dashboard/format";
+import { clinicTime } from "@/lib/dates";
 import { clinicDayLabel } from "./format";
 
 // The chip colour for each status: honey while waiting, olive when confirmed, red when

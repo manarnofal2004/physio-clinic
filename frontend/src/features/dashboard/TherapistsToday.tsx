@@ -7,7 +7,8 @@ import type { Reservation, Therapist } from "@shared/api-types";
 import { TherapistAvatar } from "@/features/therapists/TherapistAvatar";
 import { toMinutes } from "@/features/therapists/schedule";
 import { useMonthSessions } from "./api";
-import { clinicDay, clinicNow, clinicTime } from "./format";
+import { clinicDay, clinicTime } from "@/lib/dates";
+import { clinicNow } from "./format";
 
 const SESSION_MINUTES = 45;
 

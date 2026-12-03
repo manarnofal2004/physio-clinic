@@ -11,7 +11,7 @@ import { DateInput } from "@/components/form/DateInput";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useNotify } from "@/components/notifications/useNotify";
 import { useAuth } from "@/features/auth/useAuth";
-import { clinicDay, clinicTime } from "@/features/dashboard/format";
+import { clinicDay, clinicTime } from "@/lib/dates";
 import { useTherapistOptions } from "@/features/users/api";
 import { ApiError } from "@/lib/api/apiError";
 import { useReservationMutations, useReservations, type ReservationsFilter } from "./api";

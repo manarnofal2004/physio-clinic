@@ -20,7 +20,7 @@ import {
   type ReservationUpdate,
 } from "@shared/api-types";
 import { useAvailability, useDateOptions } from "@/features/booking/hooks";
-import { clinicDay, clinicTime } from "@/features/dashboard/format";
+import { clinicDay, clinicTime } from "@/lib/dates";
 import { ApiError } from "@/lib/api/apiError";
 import { useFreeTherapists, useReservationMutations } from "./api";
 import { sessionDay } from "./format";

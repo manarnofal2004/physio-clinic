@@ -14,7 +14,8 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { clinicDay, clinicTime, srOnly } from "@/features/dashboard/format";
+import { clinicDay, clinicTime } from "@/lib/dates";
+import { srOnly } from "@/lib/srOnly";
 import { useRescheduleNews } from "./api";
 
 // A clinic day ("YYYY-MM-DD") moved by a number of days. dayjs reads the text as a
