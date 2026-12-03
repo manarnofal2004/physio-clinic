@@ -18,9 +18,17 @@ import { homePathFor } from "@/features/auth/homePath";
 import { useAuth } from "@/features/auth/useAuth";
 import { useTherapistPhotoById } from "@/features/therapists/api";
 
+// The name without a title in front ("Dr. Lina Khalil" -> "Lina Khalil", also "د."),
+// so the menu greets the person by their first name, not by "Dr.".
+const TITLE = /^(dr\.?|prof\.?|د\.|دكتور|الدكتور|الدكتورة|دكتورة)$/i;
+const nameParts = (fullName: string) => {
+  const parts = fullName.trim().split(/\s+/);
+  return parts.length > 1 && TITLE.test(parts[0] ?? "") ? parts.slice(1) : parts;
+};
+
 // The first letter of the first and last name, e.g. "Lina Haddad" -> "LH".
 const initials = (fullName: string) => {
-  const parts = fullName.trim().split(/\s+/);
+  const parts = nameParts(fullName);
   const first = parts[0]?.[0] ?? "";
   const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
   return (first + last).toUpperCase();
@@ -83,7 +91,7 @@ export const UserMenu = ({ user }: { user: User }) => {
       >
         <UserAvatar user={user} />
         <Box component="span" sx={{ fontSize: "0.95rem" }}>
-          {user.fullName.split(" ")[0]}
+          {nameParts(user.fullName)[0]}
         </Box>
         <ChevronDown size={16} />
       </ButtonBase>
