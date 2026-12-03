@@ -197,6 +197,8 @@ export const ReservationsPage = () => {
       {view === "calendar" ? (
         <CalendarView
           therapists={therapists.data ?? []}
+          therapistsFailed={therapists.isError && !therapists.data}
+          onRetryTherapists={() => void therapists.refetch()}
           onOpen={canManage ? setManaging : undefined}
         />
       ) : (

@@ -195,7 +195,8 @@ export const en = {
       },
       expand: "Full screen",
       shrink: "Back into the page",
-      closed: "The clinic is closed on Fridays.",
+      therapistsFailed: "We couldn't load the physiotherapists, so their sessions can't be shown.",
+      closed: "The clinic is closed on Fridays and Saturdays.",
     },
     errors: {
       load: "We couldn't load the reservations.",

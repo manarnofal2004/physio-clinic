@@ -7,6 +7,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Typography,
+  Unstable_TrapFocus as TrapFocus,
   useTheme,
 } from "@mui/material";
 import { alpha, type Theme } from "@mui/material/styles";
@@ -20,7 +21,7 @@ import { clinicMinutes } from "@/features/availability/clinicTime";
 import { clinicDay, clinicTime } from "@/lib/dates";
 import { TherapistAvatar } from "@/features/therapists/TherapistAvatar";
 import { toMinutes } from "@/features/therapists/schedule";
-import { useReservations } from "./api";
+import { useCalendarSessions } from "./api";
 
 const OPEN = 8 * 60; // the clinic opens at 08:00
 const CLOSE = 19 * 60; // and closes at 19:00
@@ -98,6 +99,8 @@ interface Column {
 
 interface CalendarViewProps {
   therapists: Therapist[];
+  therapistsFailed?: boolean; // the physiotherapists didn't load: say so, don't look empty
+  onRetryTherapists?: () => void;
   onOpen?: (r: Reservation) => void; // staff who may manage open a session from here
 }
 
@@ -106,7 +109,12 @@ interface CalendarViewProps {
 // staff list beside it, Sunday to Thursday. Blocks are coloured by the kind of visit
 // (legend underneath); requests are dashed honey because they are not sessions yet.
 // Hours a physiotherapist doesn't work are hatched.
-export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
+export const CalendarView = ({
+  therapists,
+  therapistsFailed,
+  onRetryTherapists,
+  onOpen,
+}: CalendarViewProps) => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isRtl = theme.direction === "rtl";
@@ -129,23 +137,15 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
       window.removeEventListener("keydown", onKey);
     };
   }, [full]);
-  const active = therapists.filter((th) => th.isActive);
-  const [picked, setPicked] = useState<string | null>(null);
-  const person = active.find((th) => th.id === picked) ?? active[0];
-
   const first = mode === "week" ? weekStart(day) : day;
   const last = mode === "week" ? shiftDay(first, 4) : day;
-  const list = useReservations({
-    page: 1,
-    limit: 100,
-    status: "",
-    therapistId: "",
-    from: first,
-    to: last,
-  });
-  const sessions = (list.data?.data ?? []).filter(
-    (r) => r.status === "pending" || r.status === "accepted",
-  );
+  const list = useCalendarSessions(first, last);
+  const sessions = list.data ?? [];
+  // Active physiotherapists, and any inactive one who still has sessions on the page.
+  const withSessions = new Set((list.data ?? []).map((r) => r.therapistId));
+  const active = therapists.filter((th) => th.isActive || withSessions.has(th.id));
+  const [picked, setPicked] = useState<string | null>(null);
+  const person = active.find((th) => th.id === picked) ?? active[0];
 
   const locale = i18n.language === "ar" ? "ar-u-nu-latn" : "en-GB";
   const fmt = (d: string, opts: Intl.DateTimeFormatOptions) =>
@@ -176,7 +176,7 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
             px: 0.75,
             borderRadius: 999,
             bgcolor: alpha(theme.palette.warning.main, 0.22),
-            color: "warning.dark",
+            color: "text.primary",
             fontSize: "0.78rem",
             fontWeight: 700,
             display: "grid",
@@ -266,11 +266,17 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
     nowOpen && (mode === "day" ? day === today : true) ? nowMinutes : CLOSE,
   );
   const scrollTo = firstStart < CLOSE ? Math.max(0, px(firstStart) - ROW * 2) : 0;
+  const gridReady = Boolean(list.data);
   useEffect(() => {
-    scroller.current?.scrollTo({ top: scrollTo, behavior: "smooth" });
-  }, [scrollTo, day, mode, person?.id]);
+    if (!gridReady) return;
+    // After the grid is drawn, or the scroll has nothing to move yet.
+    const id = requestAnimationFrame(() =>
+      scroller.current?.scrollTo({ top: scrollTo, behavior: "smooth" }),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [gridReady, scrollTo, day, mode, person?.id]);
 
-  const counts = KINDS.map((k) => ({
+  const counts = KINDS.filter((k) => mode === "day" || k !== "waiting").map((k) => ({
     kind: k,
     count: sessions.filter(
       (r) => kindOf(r) === k && (mode === "day" || r.therapistId === person?.id),
@@ -287,7 +293,15 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
         onRetry={() => void list.refetch()}
       />
     );
-  else if (mode === "day" && weekday(day) === 5)
+  else if (therapistsFailed)
+    grid = (
+      <ErrorState
+        title={t("reservationsAdmin.calendar.therapistsFailed")}
+        retryLabel={t("reservationsAdmin.retry")}
+        onRetry={onRetryTherapists}
+      />
+    );
+  else if (mode === "day" && (weekday(day) === 5 || weekday(day) === 6))
     grid = <EmptyState title={t("reservationsAdmin.calendar.closed")} />;
   else
     grid = (
@@ -528,216 +542,223 @@ export const CalendarView = ({ therapists, onOpen }: CalendarViewProps) => {
       : t("reservationsAdmin.calendar.weekOf", { name: person?.fullName ?? "" });
 
   return (
-    <Box
-      role={full ? "dialog" : undefined}
-      aria-modal={full || undefined}
-      aria-label={full ? t("reservationsAdmin.calendar.calendar") : undefined}
-      sx={{
-        bgcolor: "background.paper",
-        borderRadius: "20px",
-        border: 1,
-        borderColor: "divider",
-        boxShadow: "0 24px 48px -32px rgba(60, 50, 20, 0.45)",
-        overflow: "hidden",
-        ...(full && {
-          position: "fixed",
-          inset: { xs: 0, md: 12 },
-          zIndex: (th: Theme) => th.zIndex.modal - 1, // the manage dialog still opens on top
-          borderRadius: { xs: 0, md: "20px" },
-          boxShadow: "0 0 0 100vmax rgba(20, 24, 14, 0.45)",
-        }),
-      }}
-    >
-      {/* The day or week in large type, then Day/Week, back to today and the arrows. */}
-      <Stack
-        direction="row"
+    <TrapFocus open={full} disableAutoFocus>
+      <Box
+        tabIndex={-1}
+        role={full ? "dialog" : undefined}
+        aria-modal={full || undefined}
+        aria-label={full ? t("reservationsAdmin.calendar.calendar") : undefined}
         sx={{
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 2,
-          px: { xs: 2, md: 3 },
-          py: 1.5,
-          borderBottom: 1,
+          bgcolor: "background.paper",
+          borderRadius: "20px",
+          border: 1,
           borderColor: "divider",
+          boxShadow: "0 24px 48px -32px rgba(60, 50, 20, 0.45)",
+          overflow: "hidden",
+          ...(full && {
+            position: "fixed",
+            inset: { xs: 0, md: 12 },
+            zIndex: (th: Theme) => th.zIndex.modal - 1, // the manage dialog still opens on top
+            borderRadius: { xs: 0, md: "20px" },
+            boxShadow: "0 0 0 100vmax rgba(20, 24, 14, 0.45)",
+          }),
         }}
       >
-        <Box sx={{ flex: 1, minWidth: 200 }} aria-live="polite">
-          <Typography
-            sx={{ color: "warning.dark", fontWeight: 600, fontSize: "0.85rem", mb: 0.25 }}
-          >
-            {over}
-          </Typography>
-          <Typography
-            component="h2"
-            sx={{
-              fontFamily: '"Redaction", "Amiri", serif',
-              fontSize: { xs: "1.4rem", md: "1.6rem" },
-              lineHeight: 1.1,
-              color: "primary.dark",
-            }}
-          >
-            {heading}
-          </Typography>
-        </Box>
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
-          <ToggleButtonGroup
-            exclusive
-            size="small"
-            value={mode}
-            onChange={(_, v: "day" | "week" | null) => v && setMode(v)}
-            aria-label={t("reservationsAdmin.calendar.range")}
-          >
-            <ToggleButton value="day" sx={{ px: 1.75 }}>
-              {t("reservationsAdmin.calendar.day")}
-            </ToggleButton>
-            <ToggleButton value="week" sx={{ px: 1.75 }}>
-              {t("reservationsAdmin.calendar.week")}
-            </ToggleButton>
-          </ToggleButtonGroup>
-          {(mode === "day" ? day !== today : first !== weekStart(today)) && (
-            <ButtonBase
-              onClick={() => setDay(today)}
+        {/* The day or week in large type, then Day/Week, back to today and the arrows. */}
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 2,
+            px: { xs: 2, md: 3 },
+            py: 1.5,
+            borderBottom: 1,
+            borderColor: "divider",
+          }}
+        >
+          <Box sx={{ flex: 1, minWidth: 200 }} aria-live="polite">
+            <Typography
+              sx={{ color: "warning.dark", fontWeight: 600, fontSize: "0.85rem", mb: 0.25 }}
+            >
+              {over}
+            </Typography>
+            <Typography
+              component="h2"
               sx={{
-                px: 1.75,
-                height: 36,
-                borderRadius: 999,
-                border: 1,
-                borderColor: "divider",
-                fontWeight: 600,
+                fontFamily: '"Redaction", "Amiri", serif',
+                fontSize: { xs: "1.4rem", md: "1.6rem" },
+                lineHeight: 1.1,
                 color: "primary.dark",
-                "&:hover": { bgcolor: "action.hover" },
               }}
             >
-              {t("reservationsAdmin.calendar.backToToday")}
-            </ButtonBase>
-          )}
-          <IconButton
-            aria-label={t(
-              mode === "day"
-                ? "reservationsAdmin.calendar.prev"
-                : "reservationsAdmin.calendar.prevWeek",
-            )}
-            onClick={() => setDay((d) => shiftDay(d, mode === "day" ? -1 : -7))}
-            sx={arrow}
-          >
-            <Back size={20} />
-          </IconButton>
-          <IconButton
-            aria-label={t(
-              mode === "day"
-                ? "reservationsAdmin.calendar.next"
-                : "reservationsAdmin.calendar.nextWeek",
-            )}
-            onClick={() => setDay((d) => shiftDay(d, mode === "day" ? 1 : 7))}
-            sx={arrow}
-          >
-            <Forward size={20} />
-          </IconButton>
-          <IconButton
-            aria-label={t(
-              full ? "reservationsAdmin.calendar.shrink" : "reservationsAdmin.calendar.expand",
-            )}
-            onClick={() => setFull((f) => !f)}
-            sx={{ ...arrow, bgcolor: "transparent", border: 1, borderColor: "divider" }}
-          >
-            {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-          </IconButton>
-        </Stack>
-      </Stack>
-
-      <Box sx={{ display: "flex", alignItems: "stretch" }}>
-        {/* Week view: the staff list, like the front desk's, to pick whose week it is. */}
-        {mode === "week" && (
-          <Box
-            component="nav"
-            aria-label={t("reservationsAdmin.calendar.staff")}
-            sx={{
-              width: { xs: 76, md: 220 },
-              flexShrink: 0,
-              borderInlineEnd: 1,
-              borderColor: "divider",
-              py: 1,
-            }}
-          >
-            {active.map((th) => {
-              const chosen = th.id === person?.id;
-              return (
-                <ButtonBase
-                  key={th.id}
-                  onClick={() => setPicked(th.id)}
-                  aria-current={chosen ? "true" : undefined}
-                  sx={{
-                    display: "flex",
-                    width: "100%",
-                    justifyContent: "flex-start",
-                    gap: 1.25,
-                    px: 1.5,
-                    py: 1,
-                    textAlign: "start",
-                    bgcolor: chosen ? "action.selected" : "transparent",
-                    borderInlineStart: "3px solid",
-                    borderColor: chosen ? "primary.main" : "transparent",
-                    "&:hover": { bgcolor: chosen ? "action.selected" : "action.hover" },
-                  }}
-                >
-                  <TherapistAvatar therapist={th} size={34} />
-                  <Box sx={{ minWidth: 0, display: { xs: "none", md: "block" } }}>
-                    <Typography noWrap sx={{ fontWeight: chosen ? 700 : 500, fontSize: "0.92rem" }}>
-                      {th.fullName}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" component="p" noWrap>
-                      {t("reservationsAdmin.calendar.weekCount", {
-                        count: sessions.filter(
-                          (r) => r.therapistId === th.id && r.status === "accepted",
-                        ).length,
-                      })}
-                    </Typography>
-                  </Box>
-                </ButtonBase>
-              );
-            })}
+              {heading}
+            </Typography>
           </Box>
-        )}
-        <Box sx={{ flex: 1, minWidth: 0 }}>{grid}</Box>
-      </Box>
-
-      {/* The legend: what each colour means, with how many there are. */}
-      <Stack
-        direction="row"
-        sx={{
-          flexWrap: "wrap",
-          columnGap: 3,
-          rowGap: 1,
-          px: { xs: 2, md: 3 },
-          py: 1.5,
-          borderTop: 1,
-          borderColor: "divider",
-        }}
-      >
-        {counts.map(({ kind, count }) => {
-          const tone = toneOf(kind, theme);
-          return (
-            <Stack key={kind} direction="row" spacing={1} sx={{ alignItems: "center" }}>
-              <Box
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={mode}
+              onChange={(_, v: "day" | "week" | null) => v && setMode(v)}
+              aria-label={t("reservationsAdmin.calendar.range")}
+            >
+              <ToggleButton value="day" sx={{ px: 1.75 }}>
+                {t("reservationsAdmin.calendar.day")}
+              </ToggleButton>
+              <ToggleButton value="week" sx={{ px: 1.75 }}>
+                {t("reservationsAdmin.calendar.week")}
+              </ToggleButton>
+            </ToggleButtonGroup>
+            {(mode === "day" ? day !== today : first !== weekStart(today)) && (
+              <ButtonBase
+                onClick={() => setDay(today)}
                 sx={{
-                  width: 14,
-                  height: 14,
-                  borderRadius: "4px",
-                  bgcolor: tone.bg,
-                  border: kind === "waiting" ? "1.5px dashed" : "1px solid",
-                  borderColor: tone.edge,
+                  px: 1.75,
+                  height: 36,
+                  borderRadius: 999,
+                  border: 1,
+                  borderColor: "divider",
+                  fontWeight: 600,
+                  color: "primary.dark",
+                  "&:hover": { bgcolor: "action.hover" },
                 }}
-              />
-              <Typography variant="body2">
-                {t(`reservationsAdmin.calendar.kinds.${kind}`)}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {count}
-              </Typography>
-            </Stack>
-          );
-        })}
-      </Stack>
-    </Box>
+              >
+                {t("reservationsAdmin.calendar.backToToday")}
+              </ButtonBase>
+            )}
+            <IconButton
+              aria-label={t(
+                mode === "day"
+                  ? "reservationsAdmin.calendar.prev"
+                  : "reservationsAdmin.calendar.prevWeek",
+              )}
+              onClick={() => setDay((d) => shiftDay(d, mode === "day" ? -1 : -7))}
+              sx={arrow}
+            >
+              <Back size={20} color="currentColor" />
+            </IconButton>
+            <IconButton
+              aria-label={t(
+                mode === "day"
+                  ? "reservationsAdmin.calendar.next"
+                  : "reservationsAdmin.calendar.nextWeek",
+              )}
+              onClick={() => setDay((d) => shiftDay(d, mode === "day" ? 1 : 7))}
+              sx={arrow}
+            >
+              <Forward size={20} color="currentColor" />
+            </IconButton>
+            <IconButton
+              aria-label={t(
+                full ? "reservationsAdmin.calendar.shrink" : "reservationsAdmin.calendar.expand",
+              )}
+              onClick={() => setFull((f) => !f)}
+              sx={{ ...arrow, bgcolor: "transparent", border: 1, borderColor: "divider" }}
+            >
+              {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+            </IconButton>
+          </Stack>
+        </Stack>
+
+        <Box sx={{ display: "flex", alignItems: "stretch" }}>
+          {/* Week view: the staff list, like the front desk's, to pick whose week it is. */}
+          {mode === "week" && (
+            <Box
+              component="nav"
+              aria-label={t("reservationsAdmin.calendar.staff")}
+              sx={{
+                width: { xs: 76, md: 220 },
+                flexShrink: 0,
+                borderInlineEnd: 1,
+                borderColor: "divider",
+                py: 1,
+              }}
+            >
+              {active.map((th) => {
+                const chosen = th.id === person?.id;
+                return (
+                  <ButtonBase
+                    key={th.id}
+                    onClick={() => setPicked(th.id)}
+                    aria-current={chosen ? "true" : undefined}
+                    sx={{
+                      display: "flex",
+                      width: "100%",
+                      justifyContent: "flex-start",
+                      gap: 1.25,
+                      px: 1.5,
+                      py: 1,
+                      textAlign: "start",
+                      bgcolor: chosen ? "action.selected" : "transparent",
+                      borderInlineStart: "3px solid",
+                      borderColor: chosen ? "primary.main" : "transparent",
+                      "&:hover": { bgcolor: chosen ? "action.selected" : "action.hover" },
+                    }}
+                  >
+                    <TherapistAvatar therapist={th} size={34} />
+                    <Box sx={{ minWidth: 0, display: { xs: "none", md: "block" } }}>
+                      <Typography
+                        noWrap
+                        sx={{ fontWeight: chosen ? 700 : 500, fontSize: "0.92rem" }}
+                      >
+                        {th.fullName}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" component="p" noWrap>
+                        {t("reservationsAdmin.calendar.weekCount", {
+                          count: sessions.filter(
+                            (r) => r.therapistId === th.id && r.status === "accepted",
+                          ).length,
+                        })}
+                      </Typography>
+                    </Box>
+                  </ButtonBase>
+                );
+              })}
+            </Box>
+          )}
+          <Box sx={{ flex: 1, minWidth: 0 }}>{grid}</Box>
+        </Box>
+
+        {/* The legend: what each colour means, with how many there are. */}
+        <Stack
+          direction="row"
+          sx={{
+            flexWrap: "wrap",
+            columnGap: 3,
+            rowGap: 1,
+            px: { xs: 2, md: 3 },
+            py: 1.5,
+            borderTop: 1,
+            borderColor: "divider",
+          }}
+        >
+          {counts.map(({ kind, count }) => {
+            const tone = toneOf(kind, theme);
+            return (
+              <Stack key={kind} direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                <Box
+                  sx={{
+                    width: 14,
+                    height: 14,
+                    borderRadius: "4px",
+                    // Dark mode: the bright tone itself, so the four kinds are easy to tell apart.
+                    bgcolor: theme.palette.mode === "light" ? tone.bg : tone.ink,
+                    border: kind === "waiting" ? "1.5px dashed" : "1px solid",
+                    borderColor: tone.edge,
+                  }}
+                />
+                <Typography variant="body2">
+                  {t(`reservationsAdmin.calendar.kinds.${kind}`)}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {count}
+                </Typography>
+              </Stack>
+            );
+          })}
+        </Stack>
+      </Box>
+    </TrapFocus>
   );
 };
