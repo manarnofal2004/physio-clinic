@@ -68,7 +68,10 @@ export const createAppTheme = (
         mode,
         primary: { main: c.primary, dark: c.primaryDark },
         secondary: { main: c.primaryDark },
-        warning: { main: c.warning },
+        // Dark mode: honey text ("warning.dark") and the red of delete/hide buttons are
+        // lighter, so they keep a 4.5:1 contrast on the dark cards.
+        warning: { main: c.warning, ...(mode === "dark" && { dark: "#c19c5e" }) },
+        ...(mode === "dark" && { error: { main: "#f6685e" } }),
         background: {
           default: mode === "light" ? c.wash : c.paper,
           paper: c.paper,
