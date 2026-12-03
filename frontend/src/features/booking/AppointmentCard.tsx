@@ -101,6 +101,7 @@ export const AppointmentCard = ({ name, day, time, sent }: AppointmentCardProps)
                   component="dd"
                   sx={{
                     m: 0,
+                    unicodeBidi: "plaintext", // an English name keeps its order on the Arabic card
                     fontFamily: HAND,
                     fontSize: "1.6rem",
                     lineHeight: 1.15,
