@@ -51,6 +51,7 @@ export const PatientDetailsPage = () => {
       />
     );
   }
+
   const p = patient.data;
   const isActive = p.status === "active";
 
