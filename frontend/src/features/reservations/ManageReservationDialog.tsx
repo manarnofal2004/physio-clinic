@@ -19,6 +19,7 @@ import {
   type ReservationStatus,
   type ReservationUpdate,
 } from "@shared/api-types";
+import { ErrorState } from "@/components";
 import { useAvailability, useDateOptions } from "@/features/booking/hooks";
 import { clinicDay, clinicDayLabel, clinicTime } from "@/lib/dates";
 import { ApiError } from "@/lib/api/apiError";
@@ -74,6 +75,8 @@ export const ManageReservationDialog = ({
   // The chosen physiotherapist must be free at that time, not just chosen earlier.
   const therapistFree = free.data?.some((th) => th.id === therapistId) ?? false;
   const missingTherapist = accepting && !therapistFree;
+  // Lists that didn't load. Without a message their fields would only look empty.
+  const failedLists = [dateOptions, availability, free].filter((list) => list.isError);
   const when = (iso: string) => `${clinicDayLabel(iso, i18n.language)} · ${clinicTime(iso)}`;
 
   // The server's reason when a save fails: the time or physiotherapist is no longer
@@ -190,7 +193,7 @@ export const ManageReservationDialog = ({
               disabled={availability.isPending || times.length === 0}
               error={tried && missingTime}
               helperText={
-                !availability.isPending && times.length === 0
+                availability.isSuccess && times.length === 0
                   ? t("reservationsAdmin.noSlots")
                   : tried && missingTime
                     ? t("reservationsAdmin.errors.time")
@@ -237,7 +240,13 @@ export const ManageReservationDialog = ({
             minRows={3}
             slotProps={{ htmlInput: { maxLength: 2000 } }}
           />
-
+          {failedLists.length > 0 && (
+            <ErrorState
+              title={t("reservationsAdmin.errors.lists")}
+              retryLabel={t("reservationsAdmin.retry")}
+              onRetry={() => failedLists.forEach((list) => void list.refetch())}
+            />
+          )}
           {update.isError && <Alert severity="error">{errorText}</Alert>}
         </Stack>
       </DialogContent>

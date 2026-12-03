@@ -52,6 +52,7 @@ export const ar: Translation = {
     retry: "حاول مرة أخرى",
     errors: {
       load: "تعذّر تحميل المرضى.",
+      loadOne: "تعذّر تحميل هذا المريض.",
       notFound: "لم يتم العثور على هذا المريض.",
       fullName: "اكتب من 2 إلى 120 حرفاً.",
       phone: "أدخل رقم هاتف صحيحاً (من 6 إلى 30 خانة).",
@@ -143,7 +144,6 @@ export const ar: Translation = {
     adminNotes: "ملاحظات الطاقم",
     reviewedAt: "رُوجعت {{when}}",
     movedFrom: "نُقلت من {{when}}",
-    manage: "إدارة",
     manageTitle: "إدارة الحجز",
     take: "استلام",
     taken: "الجلسة لك الآن",
@@ -161,6 +161,7 @@ export const ar: Translation = {
     retry: "حاول مرة أخرى",
     errors: {
       load: "تعذّر تحميل الحجوزات.",
+      lists: "تعذّر تحميل الأيام أو الأوقات أو الأخصائيين.",
       therapist: "اختر الأخصائي الذي سيعالج هذا المريض.",
       time: "اختر وقتاً جديداً لهذه الجلسة.",
       slotUnavailable: "هذا الوقت لم يعد متاحاً. اختر وقتاً أو أخصائياً آخر.",
@@ -691,7 +692,6 @@ export const ar: Translation = {
     fullName: "الاسم الكامل",
     phone: "رقم الهاتف",
     age: "العمر",
-    date: "اليوم",
     notes: "ملاحظات (اختياري)",
     submit: "إرسال طلب الحجز",
     chooseDay: "اختر اليوم",
