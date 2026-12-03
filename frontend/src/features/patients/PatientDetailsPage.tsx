@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ConfirmDialog, ErrorState, Field, LoadingState, Section, useNotify } from "@/components";
 import { useAuth } from "@/features/auth/useAuth";
+import { ApiError } from "@/lib/api/apiError";
 import { formatDay } from "@/features/reports/format";
 import { usePatient, usePatientMutations } from "./api";
 import { PatientDialog } from "./PatientDialog";
@@ -32,16 +33,24 @@ export const PatientDetailsPage = () => {
   const Back = isRtl ? ArrowRight : ArrowLeft;
 
   if (patient.isPending) return <LoadingState label={t("common.loading")} />;
-  // The server answers 404 for a patient outside the user's scope, too.
-  if (patient.isError)
-    return (
+  if (patient.isError) {
+    // 404: no such patient, or outside the user's scope. 400: a broken link. Asking again
+    // would not help there; after any other error (a lost connection) it can.
+    const status = patient.error instanceof ApiError ? patient.error.status : null;
+    return status === 404 || status === 400 ? (
       <ErrorState
         title={t("patientsAdmin.errors.notFound")}
         retryLabel={t("patientsAdmin.backToList")}
         onRetry={() => navigate(listPath)}
       />
+    ) : (
+      <ErrorState
+        title={t("patientsAdmin.errors.loadOne")}
+        retryLabel={t("patientsAdmin.retry")}
+        onRetry={() => void patient.refetch()}
+      />
     );
-
+  }
   const p = patient.data;
   const isActive = p.status === "active";
 

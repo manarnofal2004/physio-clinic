@@ -51,6 +51,7 @@ export const en = {
     retry: "Try again",
     errors: {
       load: "We couldn't load the patients.",
+      loadOne: "We couldn't load this patient.",
       notFound: "This patient could not be found.",
       fullName: "Write 2 to 120 characters.",
       phone: "Enter a valid phone number (6 to 30 characters).",
