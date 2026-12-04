@@ -200,6 +200,7 @@ export const ReservationsPage = () => {
           therapistsFailed={therapists.isError && !therapists.data}
           onRetryTherapists={() => void therapists.refetch()}
           onOpen={canManage ? setManaging : undefined}
+          paused={managing !== null}
         />
       ) : (
         <>

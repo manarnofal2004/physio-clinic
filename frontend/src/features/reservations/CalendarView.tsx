@@ -102,6 +102,9 @@ interface CalendarViewProps {
   therapistsFailed?: boolean; // the physiotherapists didn't load: say so, don't look empty
   onRetryTherapists?: () => void;
   onOpen?: (r: Reservation) => void; // staff who may manage open a session from here
+  // A dialog opened from the calendar is on top: full screen lets go of the keyboard
+  // (focus and Escape) until it closes.
+  paused?: boolean;
 }
 
 // The front desk's calendar. "Day": a column for each active physiotherapist and one
@@ -114,6 +117,7 @@ export const CalendarView = ({
   therapistsFailed,
   onRetryTherapists,
   onOpen,
+  paused = false,
 }: CalendarViewProps) => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
@@ -127,7 +131,8 @@ export const CalendarView = ({
   useEffect(() => {
     if (!full) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setFull(false);
+      // While a dialog is open, Escape belongs to the dialog.
+      if (e.key === "Escape" && !paused) setFull(false);
     };
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -136,7 +141,7 @@ export const CalendarView = ({
       document.body.style.overflow = overflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [full]);
+  }, [full, paused]);
   const first = mode === "week" ? weekStart(day) : day;
   const last = mode === "week" ? shiftDay(first, 4) : day;
   const list = useCalendarSessions(first, last);
@@ -267,14 +272,19 @@ export const CalendarView = ({
   );
   const scrollTo = firstStart < CLOSE ? Math.max(0, px(firstStart) - ROW * 2) : 0;
   const gridReady = Boolean(list.data);
+  // Once per day, week or physiotherapist shown: after that the visitor's own scrolling
+  // stays, even as "now" moves on with the clock.
+  const viewKey = `${mode}|${first}|${person?.id ?? ""}`;
+  const scrolledFor = useRef("");
   useEffect(() => {
-    if (!gridReady) return;
+    if (!gridReady || scrolledFor.current === viewKey) return;
     // After the grid is drawn, or the scroll has nothing to move yet.
-    const id = requestAnimationFrame(() =>
-      scroller.current?.scrollTo({ top: scrollTo, behavior: "smooth" }),
-    );
+    const id = requestAnimationFrame(() => {
+      scrolledFor.current = viewKey;
+      scroller.current?.scrollTo({ top: scrollTo, behavior: "smooth" });
+    });
     return () => cancelAnimationFrame(id);
-  }, [gridReady, scrollTo, day, mode, person?.id]);
+  }, [gridReady, viewKey, scrollTo]);
 
   const counts = KINDS.filter((k) => mode === "day" || k !== "waiting").map((k) => ({
     kind: k,
@@ -542,7 +552,7 @@ export const CalendarView = ({
       : t("reservationsAdmin.calendar.weekOf", { name: person?.fullName ?? "" });
 
   return (
-    <TrapFocus open={full} disableAutoFocus>
+    <TrapFocus open={full && !paused} disableAutoFocus>
       <Box
         tabIndex={-1}
         role={full ? "dialog" : undefined}
