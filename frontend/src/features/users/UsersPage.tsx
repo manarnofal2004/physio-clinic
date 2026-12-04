@@ -89,13 +89,9 @@ export const UsersPage = () => {
           <UserAvatar user={u} size={36} />
           <Box sx={{ minWidth: 0 }}>
             <Typography sx={{ fontWeight: 600 }}>{u.fullName}</Typography>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              dir="ltr"
-              sx={{ textAlign: "start" }}
-            >
-              {u.email}
+            {/* The email reads left to right, but sits on the same side as the name. */}
+            <Typography variant="body2" color="text.secondary">
+              <bdi dir="ltr">{u.email}</bdi>
             </Typography>
           </Box>
         </Stack>
