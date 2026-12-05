@@ -665,7 +665,6 @@ export const en = {
       startsAt: "Starts at {{time}}",
       finished: "Done for today",
       off: "Not working today",
-      noHours: "Day off",
       error: "We couldn't load today's sessions.",
     },
     schedule: {

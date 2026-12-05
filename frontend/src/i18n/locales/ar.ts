@@ -656,7 +656,6 @@ export const ar: Translation = {
       startsAt: "يبدأ الساعة {{time}}",
       finished: "أنهى دوام اليوم",
       off: "لا يعمل اليوم",
-      noHours: "يوم إجازة",
       error: "تعذّر تحميل جلسات اليوم.",
     },
     schedule: {

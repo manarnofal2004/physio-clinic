@@ -132,7 +132,7 @@ export const TherapistsToday = ({ therapists }: { therapists: Therapist[] }) => 
                 alignItems: "center",
                 py: 1.25,
                 "& + &": { borderTop: 1, borderColor: "divider" },
-                opacity: status.kind === "off" ? 0.6 : 1,
+                opacity: status.kind === "off" ? 0.85 : 1,
               }}
             >
               {/* A larger portrait in a soft square, like a staff card at the front desk. */}
@@ -145,24 +145,24 @@ export const TherapistsToday = ({ therapists }: { therapists: Therapist[] }) => 
                 <Typography sx={{ fontWeight: 600, lineHeight: 1.3 }} noWrap>
                   {th.fullName}
                 </Typography>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ fontVariantNumeric: "tabular-nums" }}
-                >
-                  {hours ? (
+                {/* Today's hours on their own line; on a day off the pill below says it. */}
+                {hours && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    component="p"
+                    sx={{ fontVariantNumeric: "tabular-nums" }}
+                  >
                     <bdi dir="ltr">
-                      {hours.start} - {hours.end}
+                      {hours.start} – {hours.end}
                     </bdi>
-                  ) : (
-                    t("dashboard.team.noHours")
-                  )}
-                </Typography>
+                  </Typography>
+                )}
                 {/* Where they are now, as a small pill in the status colour. */}
                 <Stack
                   direction="row"
                   sx={{
-                    display: "inline-flex",
+                    width: "fit-content",
                     maxWidth: "100%",
                     alignItems: "center",
                     gap: 0.75,
