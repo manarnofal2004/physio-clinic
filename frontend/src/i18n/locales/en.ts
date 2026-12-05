@@ -639,7 +639,7 @@ export const en = {
     },
     writeReport: "Write a report",
     addPatient: "Add a patient",
-    visitSite: "Visit the website",
+    newBooking: "New booking",
     error: "We couldn't load the dashboard.",
     retry: "Try again",
     patients: "Patients",
@@ -652,6 +652,20 @@ export const en = {
     pendingHint: "The clinic reviews them in Reservations.",
     onDuty: "On duty now",
     onDutyOf: "Out of {{count}} active",
+    queue: {
+      title: "New requests ({{count}})",
+      viewAll: "View all",
+      error: "We couldn't load the requests.",
+    },
+    trendUp: "▲ {{percent}}% in {{month}}",
+    trendDown: "▼ {{percent}}% in {{month}}",
+    trendSame: "= the same in {{month}}",
+    week: {
+      title: "Bookings this week",
+      subtitle: "Waiting and confirmed, Sunday to Thursday; today is the darker bar.",
+      bookings: "Bookings",
+      error: "We couldn't load this week's bookings.",
+    },
     team: {
       title: "Physiotherapists today",
       inSession: "In a session until {{time}}",
@@ -660,7 +674,6 @@ export const en = {
       startsAt: "Starts at {{time}}",
       finished: "Done for today",
       off: "Not working today",
-      noHours: "Day off",
       error: "We couldn't load today's sessions.",
     },
     schedule: {

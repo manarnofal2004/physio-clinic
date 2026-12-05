@@ -630,7 +630,7 @@ export const ar: Translation = {
     },
     writeReport: "كتابة تقرير",
     addPatient: "إضافة مريض",
-    visitSite: "زيارة الموقع",
+    newBooking: "حجز جديد",
     error: "تعذّر تحميل لوحة التحكم.",
     retry: "إعادة المحاولة",
     patients: "المرضى",
@@ -643,6 +643,20 @@ export const ar: Translation = {
     pendingHint: "تراجعها العيادة في صفحة الحجوزات.",
     onDuty: "في الدوام الآن",
     onDutyOf: "من أصل {{count}}",
+    queue: {
+      title: "طلبات جديدة ({{count}})",
+      viewAll: "عرض الكل",
+      error: "تعذّر تحميل الطلبات.",
+    },
+    trendUp: "▲ {{percent}}% في {{month}}",
+    trendDown: "▼ {{percent}}% في {{month}}",
+    trendSame: "= نفس العدد في {{month}}",
+    week: {
+      title: "حجوزات هذا الأسبوع",
+      subtitle: "بالانتظار والمؤكدة، من الأحد إلى الخميس؛ اليوم هو العمود الأغمق.",
+      bookings: "الحجوزات",
+      error: "تعذّر تحميل حجوزات هذا الأسبوع.",
+    },
     team: {
       title: "الأخصائيون اليوم",
       inSession: "في جلسة حتى {{time}}",
@@ -651,7 +665,6 @@ export const ar: Translation = {
       startsAt: "يبدأ الساعة {{time}}",
       finished: "أنهى دوام اليوم",
       off: "لا يعمل اليوم",
-      noHours: "يوم إجازة",
       error: "تعذّر تحميل جلسات اليوم.",
     },
     schedule: {

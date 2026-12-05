@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Box, Button, Stack } from "@mui/material";
-import { ExternalLink, PenLine, UserPlus } from "lucide-react";
+import { CalendarPlus, PenLine, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import type { Privilege } from "@shared/api-types";
@@ -17,10 +17,12 @@ import { clinicHour, clinicToday } from "./format";
 import { Panel } from "./Panel";
 import { ProgressDonut } from "./ProgressDonut";
 import { RecentPatients } from "./RecentPatients";
+import { RequestsQueue } from "./RequestsQueue";
 import { RangeToggle, ReportsTrend, type Range } from "./ReportsTrend";
 import { ScheduleRail } from "./ScheduleRail";
 import { StatCards } from "./StatCards";
 import { TherapistsToday } from "./TherapistsToday";
+import { WeekBookings } from "./WeekBookings";
 
 const greeting = (hour: number) => (hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening");
 
@@ -69,14 +71,16 @@ export const DashboardPage = () => {
           {t("dashboard.addPatient")}
         </Button>
       )}
+      {/* A booking taken on the phone goes through the website's own form, in a new
+          tab, so the dashboard stays open. */}
       <Button
-        startIcon={<ExternalLink size={18} />}
+        startIcon={<CalendarPlus size={18} />}
         component="a"
-        href="/"
+        href="/#booking"
         target="_blank"
         rel="noopener"
       >
-        {t("dashboard.visitSite")}
+        {t("dashboard.newBooking")}
       </Button>
     </Stack>
   );
@@ -128,6 +132,15 @@ export const DashboardPage = () => {
               <ProgressDonut counts={s.progressCounts} />
             </Panel>
           </Box>
+          {seesSchedule && (
+            <Panel
+              id="dash-week"
+              title={t("dashboard.week.title")}
+              subtitle={t("dashboard.week.subtitle")}
+            >
+              <WeekBookings />
+            </Panel>
+          )}
           <Box sx={{ display: "grid", gap: 2.5, gridTemplateColumns: twoColumns }}>
             <Panel id="dash-recent" title={t("dashboard.recent.title")}>
               <RecentPatients
@@ -149,6 +162,10 @@ export const DashboardPage = () => {
           // On wide screens the calendar stays in view while the page scrolls.
           <Stack spacing={2.5} sx={{ position: { lg: "sticky" }, top: { lg: 16 } }}>
             <TherapistsToday therapists={therapists.data ?? []} />
+            <RequestsQueue
+              canManage={can("reservations.manage")}
+              reservationsPath={`${base}/reservations`}
+            />
             <ScheduleRail therapists={therapists.data ?? []} />
           </Stack>
         )}
