@@ -212,7 +212,7 @@ export const GallerySection = () => {
                 aria-label={t("landing.gallery.previous")}
                 sx={arrow}
               >
-                <Prev size={18} />
+                <Prev size={18} color="currentColor" />
               </IconButton>
               <Box
                 component="span"
@@ -229,7 +229,7 @@ export const GallerySection = () => {
                 {number.format(active + 1)} / {number.format(photos.length)}
               </Box>
               <IconButton onClick={() => go(1)} aria-label={t("landing.gallery.next")} sx={arrow}>
-                <Next size={18} />
+                <Next size={18} color="currentColor" />
               </IconButton>
             </Box>
           </Box>

@@ -8,6 +8,7 @@ import type {
   ReservationUpdate,
   Therapist,
 } from "@shared/api-types";
+import { allPages } from "@/features/dashboard/api";
 import { apiClient } from "@/lib/api/client";
 
 // The dashboard's month calendar uses ["reservations", "month", ...], so refreshing
@@ -98,3 +99,19 @@ export const useReservationMutations = () => {
     }),
   };
 };
+
+// Every waiting and confirmed session from one clinic day to another ("YYYY-MM-DD"),
+// all pages, for the calendar. Declined and cancelled ones are never asked for. No
+// placeholder data: while another day loads, the old day's sessions must not show
+// under the new date.
+export const useCalendarSessions = (from: string, to: string) =>
+  useQuery({
+    queryKey: [...RESERVATIONS_KEY, "calendar", from, to],
+    queryFn: async () => {
+      const [waiting, confirmed] = await Promise.all([
+        allPages({ from, to, status: "pending" }),
+        allPages({ from, to, status: "accepted" }),
+      ]);
+      return [...waiting, ...confirmed];
+    },
+  });

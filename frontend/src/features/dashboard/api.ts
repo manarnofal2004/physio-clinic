@@ -24,7 +24,7 @@ export const useDashboardStats = () =>
 
 // Every page of one kind of reservation in the month. The server sends at most 100
 // at a time, so a busy month takes more than one request.
-const allPages = async (params: Record<string, string | number>) => {
+export const allPages = async (params: Record<string, string | number>) => {
   const fetchPage = async (page: number) =>
     (
       await apiClient.get<ApiPaginated<Reservation>>("/reservations", {

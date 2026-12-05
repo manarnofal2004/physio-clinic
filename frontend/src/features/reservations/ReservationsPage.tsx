@@ -1,5 +1,15 @@
 import { useState } from "react";
-import { Box, Button, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  MenuItem,
+  Stack,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from "@mui/material";
+import { CalendarDays, List } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { RESERVATION_STATUSES, type Reservation, type ReservationStatus } from "@shared/api-types";
 import { DataTable, type DataTableColumn } from "@/components/data-table/DataTable";
@@ -15,6 +25,7 @@ import { clinicDay, clinicDayLabel, clinicTime } from "@/lib/dates";
 import { useTherapistOptions } from "@/features/users/api";
 import { ApiError } from "@/lib/api/apiError";
 import { useReservationMutations, useReservations, type ReservationsFilter } from "./api";
+import { CalendarView } from "./CalendarView";
 import { ManageReservationDialog } from "./ManageReservationDialog";
 import { RescheduleNews } from "./RescheduleNews";
 import { ReservationStatusChip } from "./ReservationStatusChip";
@@ -39,6 +50,8 @@ export const ReservationsPage = () => {
   // Only staff who may accept, decline and reschedule can open a reservation.
   const canManage = Boolean(user?.privileges.includes("reservations.manage"));
   const [managing, setManaging] = useState<Reservation | null>(null);
+  // The list, or one day as a calendar with a column per physiotherapist.
+  const [view, setView] = useState<"list" | "calendar">("list");
   // A physiotherapist with the privilege takes pending requests for themselves. The
   // admin has every privilege but isn't a physiotherapist, so they assign one instead.
   const canTake = user?.role === "therapist" && user.privileges.includes("reservations.take");
@@ -160,93 +173,124 @@ export const ReservationsPage = () => {
     <Box sx={{ maxWidth: 1100 }}>
       <PageHeader title={t("reservationsAdmin.title")} subtitle={t("reservationsAdmin.subtitle")} />
 
-      <RescheduleNews />
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        value={view}
+        onChange={(_, v: "list" | "calendar" | null) => v && setView(v)}
+        aria-label={t("reservationsAdmin.calendar.viewLabel")}
+        sx={{ mb: 2 }}
+      >
+        <ToggleButton value="list" sx={{ gap: 0.75, px: 1.75 }}>
+          <List size={18} />
+          {t("reservationsAdmin.calendar.list")}
+        </ToggleButton>
+        <ToggleButton value="calendar" sx={{ gap: 0.75, px: 1.75 }}>
+          <CalendarDays size={18} />
+          {t("reservationsAdmin.calendar.calendar")}
+        </ToggleButton>
+      </ToggleButtonGroup>
 
-      <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ mb: 2 }}>
-        <TextField
-          select
-          size="small"
-          label={t("reservationsAdmin.statusLabel")}
-          value={filter.status}
-          onChange={(e) => set({ status: e.target.value as ReservationStatus | "" })}
-          sx={{ minWidth: 160 }}
-        >
-          <MenuItem value="">{t("reservationsAdmin.allStatuses")}</MenuItem>
-          {RESERVATION_STATUSES.map((s) => (
-            <MenuItem key={s} value={s}>
-              {t(`reservationsAdmin.statuses.${s}`)}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          select
-          size="small"
-          label={t("reservationsAdmin.therapist")}
-          value={filter.therapistId}
-          onChange={(e) => set({ therapistId: e.target.value })}
-          sx={{ minWidth: 200 }}
-        >
-          <MenuItem value="">{t("reservationsAdmin.allTherapists")}</MenuItem>
-          {(therapists.data ?? []).map((th) => (
-            <MenuItem key={th.id} value={th.id}>
-              {th.fullName}
-            </MenuItem>
-          ))}
-        </TextField>
-        <DateInput
-          size="small"
-          clearable
-          label={t("reservationsAdmin.from")}
-          value={filter.from}
-          onChange={(from) => set({ from })}
-          max={filter.to || undefined}
-          error={rangeWrong || undefined}
-        />
-        <DateInput
-          size="small"
-          clearable
-          label={t("reservationsAdmin.to")}
-          value={filter.to}
-          onChange={(to) => set({ to })}
-          min={filter.from || undefined}
-          error={rangeWrong || undefined}
-          helperText={rangeWrong ? t("reservationsAdmin.rangeError") : undefined}
-        />
-        {filtered && <ClearFiltersButton onClick={clearFilters} />}
-      </Stack>
-      {reservations.isError ? (
-        <ErrorState
-          title={t("reservationsAdmin.errors.load")}
-          retryLabel={t("reservationsAdmin.retry")}
-          onRetry={() => void reservations.refetch()}
+      {/* The calendar already shows moved sessions in their own colour, so the news is
+          only above the list. */}
+      {view === "list" && <RescheduleNews />}
+      {view === "calendar" ? (
+        <CalendarView
+          therapists={therapists.data ?? []}
+          therapistsFailed={therapists.isError && !therapists.data}
+          onRetryTherapists={() => void therapists.refetch()}
+          onOpen={canManage ? setManaging : undefined}
+          paused={managing !== null}
         />
       ) : (
-        <DataTable
-          ariaLabel={t("reservationsAdmin.title")}
-          columns={columns}
-          rows={reservations.data?.data ?? []}
-          getRowId={(r) => r.id}
-          total={reservations.data?.meta.total ?? 0}
-          page={filter.page - 1}
-          rowsPerPage={filter.limit}
-          onPageChange={(p) => setFilter((f) => ({ ...f, page: p + 1 }))}
-          onRowsPerPageChange={(n) => setFilter((f) => ({ ...f, limit: n, page: 1 }))}
-          onRowClick={canManage ? setManaging : undefined}
-          emptyState={
-            reservations.isPending ? (
-              <LoadingState label={t("common.loading")} />
-            ) : (
-              // "No match" only makes sense after a filter.
-              <EmptyState
-                title={t(filtered ? "reservationsAdmin.empty" : "reservationsAdmin.none")}
-                description={t(
-                  filtered ? "reservationsAdmin.emptyHint" : "reservationsAdmin.noneHint",
-                )}
-                action={filtered && <ClearFiltersButton onClick={clearFilters} />}
-              />
-            )
-          }
-        />
+        <>
+          <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ mb: 2 }}>
+            <TextField
+              select
+              size="small"
+              label={t("reservationsAdmin.statusLabel")}
+              value={filter.status}
+              onChange={(e) => set({ status: e.target.value as ReservationStatus | "" })}
+              sx={{ minWidth: 160 }}
+            >
+              <MenuItem value="">{t("reservationsAdmin.allStatuses")}</MenuItem>
+              {RESERVATION_STATUSES.map((s) => (
+                <MenuItem key={s} value={s}>
+                  {t(`reservationsAdmin.statuses.${s}`)}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              size="small"
+              label={t("reservationsAdmin.therapist")}
+              value={filter.therapistId}
+              onChange={(e) => set({ therapistId: e.target.value })}
+              sx={{ minWidth: 200 }}
+            >
+              <MenuItem value="">{t("reservationsAdmin.allTherapists")}</MenuItem>
+              {(therapists.data ?? []).map((th) => (
+                <MenuItem key={th.id} value={th.id}>
+                  {th.fullName}
+                </MenuItem>
+              ))}
+            </TextField>
+            <DateInput
+              size="small"
+              clearable
+              label={t("reservationsAdmin.from")}
+              value={filter.from}
+              onChange={(from) => set({ from })}
+              max={filter.to || undefined}
+              error={rangeWrong || undefined}
+            />
+            <DateInput
+              size="small"
+              clearable
+              label={t("reservationsAdmin.to")}
+              value={filter.to}
+              onChange={(to) => set({ to })}
+              min={filter.from || undefined}
+              error={rangeWrong || undefined}
+              helperText={rangeWrong ? t("reservationsAdmin.rangeError") : undefined}
+            />
+            {filtered && <ClearFiltersButton onClick={clearFilters} />}
+          </Stack>
+          {reservations.isError ? (
+            <ErrorState
+              title={t("reservationsAdmin.errors.load")}
+              retryLabel={t("reservationsAdmin.retry")}
+              onRetry={() => void reservations.refetch()}
+            />
+          ) : (
+            <DataTable
+              ariaLabel={t("reservationsAdmin.title")}
+              columns={columns}
+              rows={reservations.data?.data ?? []}
+              getRowId={(r) => r.id}
+              total={reservations.data?.meta.total ?? 0}
+              page={filter.page - 1}
+              rowsPerPage={filter.limit}
+              onPageChange={(p) => setFilter((f) => ({ ...f, page: p + 1 }))}
+              onRowsPerPageChange={(n) => setFilter((f) => ({ ...f, limit: n, page: 1 }))}
+              onRowClick={canManage ? setManaging : undefined}
+              emptyState={
+                reservations.isPending ? (
+                  <LoadingState label={t("common.loading")} />
+                ) : (
+                  // "No match" only makes sense after a filter.
+                  <EmptyState
+                    title={t(filtered ? "reservationsAdmin.empty" : "reservationsAdmin.none")}
+                    description={t(
+                      filtered ? "reservationsAdmin.emptyHint" : "reservationsAdmin.noneHint",
+                    )}
+                    action={filtered && <ClearFiltersButton onClick={clearFilters} />}
+                  />
+                )
+              }
+            />
+          )}
+        </>
       )}
       {managing && (
         <ManageReservationDialog

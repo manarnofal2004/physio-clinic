@@ -194,6 +194,8 @@ export const createAppTheme = (
               borderColor: c.line,
               color: c.textMuted,
               "&.Mui-selected": { backgroundColor: c.tint, color: c.primaryDark, fontWeight: 600 },
+              // MUI greys the chosen button under the mouse; keep its tint so the text stays readable.
+              "&.Mui-selected:hover": { backgroundColor: c.tint },
             },
           },
         },
