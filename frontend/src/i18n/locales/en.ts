@@ -639,7 +639,7 @@ export const en = {
     },
     writeReport: "Write a report",
     addPatient: "Add a patient",
-    visitSite: "Visit the website",
+    newBooking: "New booking",
     error: "We couldn't load the dashboard.",
     retry: "Try again",
     patients: "Patients",
@@ -659,6 +659,12 @@ export const en = {
     },
     trendUp: "▲ {{percent}}% in {{month}}",
     trendDown: "▼ {{percent}}% in {{month}}",
+    week: {
+      title: "Bookings this week",
+      subtitle: "Waiting and confirmed, Sunday to Thursday; today is the darker bar.",
+      bookings: "Bookings",
+      error: "We couldn't load this week's bookings.",
+    },
     team: {
       title: "Physiotherapists today",
       inSession: "In a session until {{time}}",

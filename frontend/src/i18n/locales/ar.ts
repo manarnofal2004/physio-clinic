@@ -630,7 +630,7 @@ export const ar: Translation = {
     },
     writeReport: "كتابة تقرير",
     addPatient: "إضافة مريض",
-    visitSite: "زيارة الموقع",
+    newBooking: "حجز جديد",
     error: "تعذّر تحميل لوحة التحكم.",
     retry: "إعادة المحاولة",
     patients: "المرضى",
@@ -650,6 +650,12 @@ export const ar: Translation = {
     },
     trendUp: "▲ {{percent}}% في {{month}}",
     trendDown: "▼ {{percent}}% في {{month}}",
+    week: {
+      title: "حجوزات هذا الأسبوع",
+      subtitle: "بالانتظار والمؤكدة، من الأحد إلى الخميس؛ اليوم هو العمود الأغمق.",
+      bookings: "الحجوزات",
+      error: "تعذّر تحميل حجوزات هذا الأسبوع.",
+    },
     team: {
       title: "الأخصائيون اليوم",
       inSession: "في جلسة حتى {{time}}",

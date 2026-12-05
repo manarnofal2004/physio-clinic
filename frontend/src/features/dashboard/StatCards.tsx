@@ -131,7 +131,7 @@ export const StatCards = ({
         footer={
           <>
             {t("dashboard.reportsThisMonth", { count: thisMonth })}
-            {change !== null && last && (
+            {change !== null && change !== 0 && last && (
               <Box
                 component="span"
                 sx={{
@@ -143,7 +143,7 @@ export const StatCards = ({
               >
                 {t(change >= 0 ? "dashboard.trendUp" : "dashboard.trendDown", {
                   percent: Math.abs(change),
-                  month: monthLabel(last.month, i18n.language, true),
+                  month: monthLabel(last.month, i18n.language),
                 })}
               </Box>
             )}
