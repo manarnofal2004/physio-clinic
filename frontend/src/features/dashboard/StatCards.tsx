@@ -8,7 +8,7 @@ import type { Therapist } from "@shared/api-types";
 import { TherapistAvatar } from "@/features/therapists/TherapistAvatar";
 import { toMinutes } from "@/features/therapists/schedule";
 import type { DashboardStats } from "./api";
-import { clinicNow } from "./format";
+import { clinicNow, monthLabel } from "./format";
 
 const Card = ({
   icon,
@@ -88,7 +88,7 @@ export const StatCards = ({
   therapists?: Therapist[];
   reservationsPath?: string;
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   // "On duty now" depends on the clock, so the cards look again every minute.
   const [, setTick] = useState(0);
@@ -97,6 +97,14 @@ export const StatCards = ({
     return () => clearInterval(id);
   }, []);
   const thisMonth = stats.reportsOverTime.at(-1)?.count ?? 0;
+  // The last whole month against the one before it (this month is still running, so it
+  // isn't compared): "▲ 20% in November".
+  const last = stats.reportsOverTime.at(-2);
+  const before = stats.reportsOverTime.at(-3);
+  const change =
+    last && before && before.count > 0
+      ? Math.round(((last.count - before.count) / before.count) * 100)
+      : null;
   const onDuty = therapists ? onDutyNow(therapists) : null;
 
   return (
@@ -120,7 +128,27 @@ export const StatCards = ({
         icon={<ClipboardList size={18} />}
         label={t("dashboard.reports")}
         value={stats.totalReports}
-        footer={t("dashboard.reportsThisMonth", { count: thisMonth })}
+        footer={
+          <>
+            {t("dashboard.reportsThisMonth", { count: thisMonth })}
+            {change !== null && last && (
+              <Box
+                component="span"
+                sx={{
+                  display: "block",
+                  mt: 0.25,
+                  fontWeight: 600,
+                  color: change >= 0 ? "primary.main" : "error.main",
+                }}
+              >
+                {t(change >= 0 ? "dashboard.trendUp" : "dashboard.trendDown", {
+                  percent: Math.abs(change),
+                  month: monthLabel(last.month, i18n.language, true),
+                })}
+              </Box>
+            )}
+          </>
+        }
         aside={
           // The last 12 months as a small curve: the trend without the numbers.
           <Box inert sx={{ width: 84, height: 34, direction: "ltr" }}>

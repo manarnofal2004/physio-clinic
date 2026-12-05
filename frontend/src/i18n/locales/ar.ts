@@ -648,6 +648,8 @@ export const ar: Translation = {
       viewAll: "عرض الكل",
       error: "تعذّر تحميل الطلبات.",
     },
+    trendUp: "▲ {{percent}}% في {{month}}",
+    trendDown: "▼ {{percent}}% في {{month}}",
     team: {
       title: "الأخصائيون اليوم",
       inSession: "في جلسة حتى {{time}}",

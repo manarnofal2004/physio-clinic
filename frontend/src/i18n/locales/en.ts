@@ -657,6 +657,8 @@ export const en = {
       viewAll: "View all",
       error: "We couldn't load the requests.",
     },
+    trendUp: "▲ {{percent}}% in {{month}}",
+    trendDown: "▼ {{percent}}% in {{month}}",
     team: {
       title: "Physiotherapists today",
       inSession: "In a session until {{time}}",
