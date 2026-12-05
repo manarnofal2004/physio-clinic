@@ -17,17 +17,19 @@ import { clinicHour, clinicToday } from "./format";
 import { Panel } from "./Panel";
 import { ProgressDonut } from "./ProgressDonut";
 import { RecentPatients } from "./RecentPatients";
+import { RequestsQueue } from "./RequestsQueue";
 import { RangeToggle, ReportsTrend, type Range } from "./ReportsTrend";
 import { ScheduleRail } from "./ScheduleRail";
 import { StatCards } from "./StatCards";
 import { TherapistsToday } from "./TherapistsToday";
+import { TodayBoard } from "./TodayBoard";
 
 const greeting = (hour: number) => (hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening");
 
-// The staff dashboard (FR-7). On the left: four number cards, reports over time,
-// how patients are doing, the newest patients and the top conditions. On the right:
-// who of the physiotherapists is working today and what they are doing, and the
-// clinic's calendar with the chosen day's sessions. Admins see it at /admin,
+// The staff dashboard (FR-7). On the left: four number cards, today's board (waiting,
+// coming up, in a session now), the physiotherapists as cards, reports over time, how
+// patients are doing, the newest patients and the top conditions. On the right: the
+// newest booking requests and the clinic's calendar with the chosen day's sessions. Admins see it at /admin,
 // physiotherapists with "dashboard.view" at /therapist/dashboard; the server counts
 // only their patients, and parts that need other privileges are left out.
 export const DashboardPage = () => {
@@ -111,6 +113,15 @@ export const DashboardPage = () => {
             therapists={seesSchedule ? therapists.data : undefined}
             reservationsPath={seesSchedule ? `${base}/reservations` : undefined}
           />
+          {seesSchedule && (
+            <>
+              <TodayBoard
+                therapists={therapists.data ?? []}
+                reservationsPath={`${base}/reservations`}
+              />
+              <TherapistsToday therapists={therapists.data ?? []} />
+            </>
+          )}
           <Box sx={{ display: "grid", gap: 2.5, gridTemplateColumns: twoColumns }}>
             <Panel
               id="dash-over-time"
@@ -148,7 +159,10 @@ export const DashboardPage = () => {
         {seesSchedule && (
           // On wide screens the calendar stays in view while the page scrolls.
           <Stack spacing={2.5} sx={{ position: { lg: "sticky" }, top: { lg: 16 } }}>
-            <TherapistsToday therapists={therapists.data ?? []} />
+            <RequestsQueue
+              canManage={can("reservations.manage")}
+              reservationsPath={`${base}/reservations`}
+            />
             <ScheduleRail therapists={therapists.data ?? []} />
           </Stack>
         )}

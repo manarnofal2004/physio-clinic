@@ -52,16 +52,6 @@ const statusOf = (
 // The order on the panel: busy first, then free, then later today, done, off.
 const ORDER: Status["kind"][] = ["inSession", "free", "startsAt", "finished", "off"];
 
-// The colour of the small dot before each status. Honey marks the one state that
-// needs attention at a glance (someone is with a patient right now).
-const DOT: Record<Status["kind"], string> = {
-  inSession: "warning.main",
-  free: "primary.main",
-  startsAt: "text.secondary",
-  finished: "text.disabled",
-  off: "text.disabled",
-};
-
 // "Physiotherapists today": each one with their photo, today's hours and what they are
 // doing now, worked out from their weekly hours and today's confirmed sessions.
 export const TherapistsToday = ({ therapists }: { therapists: Therapist[] }) => {
@@ -102,11 +92,16 @@ export const TherapistsToday = ({ therapists }: { therapists: Therapist[] }) => 
   };
 
   return (
-    <Paper variant="outlined" component="section" aria-labelledby="dash-team" sx={{ p: 2.25 }}>
+    <Paper
+      variant="outlined"
+      component="section"
+      aria-labelledby="dash-team"
+      sx={{ p: { xs: 2, md: 2.5 } }}
+    >
       <Typography
         id="dash-team"
         component="h2"
-        sx={{ fontSize: "1.05rem", fontWeight: 600, color: "primary.dark", mb: 1 }}
+        sx={{ fontSize: "1.15rem", fontWeight: 600, color: "primary.dark", mb: 2 }}
       >
         {t("dashboard.team.title")}
       </Typography>
@@ -121,55 +116,92 @@ export const TherapistsToday = ({ therapists }: { therapists: Therapist[] }) => 
           onRetry={() => void month.refetch()}
         />
       ) : (
-        <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
-          {rows.map(({ th, hours, status }) => (
-            <Stack
-              key={th.id}
-              component="li"
-              direction="row"
-              sx={{
-                gap: 1.5,
-                alignItems: "center",
-                py: 1.25,
-                "& + &": { borderTop: 1, borderColor: "divider" },
-                opacity: status.kind === "off" ? 0.6 : 1,
-              }}
-            >
-              <TherapistAvatar therapist={th} size={44} />
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography sx={{ fontWeight: 600, lineHeight: 1.3 }} noWrap>
-                  {th.fullName}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ fontVariantNumeric: "tabular-nums" }}
+        // A card for each physiotherapist: photo, today's hours, and where they are now.
+        <Box
+          component="ul"
+          sx={{
+            listStyle: "none",
+            m: 0,
+            p: 0,
+            display: "grid",
+            gap: 1.5,
+            gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))",
+          }}
+        >
+          {rows.map(({ th, hours, status }) => {
+            const busy = status.kind === "inSession";
+            const chip = busy
+              ? "warning.main"
+              : status.kind === "free"
+                ? "primary.main"
+                : "text.disabled";
+            return (
+              <Box
+                key={th.id}
+                component="li"
+                sx={{
+                  borderRadius: "14px",
+                  border: 1,
+                  borderColor: "divider",
+                  p: 1.5,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 1,
+                  opacity: status.kind === "off" ? 0.65 : 1,
+                }}
+              >
+                <TherapistAvatar
+                  therapist={th}
+                  size={64}
+                  // Portraits: keep the face in the frame however wide the card is.
+                  sx={{
+                    borderRadius: "12px",
+                    width: "100%",
+                    height: { xs: 150, sm: 110 },
+                    fontSize: 28,
+                    "& img": { objectPosition: "50% 22%" },
+                  }}
+                />
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }} noWrap>
+                    {th.fullName}
+                  </Typography>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ fontVariantNumeric: "tabular-nums" }}
+                  >
+                    {hours ? (
+                      <bdi dir="ltr">
+                        {hours.start} – {hours.end}
+                      </bdi>
+                    ) : (
+                      t("dashboard.team.noHours")
+                    )}
+                  </Typography>
+                </Box>
+                {/* Where they are now, as a small coloured pill. */}
+                <Stack
+                  direction="row"
+                  sx={{
+                    alignSelf: "flex-start",
+                    alignItems: "center",
+                    gap: 0.75,
+                    px: 1,
+                    py: 0.25,
+                    borderRadius: 999,
+                    border: 1,
+                    borderColor: chip,
+                  }}
                 >
-                  {hours ? (
-                    <bdi dir="ltr">
-                      {hours.start} - {hours.end}
-                    </bdi>
-                  ) : (
-                    t("dashboard.team.noHours")
-                  )}
-                </Typography>
-                <Stack direction="row" sx={{ alignItems: "center", gap: 0.75, mt: 0.25 }}>
-                  <Box
-                    sx={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: "50%",
-                      flexShrink: 0,
-                      bgcolor: DOT[status.kind],
-                    }}
-                  />
-                  <Typography variant="body2" sx={{ color: "text.primary" }} noWrap>
+                  <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: chip }} />
+                  <Typography variant="caption" sx={{ fontWeight: 600 }} noWrap>
                     {label(status)}
                   </Typography>
                 </Stack>
               </Box>
-            </Stack>
-          ))}
+            );
+          })}
         </Box>
       )}
     </Paper>
