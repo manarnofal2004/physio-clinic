@@ -659,6 +659,7 @@ export const en = {
     },
     trendUp: "▲ {{percent}}% in {{month}}",
     trendDown: "▼ {{percent}}% in {{month}}",
+    trendSame: "= the same in {{month}}",
     week: {
       title: "Bookings this week",
       subtitle: "Waiting and confirmed, Sunday to Thursday; today is the darker bar.",

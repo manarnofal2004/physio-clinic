@@ -650,6 +650,7 @@ export const ar: Translation = {
     },
     trendUp: "▲ {{percent}}% في {{month}}",
     trendDown: "▼ {{percent}}% في {{month}}",
+    trendSame: "= نفس العدد في {{month}}",
     week: {
       title: "حجوزات هذا الأسبوع",
       subtitle: "بالانتظار والمؤكدة، من الأحد إلى الخميس؛ اليوم هو العمود الأغمق.",

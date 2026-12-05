@@ -131,20 +131,27 @@ export const StatCards = ({
         footer={
           <>
             {t("dashboard.reportsThisMonth", { count: thisMonth })}
-            {change !== null && change !== 0 && last && (
+            {change !== null && last && (
               <Box
                 component="span"
                 sx={{
                   display: "block",
                   mt: 0.25,
                   fontWeight: 600,
-                  color: change >= 0 ? "primary.main" : "error.main",
+                  color: change > 0 ? "primary.main" : change < 0 ? "error.main" : "text.secondary",
                 }}
               >
-                {t(change >= 0 ? "dashboard.trendUp" : "dashboard.trendDown", {
-                  percent: Math.abs(change),
-                  month: monthLabel(last.month, i18n.language),
-                })}
+                {t(
+                  change > 0
+                    ? "dashboard.trendUp"
+                    : change < 0
+                      ? "dashboard.trendDown"
+                      : "dashboard.trendSame",
+                  {
+                    percent: Math.abs(change),
+                    month: monthLabel(last.month, i18n.language),
+                  },
+                )}
               </Box>
             )}
           </>
