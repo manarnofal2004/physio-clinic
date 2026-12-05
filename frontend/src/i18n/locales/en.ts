@@ -652,6 +652,11 @@ export const en = {
     pendingHint: "The clinic reviews them in Reservations.",
     onDuty: "On duty now",
     onDutyOf: "Out of {{count}} active",
+    queue: {
+      title: "New requests ({{count}})",
+      viewAll: "View all",
+      error: "We couldn't load the requests.",
+    },
     team: {
       title: "Physiotherapists today",
       inSession: "In a session until {{time}}",

@@ -17,6 +17,7 @@ import { clinicHour, clinicToday } from "./format";
 import { Panel } from "./Panel";
 import { ProgressDonut } from "./ProgressDonut";
 import { RecentPatients } from "./RecentPatients";
+import { RequestsQueue } from "./RequestsQueue";
 import { RangeToggle, ReportsTrend, type Range } from "./ReportsTrend";
 import { ScheduleRail } from "./ScheduleRail";
 import { StatCards } from "./StatCards";
@@ -149,6 +150,10 @@ export const DashboardPage = () => {
           // On wide screens the calendar stays in view while the page scrolls.
           <Stack spacing={2.5} sx={{ position: { lg: "sticky" }, top: { lg: 16 } }}>
             <TherapistsToday therapists={therapists.data ?? []} />
+            <RequestsQueue
+              canManage={can("reservations.manage")}
+              reservationsPath={`${base}/reservations`}
+            />
             <ScheduleRail therapists={therapists.data ?? []} />
           </Stack>
         )}

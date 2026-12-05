@@ -58,3 +58,18 @@ export const useMonthSessions = (month: string, enabled: boolean) =>
     enabled,
     refetchInterval: REFRESH_MS,
   });
+
+// The newest booking requests still waiting for the clinic, newest first, from today
+// on, for the list beside the calendar. Asks again every minute like the rest.
+export const useNewRequests = (from: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ["reservations", "queue", from],
+    queryFn: async () =>
+      (
+        await apiClient.get<ApiPaginated<Reservation>>("/reservations", {
+          params: { status: "pending", from, sort: "-createdAt", limit: 4, page: 1 },
+        })
+      ).data,
+    enabled,
+    refetchInterval: REFRESH_MS,
+  });

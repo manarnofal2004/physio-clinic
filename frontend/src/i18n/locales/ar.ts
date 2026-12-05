@@ -643,6 +643,11 @@ export const ar: Translation = {
     pendingHint: "تراجعها العيادة في صفحة الحجوزات.",
     onDuty: "في الدوام الآن",
     onDutyOf: "من أصل {{count}}",
+    queue: {
+      title: "طلبات جديدة ({{count}})",
+      viewAll: "عرض الكل",
+      error: "تعذّر تحميل الطلبات.",
+    },
     team: {
       title: "الأخصائيون اليوم",
       inSession: "في جلسة حتى {{time}}",
