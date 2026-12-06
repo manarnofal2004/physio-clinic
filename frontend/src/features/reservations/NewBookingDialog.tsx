@@ -13,6 +13,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { Reservation } from "@shared/api-types";
 import { ErrorState } from "@/components";
+import { isValidPhone } from "@/features/booking/bookingSchema";
 import { useAvailability, useDateOptions } from "@/features/booking/hooks";
 import { clinicDayLabel } from "@/lib/dates";
 import { ApiError } from "@/lib/api/apiError";
@@ -47,15 +48,18 @@ export const NewBookingDialog = ({
   const failedLists = [dateOptions, availability, free].filter((list) => list.isError);
 
   const ageNumber = Number(age);
+  // The same rules as the server (and the website booking form).
+  const name = fullName.trim();
   const errors = {
-    fullName: fullName.trim().length < 2 ? t("booking.errors.fullName") : "",
-    phone: !/^[0-9+\-\s()]{6,30}$/.test(phone.trim()) ? t("booking.errors.phone") : "",
+    fullName: name.length < 2 || name.length > 120 ? t("booking.errors.fullName") : "",
+    phone: !isValidPhone(phone.trim()) ? t("booking.errors.phone") : "",
     age:
       age === "" || !Number.isInteger(ageNumber) || ageNumber < 0 || ageNumber > 120
         ? t("booking.errors.age")
         : "",
     day: !day ? t("booking.errors.date") : "",
     time: !scheduledAt ? t("reservationsAdmin.errors.time") : "",
+    notes: notes.trim().length > 2000 ? t("booking.errors.notes") : "",
     therapist: !free.data?.some((th) => th.id === therapistId)
       ? t("reservationsAdmin.errors.therapist")
       : "",
@@ -196,6 +200,8 @@ export const NewBookingDialog = ({
             label={t("booking.notes")}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
+            error={Boolean(show("notes"))}
+            helperText={show("notes")}
             multiline
             minRows={2}
             maxRows={4}
