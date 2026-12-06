@@ -48,6 +48,28 @@ export const usePatient = (id: string) =>
     queryFn: async () => (await apiClient.get<ApiSuccess<Patient>>(`/patients/${id}`)).data.data,
   });
 
+// The phone as dialled inside the country: spaces and dashes removed, and a leading
+// +970, +972, 00970 or 00972 written as 0. "+970 59-912-3456" and "059 912 3456"
+// both become "0599123456".
+const localPhone = (phone: string) => phone.replace(/[\s-]/g, "").replace(/^(\+|00)97[02]0?/, "0");
+
+// Patients with this phone. Their phones are saved as typed ("059-912 3456"), and the
+// server's search only finds the text as it is, so this asks for the last four digits
+// and keeps only the exact matches.
+export const usePatientsByPhone = (phone: string, enabled: boolean) => {
+  const wanted = localPhone(phone);
+  return useQuery({
+    queryKey: [...PATIENTS_KEY, "byPhone", wanted],
+    queryFn: async () => {
+      const { data } = await apiClient.get<ApiPaginated<Patient>>("/patients", {
+        params: { search: wanted.slice(-4), limit: 100 },
+      });
+      return data.data.filter((patient) => localPhone(patient.phone) === wanted);
+    },
+    enabled,
+  });
+};
+
 // Create, edit, change status or hide. Afterwards the patients load again, and so do
 // the reports and the dashboard, because a hidden patient disappears from both.
 export const usePatientMutations = () => {
