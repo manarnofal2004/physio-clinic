@@ -38,13 +38,14 @@ export const DayPicker = ({ days, value, onChange }: DayPickerProps) => {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
       <IconButton
+        color="warning"
         size="small"
         sx={{ "@media (pointer: coarse)": { minHeight: 40 } }}
         aria-label={t("booking.earlierDays")}
         disabled={page === 0}
         onClick={() => setPage((p) => p - 1)}
       >
-        <Prev size={18} />
+        <Prev size={18} color="currentColor" />
       </IconButton>
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, flex: 1 }}>
         {shown.map((day) => (
@@ -54,13 +55,14 @@ export const DayPicker = ({ days, value, onChange }: DayPickerProps) => {
         ))}
       </Box>
       <IconButton
+        color="warning"
         size="small"
         sx={{ "@media (pointer: coarse)": { minHeight: 40 } }}
         aria-label={t("booking.laterDays")}
         disabled={page >= pages - 1}
         onClick={() => setPage((p) => p + 1)}
       >
-        <Next size={18} />
+        <Next size={18} color="currentColor" />
       </IconButton>
     </Box>
   );
