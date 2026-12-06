@@ -339,6 +339,19 @@ export interface ReservationUpdate {
   adminNotes?: string; // max 2000
 }
 
+// POST /reservations/staff, needs "reservations.manage". Staff booking for someone
+// (a phone call): saved as accepted at once with the physiotherapist; the visitor
+// limits don't apply, the booking rules do.
+export interface StaffReservationInput {
+  fullName: string; // 2-120
+  phone: string; // 6-30
+  age: number; // 0-120
+  scheduledAt: string; // a bookable start time
+  therapistId: string; // free at that time
+  notes?: string; // max 2000
+  adminNotes?: string; // max 2000
+}
+
 // POST /reservations/:id/take, needs "reservations.take".
 // Accepts a pending reservation for the logged-in therapist.
 export interface TakeReservationRequest {

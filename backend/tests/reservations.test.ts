@@ -364,3 +364,65 @@ describe("taking and assigning", () => {
     expect(excluding.body.data).toHaveLength(2);
   });
 });
+
+describe("POST /api/reservations/staff", () => {
+  it("books accepted with the physiotherapist, past the visitor limits", async () => {
+    const admin = await createUser();
+    const dr = await therapist("Dr. Front Desk");
+    const day = futureWorkday();
+    // Two pending requests already use up this phone number's visitor limit.
+    await Reservation.create([
+      { ...booking(at(day, "08:00"), "0591112223"), status: "pending" },
+      { ...booking(at(day, "12:00"), "0591112223"), status: "pending" },
+    ]);
+
+    const res = await api
+      .post("/api/reservations/staff")
+      .set(bearer(admin.token))
+      .send({ ...booking(at(day, "10:00"), "0591112223"), therapistId: dr.id });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data).toMatchObject({ status: "accepted", therapistId: dr.id, userId: null });
+    expect(res.body.data.reviewedAt).not.toBeNull();
+  });
+
+  it("refuses a physiotherapist who isn't free then, and a time that can't be booked", async () => {
+    const admin = await createUser();
+    const dr = await therapist("Dr. Busy");
+    const day = futureWorkday();
+    await accepted(dr._id, at(day, "10:00"));
+
+    const busy = await api
+      .post("/api/reservations/staff")
+      .set(bearer(admin.token))
+      .send({ ...booking(at(day, "10:30")), therapistId: dr.id });
+    expect(busy.status).toBe(409);
+    expect(busy.body.error.code).toBe("SLOT_UNAVAILABLE");
+
+    const friday = await api
+      .post("/api/reservations/staff")
+      .set(bearer(admin.token))
+      .send({ ...booking(at(futureFriday(), "10:00")), therapistId: dr.id });
+    expect(friday.status).toBe(409);
+  });
+
+  it("is only for staff who may manage reservations", async () => {
+    const dr = await therapist("Dr. Who");
+    const day = futureWorkday();
+    const viewer = await createUser({
+      role: "therapist",
+      privileges: ["reservations.view"] as Privilege[],
+    });
+    const res = await api
+      .post("/api/reservations/staff")
+      .set(bearer(viewer.token))
+      .send({ ...booking(at(day, "09:00")), therapistId: dr.id });
+    expect(res.status).toBe(403);
+
+    const missing = await api
+      .post("/api/reservations/staff")
+      .set(bearer((await createUser()).token))
+      .send(booking(at(day, "09:00")));
+    expect(missing.status).toBe(400);
+  });
+});

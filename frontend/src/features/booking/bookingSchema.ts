@@ -1,6 +1,10 @@
 import type { TFunction } from "i18next";
 import { z } from "zod";
 
+// The server ignores spaces and dashes, then allows 6-20 digits with an optional "+".
+// Also used by the staff New booking dialog.
+export const isValidPhone = (value: string) => /^\+?\d{6,20}$/.test(value.replace(/[\s-]/g, ""));
+
 // Same rules as the server. Takes t so the messages come out in the current language.
 // Every value stays a string, as typed in the form; BookingForm converts age when sending.
 export const createBookingSchema = (t: TFunction) =>
@@ -10,14 +14,7 @@ export const createBookingSchema = (t: TFunction) =>
       .trim()
       .min(2, t("booking.errors.fullName"))
       .max(120, t("booking.errors.fullName")),
-    // The server ignores spaces and dashes, then allows 6-20 digits with an optional "+".
-    phone: z
-      .string()
-      .trim()
-      .refine(
-        (value) => /^\+?\d{6,20}$/.test(value.replace(/[\s-]/g, "")),
-        t("booking.errors.phone"),
-      ),
+    phone: z.string().trim().refine(isValidPhone, t("booking.errors.phone")),
     age: z
       .string()
       .trim()

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Box, Button, Stack } from "@mui/material";
-import { ExternalLink, PenLine, UserPlus } from "lucide-react";
+import { CalendarPlus, ExternalLink, PenLine, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import type { Privilege } from "@shared/api-types";
@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { useNotify } from "@/components/notifications/useNotify";
 import { useAuth } from "@/features/auth/useAuth";
 import { ReportDialog } from "@/features/reports/ReportDialog";
+import { NewBookingDialog } from "@/features/reservations/NewBookingDialog";
 import { useTherapists } from "@/features/therapists/api";
 import { useDashboardStats } from "./api";
 import { ConditionsChart } from "./ConditionsChart";
@@ -39,6 +40,8 @@ export const DashboardPage = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [writing, setWriting] = useState(false);
+  // Booking a session for someone on the phone.
+  const [booking, setBooking] = useState(false);
   const [months, setMonths] = useState<Range>(12);
 
   const base = pathname.startsWith("/therapist") ? "/therapist" : "/admin";
@@ -59,6 +62,15 @@ export const DashboardPage = () => {
           onClick={() => setWriting(true)}
         >
           {t("dashboard.writeReport")}
+        </Button>
+      )}
+      {can("reservations.manage") && (
+        <Button
+          variant="outlined"
+          startIcon={<CalendarPlus size={18} />}
+          onClick={() => setBooking(true)}
+        >
+          {t("reservationsAdmin.newBooking.button")}
         </Button>
       )}
       {can("patients.edit") && (
@@ -180,6 +192,15 @@ export const DashboardPage = () => {
       />
       {body}
 
+      {booking && (
+        <NewBookingDialog
+          onClose={() => setBooking(false)}
+          onSaved={() => {
+            setBooking(false);
+            notify.success(t("reservationsAdmin.newBooking.saved"));
+          }}
+        />
+      )}
       {writing && (
         <ReportDialog
           report={null}

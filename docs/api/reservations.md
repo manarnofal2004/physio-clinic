@@ -145,6 +145,7 @@ Shows the sessions running right now, for example "2 sessions running, ending at
 | GET    | `/reservations/reschedules` | `reservations.view`                 | `?date=YYYY-MM-DD`          | `RescheduleNews[]`      |
 | GET    | `/reservations/:id`         | Owner, or staff (see below)         |                             | `Reservation`           |
 | POST   | `/reservations`             | Patient                             | `ReservationInput`          | `Reservation` (201)     |
+| POST   | `/reservations/staff`       | `reservations.manage`               | `StaffReservationInput`     | `Reservation` (201)     |
 | POST   | `/reservations/:id/take`    | `reservations.take`                 | `{ "adminNotes"? }`         | `Reservation`           |
 | PUT    | `/reservations/:id`         | `reservations.manage`               | `ReservationUpdate`         | `Reservation`           |
 
@@ -152,6 +153,18 @@ Shows the sessions running right now, for example "2 sessions running, ending at
 - What staff see: `reservations.view` or `reservations.manage` → every reservation; only `reservations.take` → pending requests and their own sessions. Anything else returns `FORBIDDEN`.
 - Logged-in patients book with `POST /reservations` (same body as the public form). `POST /public/reservations` with a patient token also works and links the request to them.
 - Filters: `status`, `therapistId`, `from`, `to` (clinic days, both included); `mine=true` for the logged-in therapist's own sessions. Sort by `scheduledAt`, `createdAt` or `status`.
+
+### Staff: book for someone (a phone call)
+
+```
+POST /api/reservations/staff
+{ "fullName": "Hala Yousef", "phone": "0599622014", "age": 45,
+  "scheduledAt": "2026-12-07T08:45:00.000Z", "therapistId": "6730b1...", "notes": "Back pain" }
+```
+
+- Saved as `accepted` at once with that therapist, `reviewedAt` set, `userId` null.
+- The visitor limits don't apply: no limit of requests per hour, and no limit of pending requests per phone number.
+- The booking rules do: a real start time in the booking window (`SLOT_UNAVAILABLE` otherwise), and the therapist working and free then (`SLOT_UNAVAILABLE`); an unknown therapist is `NOT_FOUND`.
 
 ### Therapist: take a reservation
 

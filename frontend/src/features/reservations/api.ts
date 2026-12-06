@@ -6,6 +6,7 @@ import type {
   Reservation,
   ReservationStatus,
   ReservationUpdate,
+  StaffReservationInput,
   Therapist,
 } from "@shared/api-types";
 import { allPages } from "@/features/dashboard/api";
@@ -62,14 +63,18 @@ export const useRescheduleNews = (date: string) =>
 
 // Active physiotherapists who are free for a whole session at that moment. The
 // reservation itself is left out, so its own physiotherapist still counts as free.
-export const useFreeTherapists = (scheduledAt: string, reservationId: string, enabled: boolean) =>
+export const useFreeTherapists = (
+  scheduledAt: string,
+  reservationId: string | undefined,
+  enabled: boolean,
+) =>
   useQuery({
     enabled,
     queryKey: ["therapists", "free", scheduledAt, reservationId],
     queryFn: async () =>
       (
         await apiClient.get<ApiSuccess<Therapist[]>>("/therapists/free", {
-          params: { scheduledAt, excludeReservationId: reservationId },
+          params: { scheduledAt, ...(reservationId && { excludeReservationId: reservationId }) },
         })
       ).data.data,
   });
@@ -90,6 +95,13 @@ export const useReservationMutations = () => {
       mutationFn: async ({ id, input }: { id: string; input: ReservationUpdate }) =>
         (await apiClient.put<ApiSuccess<Reservation>>(`/reservations/${id}`, input)).data.data,
       onSettled,
+    }),
+    // Staff book a session for someone: accepted at once with the physiotherapist.
+    create: useMutation({
+      mutationFn: async (input: StaffReservationInput) =>
+        (await apiClient.post<ApiSuccess<Reservation>>("/reservations/staff", input)).data.data,
+      // Refresh the lists in the background, so the dialog closes as soon as it's saved.
+      onSettled: () => void onSettled(),
     }),
     // A physiotherapist takes a pending request: it becomes their accepted session.
     take: useMutation({
