@@ -132,38 +132,62 @@ export const TherapistsToday = ({ therapists }: { therapists: Therapist[] }) => 
                 alignItems: "center",
                 py: 1.25,
                 "& + &": { borderTop: 1, borderColor: "divider" },
-                opacity: status.kind === "off" ? 0.6 : 1,
+                opacity: status.kind === "off" ? 0.85 : 1,
               }}
             >
-              <TherapistAvatar therapist={th} size={44} />
+              {/* A larger portrait in a soft square, like a staff card at the front desk. */}
+              <TherapistAvatar
+                therapist={th}
+                size={56}
+                sx={{ borderRadius: "14px", "& img": { objectPosition: "50% 20%" } }}
+              />
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography sx={{ fontWeight: 600, lineHeight: 1.3 }} noWrap>
                   {th.fullName}
                 </Typography>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ fontVariantNumeric: "tabular-nums" }}
-                >
-                  {hours ? (
+                {/* Today's hours on their own line; on a day off the pill below says it. */}
+                {hours && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    component="p"
+                    sx={{ fontVariantNumeric: "tabular-nums" }}
+                  >
                     <bdi dir="ltr">
-                      {hours.start} - {hours.end}
+                      {hours.start} – {hours.end}
                     </bdi>
-                  ) : (
-                    t("dashboard.team.noHours")
-                  )}
-                </Typography>
-                <Stack direction="row" sx={{ alignItems: "center", gap: 0.75, mt: 0.25 }}>
+                  </Typography>
+                )}
+                {/* Where they are now, as a small pill in the status colour. */}
+                <Stack
+                  direction="row"
+                  sx={{
+                    width: "fit-content",
+                    maxWidth: "100%",
+                    alignItems: "center",
+                    gap: 0.75,
+                    mt: 0.5,
+                    px: 1,
+                    py: 0.2,
+                    borderRadius: 999,
+                    border: 1,
+                    borderColor: DOT[status.kind],
+                  }}
+                >
                   <Box
                     sx={{
-                      width: 8,
-                      height: 8,
+                      width: 7,
+                      height: 7,
                       borderRadius: "50%",
                       flexShrink: 0,
                       bgcolor: DOT[status.kind],
                     }}
                   />
-                  <Typography variant="body2" sx={{ color: "text.primary" }} noWrap>
+                  <Typography
+                    variant="caption"
+                    sx={{ color: "text.primary", fontWeight: 600 }}
+                    noWrap
+                  >
                     {label(status)}
                   </Typography>
                 </Stack>
