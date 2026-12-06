@@ -3,7 +3,6 @@ import {
   Box,
   Button,
   MenuItem,
-  Stack,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -204,7 +203,16 @@ export const ReservationsPage = () => {
         />
       ) : (
         <>
-          <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ mb: 2 }}>
+          {/* One column on phones, two from 600px (tablets), one row from 900px. */}
+          <Box
+            sx={{
+              display: { xs: "grid", md: "flex" },
+              gridTemplateColumns: { sm: "1fr 1fr" },
+              gap: 1.5,
+              mb: 2,
+              "& > .MuiButton-root": { justifySelf: "start" },
+            }}
+          >
             <TextField
               select
               size="small"
@@ -255,7 +263,7 @@ export const ReservationsPage = () => {
               helperText={rangeWrong ? t("reservationsAdmin.rangeError") : undefined}
             />
             {filtered && <ClearFiltersButton onClick={clearFilters} />}
-          </Stack>
+          </Box>
           {reservations.isError ? (
             <ErrorState
               title={t("reservationsAdmin.errors.load")}
