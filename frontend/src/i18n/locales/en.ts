@@ -639,7 +639,7 @@ export const en = {
     },
     writeReport: "Write a report",
     addPatient: "Add a patient",
-    newBooking: "New booking",
+    visitSite: "Visit the website",
     error: "We couldn't load the dashboard.",
     retry: "Try again",
     patients: "Patients",

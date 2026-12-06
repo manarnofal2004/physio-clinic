@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Box, Button, Stack } from "@mui/material";
-import { CalendarPlus, PenLine, UserPlus } from "lucide-react";
+import { ExternalLink, PenLine, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import type { Privilege } from "@shared/api-types";
@@ -71,16 +71,14 @@ export const DashboardPage = () => {
           {t("dashboard.addPatient")}
         </Button>
       )}
-      {/* A booking taken on the phone goes through the website's own form, in a new
-          tab, so the dashboard stays open. */}
       <Button
-        startIcon={<CalendarPlus size={18} />}
+        startIcon={<ExternalLink size={18} />}
         component="a"
-        href="/#booking"
+        href="/"
         target="_blank"
         rel="noopener"
       >
-        {t("dashboard.newBooking")}
+        {t("dashboard.visitSite")}
       </Button>
     </Stack>
   );

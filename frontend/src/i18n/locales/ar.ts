@@ -630,7 +630,7 @@ export const ar: Translation = {
     },
     writeReport: "كتابة تقرير",
     addPatient: "إضافة مريض",
-    newBooking: "حجز جديد",
+    visitSite: "زيارة الموقع",
     error: "تعذّر تحميل لوحة التحكم.",
     retry: "إعادة المحاولة",
     patients: "المرضى",
