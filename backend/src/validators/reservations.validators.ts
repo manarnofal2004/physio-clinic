@@ -32,6 +32,15 @@ export const reservationBody = z.object({
 
 export type ReservationBody = z.infer<typeof reservationBody>;
 
+// Staff booking a session for someone on the phone: the same details plus the
+// physiotherapist, and saved as accepted straight away.
+export const staffReservationBody = reservationBody.extend({
+  therapistId: objectId,
+  adminNotes: optionalText(2000).optional(),
+});
+
+export type StaffReservationBody = z.infer<typeof staffReservationBody>;
+
 export const updateReservationBody = z
   .object({
     scheduledAt: moment.optional(),

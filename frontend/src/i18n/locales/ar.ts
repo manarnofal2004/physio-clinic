@@ -159,6 +159,13 @@ export const ar: Translation = {
     none: "لا حجوزات من اليوم فصاعداً",
     noneHint: "طلبات الحجز من الموقع تظهر هنا.",
     retry: "حاول مرة أخرى",
+    newBooking: {
+      button: "حجز جديد",
+      title: "حجز جديد",
+      save: "احجز",
+      saved: "تم حجز الجلسة",
+      listsFailed: "تعذّر تحميل الأيام أو الأوقات أو الأخصائيين.",
+    },
     calendar: {
       viewLabel: "طريقة العرض",
       list: "قائمة",

@@ -1,10 +1,14 @@
 import { MAX_PENDING_PER_PHONE } from "../constants.js";
 import { Reservation, type ReservationDocument } from "../models/reservation.model.js";
+import { Therapist } from "../models/therapist.model.js";
 import type { UserDocument } from "../models/user.model.js";
 import { AppError } from "../utils/app-error.js";
-import type { ReservationBody } from "../validators/reservations.validators.js";
+import type {
+  ReservationBody,
+  StaffReservationBody,
+} from "../validators/reservations.validators.js";
 import { hasPrivileges } from "./access.service.js";
-import { assertBookableTime, freeTherapists } from "./schedule.service.js";
+import { assertBookableTime, freeTherapists, isTherapistFree } from "./schedule.service.js";
 
 const isStaff = (user: UserDocument | undefined) =>
   user !== undefined && (user.role === "admin" || user.role === "therapist");
@@ -52,6 +56,24 @@ export async function findReservationFor(user: UserDocument, id: string) {
   });
   if (!visible) throw new AppError(403, "FORBIDDEN", "You are not allowed to see this reservation");
   return reservation;
+}
+
+// Staff with reservations.manage booking for someone (a phone call at the front desk):
+// accepted at once with the chosen physiotherapist. The visitor limits (pending per
+// phone, requests per hour) don't apply; the booking rules do: a real start time in the
+// booking window, and the physiotherapist working and free then.
+export async function createStaffReservation(
+  body: StaffReservationBody,
+  now = new Date(),
+): Promise<ReservationDocument> {
+  assertBookableTime(body.scheduledAt, now);
+  if (!(await Therapist.exists({ _id: body.therapistId }))) {
+    throw new AppError(404, "NOT_FOUND", "Therapist not found");
+  }
+  if (!(await isTherapistFree(body.therapistId, body.scheduledAt))) {
+    throw new AppError(409, "SLOT_UNAVAILABLE", "This therapist is not free at this time");
+  }
+  return Reservation.create({ ...body, status: "accepted", reviewedAt: now, userId: null });
 }
 
 // Used by the public form and by logged-in patients. Always creates a pending request.

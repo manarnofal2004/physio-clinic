@@ -158,6 +158,13 @@ export const en = {
     none: "No reservations from today on",
     noneHint: "Booking requests from the website appear here.",
     retry: "Try again",
+    newBooking: {
+      button: "New booking",
+      title: "New booking",
+      save: "Book",
+      saved: "Session booked",
+      listsFailed: "We couldn't load the days, times or physiotherapists.",
+    },
     calendar: {
       viewLabel: "Show as",
       list: "List",

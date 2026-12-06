@@ -9,7 +9,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import { CalendarDays, List } from "lucide-react";
+import { CalendarDays, CalendarPlus, List } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { RESERVATION_STATUSES, type Reservation, type ReservationStatus } from "@shared/api-types";
 import { DataTable, type DataTableColumn } from "@/components/data-table/DataTable";
@@ -27,6 +27,7 @@ import { ApiError } from "@/lib/api/apiError";
 import { useReservationMutations, useReservations, type ReservationsFilter } from "./api";
 import { CalendarView } from "./CalendarView";
 import { ManageReservationDialog } from "./ManageReservationDialog";
+import { NewBookingDialog } from "./NewBookingDialog";
 import { RescheduleNews } from "./RescheduleNews";
 import { ReservationStatusChip } from "./ReservationStatusChip";
 
@@ -50,6 +51,8 @@ export const ReservationsPage = () => {
   // Only staff who may accept, decline and reschedule can open a reservation.
   const canManage = Boolean(user?.privileges.includes("reservations.manage"));
   const [managing, setManaging] = useState<Reservation | null>(null);
+  // Booking for someone on the phone, from the button in the header.
+  const [booking, setBooking] = useState(false);
   // The list, or one day as a calendar with a column per physiotherapist.
   const [view, setView] = useState<"list" | "calendar">("list");
   // A physiotherapist with the privilege takes pending requests for themselves. The
@@ -171,7 +174,21 @@ export const ReservationsPage = () => {
 
   return (
     <Box sx={{ maxWidth: 1100 }}>
-      <PageHeader title={t("reservationsAdmin.title")} subtitle={t("reservationsAdmin.subtitle")} />
+      <PageHeader
+        title={t("reservationsAdmin.title")}
+        subtitle={t("reservationsAdmin.subtitle")}
+        actions={
+          canManage && (
+            <Button
+              variant="contained"
+              startIcon={<CalendarPlus size={18} />}
+              onClick={() => setBooking(true)}
+            >
+              {t("reservationsAdmin.newBooking.button")}
+            </Button>
+          )
+        }
+      />
 
       <ToggleButtonGroup
         exclusive
@@ -291,6 +308,15 @@ export const ReservationsPage = () => {
             />
           )}
         </>
+      )}
+      {booking && (
+        <NewBookingDialog
+          onClose={() => setBooking(false)}
+          onSaved={() => {
+            setBooking(false);
+            notify.success(t("reservationsAdmin.newBooking.saved"));
+          }}
+        />
       )}
       {managing && (
         <ManageReservationDialog

@@ -5,6 +5,7 @@ import { Reservation } from "../models/reservation.model.js";
 import { Therapist } from "../models/therapist.model.js";
 import {
   createReservation,
+  createStaffReservation,
   findReservationFor,
   reservationAccessFilter,
   toReservationDto,
@@ -17,6 +18,7 @@ import { dayRangeFilter } from "../utils/time.js";
 import type {
   ListReservationsQuery,
   ReservationBody,
+  StaffReservationBody,
   UpdateReservationBody,
 } from "../validators/reservations.validators.js";
 
@@ -76,6 +78,13 @@ export const getReservation: RequestHandler = async (req, res) => {
 export const postReservation: RequestHandler = async (req, res) => {
   const user = currentUser(req);
   const reservation = await createReservation(req.body as ReservationBody, user);
+  sendSuccess(res, toReservationDto(reservation, user), { status: 201 });
+};
+
+// Staff with reservations.manage book a session for someone, accepted at once.
+export const postStaffReservation: RequestHandler = async (req, res) => {
+  const user = currentUser(req);
+  const reservation = await createStaffReservation(req.body as StaffReservationBody);
   sendSuccess(res, toReservationDto(reservation, user), { status: 201 });
 };
 

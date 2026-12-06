@@ -4,6 +4,7 @@ import {
   listReservations,
   listReschedules,
   postReservation,
+  postStaffReservation,
   takeReservation,
   updateReservation,
 } from "../controllers/reservations.controller.js";
@@ -15,6 +16,7 @@ import {
   dayQuery,
   listReservationsQuery,
   reservationBody,
+  staffReservationBody,
   takeReservationBody,
   updateReservationBody,
 } from "../validators/reservations.validators.js";
@@ -38,6 +40,13 @@ reservationsRouter.post(
   bookingLimiter,
   validate({ body: reservationBody }),
   postReservation,
+);
+// Staff booking for someone on the phone: no visitor limits, accepted at once.
+reservationsRouter.post(
+  "/staff",
+  requirePrivilege("reservations.manage"),
+  validate({ body: staffReservationBody }),
+  postStaffReservation,
 );
 reservationsRouter.post(
   "/:id/take",
