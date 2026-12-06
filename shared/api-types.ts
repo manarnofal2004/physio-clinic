@@ -191,7 +191,7 @@ export interface Patient {
 
 export interface PatientInput {
   fullName: string; // 2-120
-  phone: string; // 6-30
+  phone: string; // max 30; 6-20 digits, spaces, dashes and a leading + allowed
   age: number; // 0-120
   gender: Gender;
   address?: string; // max 300
