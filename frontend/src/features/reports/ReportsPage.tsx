@@ -22,6 +22,9 @@ import { ReportDialog } from "./ReportDialog";
 // The medical reports list: search, filter by progress and dates, export what is shown
 // to CSV, and open a report. Users with "write reports" can add one. Used by the admin
 // and by physiotherapists (who only see their own patients' reports).
+// Date fields start at 170px and grow up to 246px, so the row wraps only when even that does not fit.
+const dateSx = { flex: { md: "1 1 170px" }, maxWidth: { md: 246 } };
+
 export const ReportsPage = () => {
   const { t, i18n } = useTranslation();
   const notify = useNotify();
@@ -149,6 +152,7 @@ export const ReportsPage = () => {
       <Box
         sx={{
           display: { xs: "grid", md: "flex" },
+          flexWrap: "wrap",
           gridTemplateColumns: { sm: "1fr 1fr" },
           gap: 1.5,
           mb: 2,
@@ -160,7 +164,8 @@ export const ReportsPage = () => {
           placeholder={t("reportsAdmin.search")}
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          sx={{ flex: 1 }}
+          // Never narrower than its placeholder; the row wraps instead.
+          sx={{ flex: 1, minWidth: { md: 180 } }}
           slotProps={{
             input: {
               startAdornment: (
@@ -194,6 +199,7 @@ export const ReportsPage = () => {
           onChange={(from) => set({ from })}
           max={filter.to || undefined}
           error={rangeWrong || undefined}
+          sx={dateSx}
         />
         <DateInput
           size="small"
@@ -204,6 +210,7 @@ export const ReportsPage = () => {
           min={filter.from || undefined}
           error={rangeWrong || undefined}
           helperText={rangeWrong ? t("reportsAdmin.rangeError") : undefined}
+          sx={dateSx}
         />
         {filtered && <ClearFiltersButton onClick={clearFilters} />}
       </Box>
