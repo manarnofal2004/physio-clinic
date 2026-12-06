@@ -63,7 +63,14 @@ describe("patients: create, read, update", () => {
       // Saved as typed, not with the spaces and dashes taken out.
       expect(res.body.data.phone).toBe(phone);
     }
-    for (const phone of ["abc-def-ghi", "------", "0599 12a 456", "05991", "059+9123456", "1".repeat(21)]) {
+    for (const phone of [
+      "abc-def-ghi",
+      "------",
+      "0599 12a 456",
+      "05991",
+      "059+9123456",
+      "1".repeat(21),
+    ]) {
       const res = await send(phone);
       expect(res.status, phone).toBe(400);
       expect(res.body.error.details[0].field).toBe("body.phone");
