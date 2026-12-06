@@ -435,7 +435,6 @@ export const en = {
     navigation: "Panel navigation",
     collapse: "Narrow the menu",
     expand: "Widen the menu",
-    home: "Home",
     dashboard: "Dashboard",
     patients: "Patients",
     reports: "Reports",
@@ -723,7 +722,7 @@ export const en = {
   },
   therapist: {
     welcome: "Welcome, {{name}}",
-    welcomeText: "This is your panel. The menu shows the pages you have access to.",
+    welcomeText: "No pages are open to you yet. Ask the admin to give you access.",
     pageNotReady: "This page is not ready yet.",
   },
   availability: {
