@@ -19,8 +19,8 @@ export const NOTIFICATION_GROUPS = {
 
 export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS | "all";
 
-// The number on the bell. Asked again every minute and whenever the admin comes back
-// to the tab, so a new booking shows up without reloading the page.
+// The number on the bell, asked every 5 seconds while the page is in view (one small
+// count), and at once when the admin comes back to the tab. A hidden tab doesn't ask.
 export const useUnreadCount = (enabled: boolean) =>
   useQuery({
     queryKey: [...NOTIFICATIONS_KEY, "unread-count"],
@@ -31,7 +31,8 @@ export const useUnreadCount = (enabled: boolean) =>
       return data.data.count;
     },
     enabled,
-    refetchInterval: 60_000,
+    refetchInterval: 5_000,
+    refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
   });
 
