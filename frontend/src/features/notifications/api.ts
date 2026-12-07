@@ -19,7 +19,7 @@ export const NOTIFICATION_GROUPS = {
 
 export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS | "all";
 
-// The number on the bell. Asked again every 20 seconds and whenever the admin comes back
+// The number on the bell. Asked again every minute and whenever the admin comes back
 // to the tab, so a new booking shows up without reloading the page.
 export const useUnreadCount = (enabled: boolean) =>
   useQuery({
@@ -31,7 +31,7 @@ export const useUnreadCount = (enabled: boolean) =>
       return data.data.count;
     },
     enabled,
-    refetchInterval: 20_000,
+    refetchInterval: 60_000,
     refetchOnWindowFocus: true,
   });
 
