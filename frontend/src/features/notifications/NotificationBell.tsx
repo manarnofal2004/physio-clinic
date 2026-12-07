@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Badge,
   Box,
@@ -15,6 +15,7 @@ import {
 import { useTheme } from "@mui/material/styles";
 import { Bell, CalendarPlus, CalendarX, ClipboardList, UserPlus } from "lucide-react";
 import type { ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import type { AppNotification, NotificationType } from "@shared/api-types";
@@ -125,6 +126,20 @@ export const NotificationBell = () => {
   const { markRead, markAllRead } = useNotificationMutations();
   const items = list.data?.pages.flatMap((page) => page.data) ?? [];
   const count = unread.data ?? 0;
+
+  // When something new arrives, the pages it belongs to load again too, so a new booking
+  // shows on the dashboard and in the reservations list without reloading the page.
+  const queryClient = useQueryClient();
+  const lastCount = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (unread.data === undefined) return;
+    if (lastCount.current !== undefined && unread.data > lastCount.current) {
+      for (const key of ["dashboard", "reservations", "patients", "reports", "notifications"]) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
+    }
+    lastCount.current = unread.data;
+  }, [unread.data, queryClient]);
 
   const openOne = (n: AppNotification) => {
     if (!n.read) markRead.mutate(n.id);

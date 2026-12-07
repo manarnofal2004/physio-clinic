@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import { CalendarDays, CalendarPlus, List } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { RESERVATION_STATUSES, type Reservation, type ReservationStatus } from "@shared/api-types";
 import { DataTable, type DataTableColumn } from "@/components/data-table/DataTable";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -23,7 +24,12 @@ import { useAuth } from "@/features/auth/useAuth";
 import { clinicDay, clinicDayLabel, clinicTime } from "@/lib/dates";
 import { useTherapistOptions } from "@/features/users/api";
 import { ApiError } from "@/lib/api/apiError";
-import { useReservationMutations, useReservations, type ReservationsFilter } from "./api";
+import {
+  useReservation,
+  useReservationMutations,
+  useReservations,
+  type ReservationsFilter,
+} from "./api";
 import { CalendarView } from "./CalendarView";
 import { ManageReservationDialog } from "./ManageReservationDialog";
 import { NewBookingDialog } from "./NewBookingDialog";
@@ -50,6 +56,19 @@ export const ReservationsPage = () => {
   // Only staff who may accept, decline and reschedule can open a reservation.
   const canManage = Boolean(user?.privileges.includes("reservations.manage"));
   const [managing, setManaging] = useState<Reservation | null>(null);
+  // A link with ?open=<id> (from a notification) opens that reservation at once.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openId = canManage ? searchParams.get("open") : null;
+  const linked = useReservation(openId);
+  const shown = managing ?? (openId ? (linked.data ?? null) : null);
+  const closeManage = () => {
+    setManaging(null);
+    if (searchParams.has("open")) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("open");
+      setSearchParams(next, { replace: true });
+    }
+  };
   // Booking for someone on the phone, from the button in the header.
   const [booking, setBooking] = useState(false);
   // The list, or one day as a calendar with a column per physiotherapist.
@@ -216,7 +235,7 @@ export const ReservationsPage = () => {
           therapistsFailed={therapists.isError && !therapists.data}
           onRetryTherapists={() => void therapists.refetch()}
           onOpen={canManage ? setManaging : undefined}
-          paused={managing !== null}
+          paused={shown !== null}
         />
       ) : (
         <>
@@ -326,12 +345,13 @@ export const ReservationsPage = () => {
           }}
         />
       )}
-      {managing && (
+      {shown && (
         <ManageReservationDialog
-          reservation={managing}
-          onClose={() => setManaging(null)}
+          key={shown.id}
+          reservation={shown}
+          onClose={closeManage}
           onSaved={() => {
-            setManaging(null);
+            closeManage();
             notify.success(t("reservationsAdmin.saved"));
           }}
         />

@@ -19,8 +19,8 @@ export const NOTIFICATION_GROUPS = {
 
 export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS | "all";
 
-// The number on the bell. Asked again every minute, so a new booking shows up while the
-// admin works on another page.
+// The number on the bell. Asked again every 20 seconds and whenever the admin comes back
+// to the tab, so a new booking shows up without reloading the page.
 export const useUnreadCount = (enabled: boolean) =>
   useQuery({
     queryKey: [...NOTIFICATIONS_KEY, "unread-count"],
@@ -31,7 +31,8 @@ export const useUnreadCount = (enabled: boolean) =>
       return data.data.count;
     },
     enabled,
-    refetchInterval: 60_000,
+    refetchInterval: 20_000,
+    refetchOnWindowFocus: true,
   });
 
 // The list in the open bell, newest first, ten at a time ("Show more" loads the next ten).
@@ -79,6 +80,7 @@ export const notificationPath = (n: AppNotification) => {
     case "patient_new":
       return `/admin/patients/${n.targetId}`;
     default:
-      return "/admin/reservations";
+      // The reservations page opens this one in its manage dialog.
+      return `/admin/reservations?open=${n.targetId}`;
   }
 };
