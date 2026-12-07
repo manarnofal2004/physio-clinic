@@ -38,3 +38,12 @@ export const calendarDayName = (date: string, language: string) =>
     month: "long",
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));
+
+// "8 minutes ago", "3 hours ago", "yesterday", in the page language.
+export const timeAgo = (iso: string, language: string) => {
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+  const rtf = new Intl.RelativeTimeFormat(dateLocale(language), { numeric: "auto" });
+  if (minutes < 60) return rtf.format(-Math.max(minutes, 0), "minute");
+  if (minutes < 60 * 24) return rtf.format(-Math.round(minutes / 60), "hour");
+  return rtf.format(-Math.round(minutes / (60 * 24)), "day");
+};

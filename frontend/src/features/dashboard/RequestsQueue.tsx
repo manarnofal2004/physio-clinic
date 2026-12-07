@@ -7,7 +7,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { useNotify } from "@/components/notifications/useNotify";
 import { ManageReservationDialog } from "@/features/reservations/ManageReservationDialog";
-import { clinicDay, clinicDayLabel, clinicTime, dateLocale } from "@/lib/dates";
+import { clinicDay, clinicDayLabel, clinicTime, timeAgo } from "@/lib/dates";
 import { useNewRequests } from "./api";
 
 const initials = (name: string) =>
@@ -18,15 +18,6 @@ const initials = (name: string) =>
     .map((p) => p[0])
     .join("")
     .toUpperCase();
-
-// "8 minutes ago", "3 hours ago", "yesterday", in the page language.
-const ago = (iso: string, language: string) => {
-  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
-  const rtf = new Intl.RelativeTimeFormat(dateLocale(language), { numeric: "auto" });
-  if (minutes < 60) return rtf.format(-Math.max(minutes, 0), "minute");
-  if (minutes < 60 * 24) return rtf.format(-Math.round(minutes / 60), "hour");
-  return rtf.format(-Math.round(minutes / (60 * 24)), "day");
-};
 
 // "New requests", in the same style as "Physiotherapists today" beside it: the newest
 // booking requests from the website, who asked, for when and how long ago. Staff who
@@ -128,7 +119,7 @@ export const RequestsQueue = ({
                         <bdi dir="ltr">{clinicTime(r.scheduledAt)}</bdi>
                       </Typography>
                       <Typography variant="caption" sx={{ color: "warning.dark" }}>
-                        {ago(r.createdAt, i18n.language)}
+                        {timeAgo(r.createdAt, i18n.language)}
                       </Typography>
                     </Box>
                   </>
