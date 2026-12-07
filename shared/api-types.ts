@@ -42,6 +42,16 @@ export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
 export const BANNER_TYPES = ["announcement", "schedule_update"] as const;
 export type BannerType = (typeof BANNER_TYPES)[number];
 
+// What happened, for the admin's notification bell. The panel groups them:
+// reservations (new, cancelled), reports and patients.
+export const NOTIFICATION_TYPES = [
+  "reservation_new",
+  "reservation_cancelled",
+  "report_new",
+  "patient_new",
+] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
 // 0 = Sunday ... 4 = Thursday. The clinic is closed Friday and Saturday.
 export const WORK_DAYS = [0, 1, 2, 3, 4] as const;
 export type WorkDay = (typeof WORK_DAYS)[number];
@@ -438,4 +448,19 @@ export interface DashboardStats {
 export interface Health {
   status: "ok";
   db: "connected" | "disconnected";
+}
+
+// ---------- Notifications (admin) ----------
+
+// One thing that happened. `name` is who it is about (the person who booked, the
+// patient); `at` is the session time for reservations. The panel writes the sentence
+// in the page language from `type`, and links to the reservation, report or patient.
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  targetId: string;
+  name: string;
+  at: string | null; // ISO
+  read: boolean;
+  createdAt: string; // ISO
 }

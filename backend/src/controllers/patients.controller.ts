@@ -3,6 +3,7 @@ import type { PatientStatus } from "../constants.js";
 import { currentUser } from "../middleware/auth.js";
 import { Patient, type PatientDocument } from "../models/patient.model.js";
 import { addPatientToScope } from "../services/access.service.js";
+import { notify } from "../services/notifications.service.js";
 import {
   buildPatientListFilter,
   findPatientInScope,
@@ -87,8 +88,10 @@ export const exportPatientsXlsx: RequestHandler = async (req, res) => {
 };
 
 export const createPatient: RequestHandler = async (req, res) => {
+  const user = currentUser(req);
   const patient = await Patient.create(req.body as PatientBody);
-  await addPatientToScope(currentUser(req), patient._id);
+  await addPatientToScope(user, patient._id);
+  await notify("patient_new", { targetId: patient._id, name: patient.fullName, actor: user });
   sendSuccess(res, toPatientDto(patient, false), { status: 201 });
 };
 

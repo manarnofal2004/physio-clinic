@@ -3,6 +3,7 @@ import { env } from "../config/env.js";
 import { currentUser } from "../middleware/auth.js";
 import { Reservation } from "../models/reservation.model.js";
 import { Therapist } from "../models/therapist.model.js";
+import { notify } from "../services/notifications.service.js";
 import {
   createReservation,
   createStaffReservation,
@@ -85,6 +86,12 @@ export const postReservation: RequestHandler = async (req, res) => {
 export const postStaffReservation: RequestHandler = async (req, res) => {
   const user = currentUser(req);
   const reservation = await createStaffReservation(req.body as StaffReservationBody);
+  await notify("reservation_new", {
+    targetId: reservation._id,
+    name: reservation.fullName,
+    at: reservation.scheduledAt,
+    actor: user,
+  });
   sendSuccess(res, toReservationDto(reservation, user), { status: 201 });
 };
 
@@ -149,6 +156,7 @@ export const updateReservation: RequestHandler = async (req, res) => {
     }
   }
 
+  const cancelled = status === "cancelled" && reservation.status !== "cancelled";
   if (status !== reservation.status) reservation.reviewedAt = now;
   if (moved) {
     reservation.previousScheduledAt = reservation.scheduledAt;
@@ -161,5 +169,13 @@ export const updateReservation: RequestHandler = async (req, res) => {
     ...(body.adminNotes !== undefined && { adminNotes: body.adminNotes }),
   });
   await reservation.save();
+  if (cancelled) {
+    await notify("reservation_cancelled", {
+      targetId: reservation._id,
+      name: reservation.fullName,
+      at: reservation.scheduledAt,
+      actor: user,
+    });
+  }
   sendSuccess(res, toReservationDto(reservation, user));
 };
