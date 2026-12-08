@@ -432,7 +432,6 @@ export const ar: Translation = {
     navigation: "قائمة اللوحة",
     collapse: "تصغير القائمة",
     expand: "توسيع القائمة",
-    home: "الرئيسية",
     dashboard: "لوحة التحكم",
     patients: "المرضى",
     reports: "التقارير",
@@ -714,7 +713,7 @@ export const ar: Translation = {
   },
   therapist: {
     welcome: "أهلاً، {{name}}",
-    welcomeText: "هذه لوحتك. تعرض القائمة الصفحات المتاحة لك.",
+    welcomeText: "لا توجد صفحات متاحة لك بعد. اطلب من المدير منحك الصلاحيات.",
     pageNotReady: "هذه الصفحة ليست جاهزة بعد.",
   },
   availability: {

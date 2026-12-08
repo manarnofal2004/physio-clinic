@@ -27,7 +27,12 @@ export const RequireAuth = ({ roles, privilege }: RequireAuthProps) => {
 
   if (roles && !roles.includes(user.role)) return <Navigate to={homePathFor(user.role)} replace />;
 
-  if (privilege && !user.privileges.includes(privilege)) return <ForbiddenPage />;
+  if (privilege && !user.privileges.includes(privilege)) {
+    // Right after login the page may be one the last user had open: go home instead of a 403.
+    const afterLogin = (location.state as { afterLogin?: boolean } | null)?.afterLogin;
+    if (afterLogin) return <Navigate to={homePathFor(user.role)} replace />;
+    return <ForbiddenPage />;
+  }
 
   return <Outlet />;
 };
