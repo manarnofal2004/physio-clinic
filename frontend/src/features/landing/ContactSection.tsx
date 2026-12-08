@@ -272,7 +272,7 @@ export const ContactSection = () => {
                 width: 18,
                 height: 18,
                 borderRadius: "50%",
-                bgcolor: "warning.main",
+                bgcolor: "accent.main",
                 border: "3px solid #fbf7ef",
                 "@keyframes pinPulse": {
                   "0%": { boxShadow: "0 0 0 0 rgba(154, 107, 31, 0.5)" },

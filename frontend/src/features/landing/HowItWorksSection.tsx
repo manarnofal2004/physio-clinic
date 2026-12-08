@@ -47,10 +47,10 @@ export const HowItWorksSection = () => {
         width: DOT,
         height: DOT,
         borderRadius: "50%",
-        bgcolor: "warning.main",
+        bgcolor: "accent.main",
         flexShrink: 0,
         boxShadow: (th) =>
-          `0 0 0 4px ${th.palette.background.default}, 0 0 0 5px ${th.palette.warning.main}`,
+          `0 0 0 4px ${th.palette.background.default}, 0 0 0 5px ${th.palette.accent.main}`,
       }}
     />
   );
@@ -76,7 +76,7 @@ export const HowItWorksSection = () => {
         >
           {step.icon}
         </Box>
-        <Typography aria-hidden sx={{ color: "warning.main", fontSize: "1.5rem", lineHeight: 1 }}>
+        <Typography aria-hidden sx={{ color: "accent.main", fontSize: "1.5rem", lineHeight: 1 }}>
           {number.format(index + 1)}
         </Typography>
       </Box>
@@ -177,7 +177,7 @@ export const HowItWorksSection = () => {
                     width: LINE,
                     mt: `${DOT / 2}px`,
                     borderTop: 1.5,
-                    borderColor: "warning.main",
+                    borderColor: "accent.main",
                     flexShrink: 0,
                   }}
                 />
@@ -204,7 +204,7 @@ export const HowItWorksSection = () => {
             bottom: 60,
             insetInlineStart: DOT / 2 - 1,
             borderInlineStart: "1.5px dashed",
-            borderColor: "warning.main",
+            borderColor: "accent.main",
           },
         }}
       >

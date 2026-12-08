@@ -195,7 +195,7 @@ export const GallerySection = () => {
                       fontFamily: HAND,
                       fontSize: "1.15rem",
                       lineHeight: 1.2,
-                      color: "warning.dark",
+                      color: "accent.dark",
                       textAlign: "center",
                     }}
                   >
@@ -220,7 +220,7 @@ export const GallerySection = () => {
                 sx={{
                   fontFamily: HAND,
                   fontSize: "1.3rem",
-                  color: "warning.dark",
+                  color: "accent.dark",
                   minWidth: 44,
                   textAlign: "center",
                   direction: "ltr",

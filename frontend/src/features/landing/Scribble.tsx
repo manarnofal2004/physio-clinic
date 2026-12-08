@@ -19,7 +19,7 @@ export const Scribble = ({ sx }: { sx?: SxProps<Theme> }) => (
       strokeWidth={2.2}
       strokeLinecap="round"
       vectorEffect="non-scaling-stroke"
-      sx={{ stroke: (th) => th.palette.warning.main }}
+      sx={{ stroke: (th) => th.palette.accent.main }}
     />
   </Box>
 );

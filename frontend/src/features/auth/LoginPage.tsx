@@ -170,7 +170,7 @@ export const LoginPage = () => {
               textAlign: "center",
               fontFamily: '"Caveat", "Aref Ruqaa", cursive',
               fontSize: "1.9rem",
-              color: "warning.main",
+              color: "accent.main",
             }}
           >
             {t("login.welcome")}

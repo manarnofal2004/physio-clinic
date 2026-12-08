@@ -35,14 +35,14 @@ const DayWithDot = (props: PickerDayProps & { marked?: Set<string> }) => {
             width: 5,
             height: 5,
             borderRadius: "50%",
-            bgcolor: "warning.main",
+            bgcolor: "accent.main",
           },
           "&.Mui-selected::after": { bgcolor: "primary.contrastText" },
         }),
         // Today has a honey ring, so it stays easy to find when another day is chosen.
         "&[aria-current=date]:not(.Mui-selected)": {
           border: 2,
-          borderColor: "warning.main",
+          borderColor: "accent.main",
         },
       }}
     />

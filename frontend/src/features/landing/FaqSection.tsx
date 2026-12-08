@@ -106,7 +106,7 @@ export const FaqSection = () => {
             width: 7,
             height: 7,
             borderRadius: "50%",
-            bgcolor: "warning.main",
+            bgcolor: "accent.main",
             "@keyframes faqDot": {
               "0%, 60%, 100%": { transform: "none", opacity: 0.5 },
               "30%": { transform: "translateY(-4px)", opacity: 1 },

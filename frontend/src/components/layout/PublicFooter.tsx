@@ -157,7 +157,7 @@ export const PublicFooter = () => {
             mt: { xs: 4, md: 5 },
             pt: 2.5,
             borderTop: 1,
-            borderColor: "warning.main",
+            borderColor: "accent.main",
             display: "flex",
             flexWrap: "wrap",
             justifyContent: "space-between",

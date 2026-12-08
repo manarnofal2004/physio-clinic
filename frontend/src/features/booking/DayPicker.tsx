@@ -38,7 +38,7 @@ export const DayPicker = ({ days, value, onChange }: DayPickerProps) => {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
       <IconButton
-        color="warning"
+        color="accent"
         size="small"
         sx={{ "@media (pointer: coarse)": { minHeight: 40 } }}
         aria-label={t("booking.earlierDays")}
@@ -55,7 +55,7 @@ export const DayPicker = ({ days, value, onChange }: DayPickerProps) => {
         ))}
       </Box>
       <IconButton
-        color="warning"
+        color="accent"
         size="small"
         sx={{ "@media (pointer: coarse)": { minHeight: 40 } }}
         aria-label={t("booking.laterDays")}

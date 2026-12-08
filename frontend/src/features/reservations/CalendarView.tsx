@@ -246,7 +246,7 @@ export const CalendarView = ({
         key: d,
         head: headCell(
           null,
-          <Box component="span" sx={{ color: d === today ? "warning.dark" : "inherit" }}>
+          <Box component="span" sx={{ color: d === today ? "accent.dark" : "inherit" }}>
             {fmt(d, { weekday: "long" })}
           </Box>,
           fmt(d, { day: "numeric", month: "short" }),
@@ -358,7 +358,7 @@ export const CalendarView = ({
                 minWidth: 0,
                 ...(mode === "week" &&
                   col.key === today && {
-                    boxShadow: `inset 0 3px 0 ${theme.palette.warning.main}`,
+                    boxShadow: `inset 0 3px 0 ${theme.palette.accent.main}`,
                   }),
               }}
             >
@@ -407,7 +407,7 @@ export const CalendarView = ({
                   borderInlineStart: `1px solid ${line}`,
                   bgcolor:
                     mode === "week" && col.key === today
-                      ? alpha(theme.palette.warning.main, 0.04)
+                      ? alpha(theme.palette.accent.main, 0.04)
                       : undefined,
                   // A line at every hour and a fainter one at the half hour.
                   backgroundImage: `linear-gradient(to bottom, ${line} 1px, transparent 1px), linear-gradient(to bottom, transparent ${ROW * 2}px, ${alpha(line, 0.5)} ${ROW * 2}px, ${alpha(line, 0.5)} ${ROW * 2 + 1}px, transparent ${ROW * 2 + 1}px)`,
@@ -510,7 +510,7 @@ export const CalendarView = ({
                       insetInline: 0,
                       top: px(nowMinutes),
                       borderTop: "2px solid",
-                      borderColor: "warning.main",
+                      borderColor: "accent.main",
                       pointerEvents: "none",
                       zIndex: 1,
                       "&::before": {
@@ -521,7 +521,7 @@ export const CalendarView = ({
                         width: 10,
                         height: 10,
                         borderRadius: "50%",
-                        bgcolor: "warning.main",
+                        bgcolor: "accent.main",
                       },
                     }}
                   />
@@ -589,7 +589,7 @@ export const CalendarView = ({
         >
           <Box sx={{ flex: 1, minWidth: 200 }} aria-live="polite">
             <Typography
-              sx={{ color: "warning.dark", fontWeight: 600, fontSize: "0.85rem", mb: 0.25 }}
+              sx={{ color: "accent.dark", fontWeight: 600, fontSize: "0.85rem", mb: 0.25 }}
             >
               {over}
             </Typography>
