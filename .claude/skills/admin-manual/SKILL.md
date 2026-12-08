@@ -1,6 +1,6 @@
 ---
 name: admin-manual
-description: Write or refresh the clinic admin's user manual (docs/admin-manual.md) from the project as it is now - how to run it, log in, add an admin and use the admin panel. Use when asked for the user manual, the admin guide, or to update them. Add "html" for an HTML copy, "ar" for an Arabic copy.
+description: Write or refresh the clinic admin's user manual (docs/manuals/admin-manual.md) from the project as it is now - how to run it, log in, add an admin and use the admin panel. Use when asked for the user manual, the admin guide, or to update them. Add "html" for an HTML copy, "ar" for an Arabic copy.
 ---
 
 # Admin manual
@@ -20,8 +20,8 @@ Collect the facts from these sources. If a file has moved, search for it.
 - `backend/src/middleware/rate-limit.ts`: the login and booking limits.
 - `backend/src/config/env.ts`: how long a login lasts (`JWT_EXPIRES_IN`).
 - `frontend/src/components/layout/adminNavItems.tsx`: the admin pages, in menu order. Their names are in `frontend/src/i18n/locales/en.ts`. What each page does: its feature folder, its subtitle text, and the page reports in `docs/pages/`.
-- `.claude/skills/`: other skills the admin can use, such as `rebrand-clinic`.
-- What changed since the manual's last update: `git log --oneline -1 -- docs/admin-manual.md`, then `git log --oneline <that commit>..HEAD`.
+- `.claude/skills/`: other skills the admin can use. For section 7, read `rebrand-clinic/SKILL.md`: what it asks, and its full list of pictures to replace by hand (the logo files, the drawing and the photos).
+- What changed since the manual's last update: `git log --oneline -1 -- docs/manuals/admin-manual.md`, then `git log --oneline <that commit>..HEAD`.
 
 ## 2. Rules
 
@@ -41,14 +41,14 @@ Start with one line: `Last updated <date> from commit <short hash>.`
 4. Add an admin
 5. The admin panel: a table with one row per menu page
 6. Accounts and passwords: logins for physiotherapists and patients, what each physiotherapist may do, turning accounts off, password changes
-7. Change the clinic's name or colours (only if the `rebrand-clinic` skill exists)
+7. Change the clinic's name or colours (only if the `rebrand-clinic` skill exists): how to call it, what it asks, and every picture to replace by hand, each with its file and where it shows
 8. Common problems: only ones the code or README supports, such as Docker not running, port 5173 taken (`CLIENT_URL`), the login limit, a login that expired
 
 ## 4. Output
 
-- Overwrite `docs/admin-manual.md`.
-- `html`: also write `docs/admin-manual.html`, with the same content in one file: CSS inside the file, no outside links, fonts or scripts, readable on screen and printed.
-- `ar`: also write `docs/admin-manual.ar.md` (and `docs/admin-manual.ar.html` with `html`, using `dir="rtl"` and `lang="ar"`).
+- Write everything in `docs/manuals/`. Overwrite `docs/manuals/admin-manual.md`.
+- `html`: also write `docs/manuals/admin-manual.html`, with the same content in one file: CSS inside the file, no outside links, fonts or scripts, readable on screen and printed.
+- `ar`: also write `docs/manuals/admin-manual.ar.md` (and `docs/manuals/admin-manual.ar.html` with `html`, using `dir="rtl"` and `lang="ar"`).
 - Run `pnpm format:check` at the root. If a new file fails, run `npx prettier --write <file>`.
 
 ## 5. Report

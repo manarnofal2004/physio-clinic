@@ -1,6 +1,6 @@
 # Admin manual
 
-Last updated 2026-12-08 from commit 75619bc.
+Last updated 2026-12-08 from commit c233d47.
 
 How to run the Sanad clinic system, log in as the admin, add another admin, and do the daily work in the admin panel.
 
@@ -87,7 +87,7 @@ There is no button for this: the panel and the server only create physiotherapis
    pnpm seed
    ```
 
-3. The terminal prints `created  new.admin@example.com`. The new admin can log in now. If it prints `exists`, an account with that email is already there and nothing changed.
+3. The terminal prints `created  new.admin@example.com / a-long-password`. The new admin can log in now. If it prints `exists   new.admin@example.com`, an account with that email is already there and nothing changed: the password stays as it was.
 
 Good to know:
 
@@ -118,7 +118,30 @@ Good to know:
 
 ## 7. Change the clinic's name or colours
 
-The project has a Claude Code skill for this. In Claude Code, type `/rebrand-clinic`, or just ask to change the clinic's name or colours. It asks for the new name and colours, changes only those, and keeps the layout as it is. The logo pictures must be replaced by hand; the skill lists them.
+The project has a Claude Code skill for this. In Claude Code, type `/rebrand-clinic`, or just ask to change the clinic's name or colours. It asks for the new name in English and Arabic, the main colour, the accent colour (icons and decoration) and the contact email, and whether the photos should match the new colours, then changes only those and keeps the layout as it is.
+
+The skill cannot make pictures. Give it new files and it puts them in place, under the same names, and makes browsers load the new ones. It only takes a file in the same format (`.png` or `.webp`) and about the same shape as the old one, so the layout does not move. Any picture you do not give it, you replace by hand later; it lists them at the end.
+
+Always, because they show the old name or colours:
+
+| File                                 | Where it shows                             |
+| ------------------------------------ | ------------------------------------------ |
+| `frontend/public/logo-full.png`      | The logo in light mode                     |
+| `frontend/public/logo-full-dark.png` | The logo in dark mode                      |
+| `frontend/public/favicon.png`        | The browser tab, the admin panel, the chat |
+| `frontend/public/images/spine.webp`  | The drawing in "How it works"              |
+
+If the new colours should show in the photos too (they show olive clothes, walls and an exercise band):
+
+| Files                                    | Where they show                 |
+| ---------------------------------------- | ------------------------------- |
+| `frontend/public/images/hero.webp`       | The top of the home page        |
+| `frontend/public/images/services/`       | The services section (6 photos) |
+| `frontend/public/images/gallery/`        | The gallery (5 photos)          |
+| `frontend/public/images/footer/`         | The footer (4 photos)           |
+| `frontend/public/images/login-door.webp` | The login page                  |
+
+If you replace a picture by hand, ask the skill or a developer to make browsers load the new file: otherwise they may keep showing the old one.
 
 ## 8. Common problems
 

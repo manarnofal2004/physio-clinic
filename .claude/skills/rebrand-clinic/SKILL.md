@@ -13,10 +13,11 @@ Changes the clinic's name and colours across the website, the staff panels and t
 - The new colours. If only one main colour is given, propose the rest of the palette (dark, tint, wash, panel, frame) for light and dark mode, show it, and wait for a yes.
 - The accent colour: icons and decoration (small lines, dots, handwriting, section subtitles). It is honey today. Ask whether to keep it or change it, and propose one that suits the new main colour.
 - Whether the contact email changes too (it contains the old name).
+- The pictures (see section 5): the logo, the icon and the spine drawing always show the old name or colours. Ask whether the photos should match the new colours too (home page top, services, gallery, footer, login page), and whether the person has new files for any of them. If yes, ask where the files are.
 
 ## 2. Rules
 
-- Change only string values and colour values. Never change JSX, components, imports, `sx` sizes, spacing, positions, fonts or breakpoints.
+- Change only string values, colour values, and picture files the person gave you (section 5). Never change JSX, components, imports, `sx` sizes, spacing, positions, fonts or breakpoints.
 - Do not add, remove or rename translation keys. Every text changed in `en.ts` changes in `ar.ts` too.
 - Do not rename code names that contain the old name, such as the event name `sanad:pick-slot` in `frontend/src/features/booking/pickSlot.ts`. Leave code comments alone.
 - Text must stay readable: at least 4.5:1 contrast against its background, in light and dark mode.
@@ -66,16 +67,34 @@ grep -rn "rgba\?(" frontend/src --include=*.ts --include=*.tsx
 
 ## 5. The logo and pictures
 
-The logo, the icon and some drawings are pictures in the old colours, so this skill does not change them. Tell the person to replace these files with new ones of the same size and shape, keeping the file names:
+This skill cannot draw or make pictures. It can only say which ones need replacing, and put in place new files the person gives it.
+
+Always, because they show the old name or colours:
 
 - `frontend/public/logo-full.png` (light mode)
 - `frontend/public/logo-full-dark.png` (dark mode)
 - `frontend/public/favicon.png` (browser tab, panel, chat)
 - `frontend/public/images/spine.webp` (the drawing in "How it works")
 
-The photos in `frontend/public/images/` can stay.
+The photos also show the old colours (olive clothes, walls, the exercise band). Only if the person wants the photos to match:
 
-Browsers keep the old pictures, so after a new logo raise the `?v=3` number everywhere these files are loaded (search for `?v=`).
+- `frontend/public/images/hero.webp` (top of the home page)
+- `frontend/public/images/services/` (6 photos, the services section)
+- `frontend/public/images/gallery/` (5 photos, the gallery)
+- `frontend/public/images/footer/` (4 photos, the footer)
+- `frontend/public/images/login-door.webp` (the login page)
+
+`frontend/public/images/chat-pattern.png` is only a shape; its colour comes from the theme, so leave it.
+
+When the person gives new files:
+
+1. Check each one before copying it:
+   - Same format as the file it replaces (`.png` or `.webp`). The file name must stay the same, so a different format needs converting first: say so and skip that file.
+   - Close to the same shape: width divided by height within about 5% of the old file. A different shape can move the layout, so say so and skip that file.
+   - The logo files need a see-through background like the old ones.
+2. Copy it over the old file, keeping the name.
+3. Make browsers load the new file instead of the one they kept: search for the file's path in `frontend/src` and `frontend/index.html`, and raise its `?v=` number (`?v=3` becomes `?v=4`) everywhere it appears. Where the path has no `?v=`, add `?v=1` to the end of the path string. In the footer the path is built from a name (`/images/footer/${name}.webp`), so add it there once.
+4. Look at the page where the picture shows, in light and dark mode.
 
 ## 6. Check
 
@@ -86,4 +105,9 @@ Browsers keep the old pictures, so after a new logo raise the `?v=3` number ever
 
 ## 7. Report
 
-End with what changed (files, old and new values), what the person still has to do by hand (the logo files and the spine drawing), and anything left alone and why.
+End with:
+
+- what changed (files, old and new values), including each picture that was replaced
+- the pictures that still need replacing by hand, each with its file and where it shows: the logo files and the spine drawing if they were not given, and the photos if the person wants them to match
+- pictures that were given but skipped, and why (format or shape)
+- anything left alone and why
