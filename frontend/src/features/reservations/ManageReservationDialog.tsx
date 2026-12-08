@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   Alert,
   Box,
@@ -7,20 +7,27 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Link,
   MenuItem,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
+import { UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link as RouterLink, useLocation } from "react-router-dom";
 import {
   RESERVATION_STATUSES,
+  type Privilege,
   type Reservation,
   type ReservationStatus,
   type ReservationUpdate,
 } from "@shared/api-types";
-import { ErrorState } from "@/components";
+import { ErrorState, useNotify } from "@/components";
+import { useAuth } from "@/features/auth/useAuth";
 import { useAvailability, useDateOptions } from "@/features/booking/hooks";
+import { usePatientsByPhone } from "@/features/patients/api";
+import { PatientDialog } from "@/features/patients/PatientDialog";
 import { clinicDay, clinicDayLabel, clinicTime } from "@/lib/dates";
 import { ApiError } from "@/lib/api/apiError";
 import { useFreeTherapists, useReservationMutations } from "./api";
@@ -48,6 +55,17 @@ export const ManageReservationDialog = ({
   const [scheduledAt, setScheduledAt] = useState(r.scheduledAt);
   // Field errors show only after the first try to save.
   const [tried, setTried] = useState(false);
+
+  // Add the person as a patient without leaving this dialog (needs patients.edit), and
+  // warn when a patient with this phone already exists (needs patients.view).
+  const { user } = useAuth();
+  const notify = useNotify();
+  const { pathname } = useLocation();
+  const can = (privilege: Privilege) =>
+    user?.role === "admin" || Boolean(user?.privileges.includes(privilege));
+  const [addingPatient, setAddingPatient] = useState(false);
+  const samePhone = usePatientsByPhone(r.phone, can("patients.view"));
+  const patientsPath = `${pathname.startsWith("/therapist") ? "/therapist" : "/admin"}/patients`;
 
   const dateOptions = useDateOptions();
   const availability = useAvailability(day);
@@ -147,6 +165,34 @@ export const ManageReservationDialog = ({
               </Box>{" "}
               <bdi>{r.notes}</bdi>
             </Typography>
+          )}
+          {samePhone.data && samePhone.data.length > 0 && (
+            <Alert severity="info" sx={{ mt: 1.5 }}>
+              {t("reservationsAdmin.samePhone")}{" "}
+              {samePhone.data.map((p, i) => (
+                <Fragment key={p.id}>
+                  {i > 0 && " · "}
+                  <Link
+                    component={RouterLink}
+                    to={`${patientsPath}/${p.id}`}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <bdi>{p.fullName}</bdi>
+                  </Link>
+                </Fragment>
+              ))}
+            </Alert>
+          )}
+          {can("patients.edit") && (
+            <Button
+              size="small"
+              startIcon={<UserPlus size={18} />}
+              onClick={() => setAddingPatient(true)}
+              sx={{ mt: 1.5 }}
+            >
+              {t("patientsAdmin.add")}
+            </Button>
           )}
         </Box>
 
@@ -258,6 +304,24 @@ export const ManageReservationDialog = ({
           {t("reservationsAdmin.save")}
         </Button>
       </DialogActions>
+
+      {/* Opens on top. Saving closes it and comes back here, to accept the booking. */}
+      {addingPatient && (
+        <PatientDialog
+          patient={null}
+          prefill={{
+            fullName: r.fullName,
+            phone: r.phone,
+            age: String(r.age),
+            notes: r.notes ?? "",
+          }}
+          onClose={() => setAddingPatient(false)}
+          onSaved={() => {
+            setAddingPatient(false);
+            notify.success(t("patientsAdmin.saved"));
+          }}
+        />
+      )}
     </Dialog>
   );
 };
