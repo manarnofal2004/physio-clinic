@@ -54,7 +54,7 @@ export const en = {
       loadOne: "We couldn't load this patient.",
       notFound: "This patient could not be found.",
       fullName: "Write 2 to 120 characters.",
-      phone: "Enter a valid phone number (6 to 30 characters).",
+      phone: "Enter a valid phone number (6 to 20 digits).",
       age: "Enter an age from 0 to 120.",
       gender: "Choose the gender.",
       condition: "Write 2 to 200 characters.",

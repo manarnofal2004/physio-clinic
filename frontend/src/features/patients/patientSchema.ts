@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { z } from "zod";
 import { GENDERS, type Patient, type PatientInput } from "@shared/api-types";
+import { isValidPhone } from "@/features/booking/bookingSchema";
 
 // Same rules as the server (docs/api/patients.md). Takes t so the messages come out in
 // the current language. Every value stays a string, as typed in the form; toPatientInput
@@ -12,12 +13,12 @@ export const createPatientSchema = (t: TFunction) =>
       .trim()
       .min(2, t("patientsAdmin.errors.fullName"))
       .max(120, t("patientsAdmin.errors.fullName")),
+    // The booking form's rule: 6-20 digits, spaces, dashes and a leading "+" allowed.
     phone: z
       .string()
       .trim()
-      .min(6, t("patientsAdmin.errors.phone"))
       .max(30, t("patientsAdmin.errors.phone"))
-      .regex(/^\+?[\d\s-]+$/, t("patientsAdmin.errors.phone")),
+      .refine(isValidPhone, t("patientsAdmin.errors.phone")),
     age: z
       .string()
       .trim()

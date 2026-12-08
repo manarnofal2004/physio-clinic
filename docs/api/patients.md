@@ -54,15 +54,15 @@ POST /api/patients
 }
 ```
 
-| Field       | Rules                 |
-| ----------- | --------------------- |
-| `fullName`  | Required, 2-120 chars |
-| `phone`     | Required, 6-30 chars  |
-| `age`       | Required, 0-120       |
-| `gender`    | `male` or `female`    |
-| `condition` | Required, 2-200 chars |
-| `address`   | Optional, max 300     |
-| `notes`     | Optional, max 2000    |
+| Field       | Rules                                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------------------------- |
+| `fullName`  | Required, 2-120 chars                                                                                       |
+| `phone`     | Required, max 30 chars; without spaces and dashes, 6-20 digits with an optional leading `+`. Saved as typed |
+| `age`       | Required, 0-120                                                                                             |
+| `gender`    | `male` or `female`                                                                                          |
+| `condition` | Required, 2-200 chars                                                                                       |
+| `address`   | Optional, max 300                                                                                           |
+| `notes`     | Optional, max 2000                                                                                          |
 
 `PUT` takes the same body. A patient created by a therapist with a limited scope is added to their scope.
 

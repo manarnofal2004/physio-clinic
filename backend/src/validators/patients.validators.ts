@@ -12,10 +12,20 @@ const optionalText = (max: number) =>
     .nullish()
     .transform((value) => value || null);
 
+// The booking form's rule: spaces and dashes don't count, then 6-20 digits with an optional
+// leading "+". Unlike a reservation, the phone is kept as it was typed.
+const phone = z
+  .string()
+  .trim()
+  .max(30)
+  .refine((value) => /^\+?\d{6,20}$/.test(value.replace(/[\s-]/g, "")), {
+    message: "Use 6 to 20 digits, optionally starting with +",
+  });
+
 // POST and PUT take the same body (PUT replaces every field).
 export const patientBody = z.object({
   fullName,
-  phone: z.string().trim().min(6).max(30),
+  phone,
   age: z.number().int().min(0).max(120),
   gender: z.enum(GENDERS),
   address: optionalText(300),
