@@ -44,8 +44,10 @@ Known places:
 1. `frontend/src/theme/theme.ts`, the `colors` object: the `light` and `dark` palettes (`primary`, `primaryDark`, `tint`, `wash`, `paper`, `text`, `textMuted`, `line`, `panel`, `frame`, and `accent` with `accentDark` for accent text). Most of the app takes its colours from here.
 2. Also in `theme.ts`, outside the `colors` object: the hover colours (`action.hover` and the table row hover), written as `rgba(...)` of the main colour, and the light table header background.
 3. Fixed colours in other files that follow the brand and must change with it:
-   - `frontend/src/components/layout/PanelLayout.tsx`: `SIDEBAR_BG` and `CREAM`
-   - `frontend/src/features/landing/ContactSection.tsx`: the map pin
+   - `frontend/src/components/layout/PanelLayout.tsx`: `SIDEBAR_BG`, `CREAM`, and the sidebar link hover (`rgba(...)` of the cream)
+   - `frontend/src/features/landing/ContactSection.tsx`: the map pin, and its pulse (`rgba(...)` of the accent)
+   - `frontend/src/features/availability/DayPage.tsx`: the margin line of today's page (`rgba(...)` of the accent, light and dark)
+   - `frontend/src/features/reservations/CalendarView.tsx`: the dim backdrop behind an open session (`rgba(...)` of the dark background)
    - `frontend/src/features/landing/FaqSection.tsx` and `LandingSection.tsx`: the beige backgrounds
    - `frontend/src/components/display/sheet.ts`: `sheet` (hex) and `glassSheet` (`rgba(...)`, light and dark), the card behind the appointment card, the login note and today's page
    - `frontend/src/features/landing/GallerySection.tsx`: the gallery frame in dark mode
@@ -108,6 +110,13 @@ When the person gives new files:
 End with:
 
 - what changed (files, old and new values), including each picture that was replaced
-- the pictures that still need replacing by hand, each with its file and where it shows: the logo files and the spine drawing if they were not given, and the photos if the person wants them to match
+- the pictures that still need replacing by hand, one line per file (list every photo inside a folder, not the folder), each with:
+  - the full path on this computer, so the person can open the folder and drop the new file in. Build it from the project root (`git rev-parse --show-toplevel`), in the form the person's system uses, for example `F:\my projects\physio-clinic\frontend\public\logo-full.png` on Windows
+  - where it shows
+  - its format and size in pixels, which the new file must match
+
+  This covers the logo files and the spine drawing if they were not given, and the photos if the person wants them to match.
+
+- after the list, one line saying: after dropping new files in, call this skill again, or ask a developer, so browsers load the new pictures (`?v=`)
 - pictures that were given but skipped, and why (format or shape)
 - anything left alone and why
