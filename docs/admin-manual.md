@@ -1,5 +1,7 @@
 # Admin manual
 
+Last updated 2026-12-08 from commit 75619bc.
+
 How to run the Sanad clinic system, log in as the admin, add another admin, and do the daily work in the admin panel.
 
 ## 1. What the system has
@@ -91,7 +93,7 @@ Good to know:
 
 - The new admin's name is "Clinic Admin".
 - The script also adds the sample data (therapists, patients, reports) if it is missing. That is fine on your computer, but do not run it against the live database. For an admin on the live site, ask Manar.
-- There is no "change password" page yet, so choose the password carefully. To change one later, ask the developers.
+- There is no password change yet (see section 6), so choose the password carefully.
 
 ## 5. The admin panel
 
@@ -105,13 +107,20 @@ Good to know:
 | Users            | Create logins for physiotherapists and patients, choose what each physiotherapist may do and which patients they see, and turn accounts on or off. |
 | Banners          | The announcement bar at the top of the website: add, edit, turn on or off, change the order.                                                       |
 
-To give a physiotherapist a login: first add them on the Physiotherapists page, then create their account on the Users page. A patient account works the same way, from an existing patient record.
+## 6. Accounts and passwords
 
-## 6. Change the clinic's name or colours
+- **A physiotherapist's login:** first add them on the Physiotherapists page, then create their account on the Users page with an email and a password of at least 8 characters. Give the password to them privately.
+- **What a physiotherapist may do:** on the Users page, choose their privileges (for example view patients, edit reports, take reservations) and which patients they see: all, or a chosen list.
+- **A patient's login:** the same way, from an existing patient on the Patients page.
+- **Turning an account off:** on the Users page. The person can no longer log in; nothing is deleted.
+- **Passwords:** there is no way to change or reset a password yet, for any account, including the admin's. Ask the developers.
+- **Google:** if the clinic set up "Sign in with Google", a person can also log in with the Google account that has the same email.
+
+## 7. Change the clinic's name or colours
 
 The project has a Claude Code skill for this. In Claude Code, type `/rebrand-clinic`, or just ask to change the clinic's name or colours. It asks for the new name and colours, changes only those, and keeps the layout as it is. The logo pictures must be replaced by hand; the skill lists them.
 
-## 7. Common problems
+## 8. Common problems
 
 | Problem                                                       | What to do                                                                                               |
 | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
