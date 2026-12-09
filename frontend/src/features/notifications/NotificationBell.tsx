@@ -36,7 +36,7 @@ import {
 const KINDS: Record<NotificationType, { icon: ReactNode; color: string }> = {
   reservation_new: { icon: <CalendarPlus size={18} />, color: "primary.main" },
   reservation_cancelled: { icon: <CalendarX size={18} />, color: "error.main" },
-  report_new: { icon: <ClipboardList size={18} />, color: "warning.main" },
+  report_new: { icon: <ClipboardList size={18} />, color: "accent.main" },
   patient_new: { icon: <UserPlus size={18} />, color: "text.secondary" },
 };
 
