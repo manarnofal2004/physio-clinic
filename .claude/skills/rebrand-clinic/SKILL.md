@@ -100,7 +100,7 @@ When the person gives new files:
 
 ## 6. Check
 
-- `git diff` must show only changed texts and colour values. Undo any other change.
+- Review `git diff` for the rebrand. The expected changes are text and colour values, picture replacements supplied by the user, and the corresponding `?v=` updates from section 5. Correct any unintended changes introduced by the rebrand.
 - In `frontend/`: `pnpm lint` and `pnpm build`. If `xlsx.ts` changed, `pnpm typecheck` in `backend/`. At the root: `pnpm format:check`.
 - Look at the landing page, the login page and the admin panel in English and Arabic, light and dark, at phone and desktop widths, and export one Excel file. Check that no part kept the old colours (for example a card or a hover) and that pending requests still look like pending requests.
 - The frontend must run on port 5173. If another project holds it, Vite moves to 5174 and the API refuses the requests (`CLIENT_URL` in `backend/.env`), so logging in fails.
