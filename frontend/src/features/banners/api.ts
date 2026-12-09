@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ApiPaginated, ApiSuccess, Banner, BannerInput, BannerPatch } from "@shared/api-types";
 import { apiClient } from "@/lib/api/client";
+import { changeCachedItem } from "@/lib/optimistic";
 
 export type { Banner, BannerInput, BannerType } from "@shared/api-types";
 
@@ -47,9 +48,21 @@ export const useBannerMutations = () => {
         apiClient.put(`/banners/${id}`, input),
       onSettled,
     }),
+    // The switch and the order arrows: the admin list changes at once (see
+    // lib/optimistic.ts), and goes back if the request fails.
     patch: useMutation({
       mutationFn: ({ id, patch }: { id: string; patch: BannerPatch }) =>
         apiClient.patch(`/banners/${id}`, patch),
+      onMutate: async ({ id, patch }) => ({
+        rollback: await changeCachedItem<Banner>(
+          queryClient,
+          [...BANNERS_KEY, "admin"],
+          id,
+          (banner) => ({ ...banner, ...patch }),
+          (a, b) => a.order - b.order,
+        ),
+      }),
+      onError: (_error, _vars, context) => context?.rollback(),
       onSettled,
     }),
     remove: useMutation({
