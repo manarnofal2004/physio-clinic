@@ -99,7 +99,7 @@ export const PanelLayout = ({ navItems }: { navItems: PanelNavItem[] }) => {
             <ListItemButton
               component={NavLink}
               to={item.path}
-              end={item.path === "/admin" || item.path === "/therapist"}
+              end={item.path === "/admin"}
               onClick={closeMobile}
               disableRipple
               aria-label={collapsed ? t(`panel.${item.labelKey}`) : undefined}

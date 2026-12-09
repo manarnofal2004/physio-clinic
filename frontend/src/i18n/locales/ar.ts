@@ -55,7 +55,7 @@ export const ar: Translation = {
       loadOne: "تعذّر تحميل هذا المريض.",
       notFound: "لم يتم العثور على هذا المريض.",
       fullName: "اكتب من 2 إلى 120 حرفاً.",
-      phone: "أدخل رقم هاتف صحيحاً (من 6 إلى 30 خانة).",
+      phone: "أدخل رقم هاتف صحيحاً (من 6 إلى 20 رقماً).",
       age: "أدخل عمراً من 0 إلى 120.",
       gender: "اختر الجنس.",
       condition: "اكتب من 2 إلى 200 حرف.",
@@ -154,6 +154,7 @@ export const ar: Translation = {
     close: "إغلاق",
     save: "حفظ",
     saved: "تم تحديث الحجز",
+    samePhone: "يوجد مريض مسجّل بنفس رقم الهاتف:",
     empty: "لا حجوزات مطابقة",
     emptyHint: "جرّب حالة أو يوماً آخر، أو امسح الفلاتر.",
     none: "لا حجوزات من اليوم فصاعداً",
@@ -455,7 +456,6 @@ export const ar: Translation = {
     navigation: "قائمة اللوحة",
     collapse: "تصغير القائمة",
     expand: "توسيع القائمة",
-    home: "الرئيسية",
     dashboard: "لوحة التحكم",
     patients: "المرضى",
     reports: "التقارير",
@@ -737,7 +737,7 @@ export const ar: Translation = {
   },
   therapist: {
     welcome: "أهلاً، {{name}}",
-    welcomeText: "هذه لوحتك. تعرض القائمة الصفحات المتاحة لك.",
+    welcomeText: "لا توجد صفحات متاحة لك بعد. اطلب من المدير منحك الصلاحيات.",
     pageNotReady: "هذه الصفحة ليست جاهزة بعد.",
   },
   availability: {

@@ -141,7 +141,7 @@ export const LandingSection = ({
                   lineHeight: 1.5,
                   // Dark honey on beige; on the dark page it needs the bright honey to be readable.
                   color: (th) =>
-                    th.palette.mode === "dark" ? th.palette.warning.main : th.palette.warning.dark,
+                    th.palette.mode === "dark" ? th.palette.accent.main : th.palette.accent.dark,
                   "&:lang(ar)": { fontStyle: "normal", fontSize: { xs: "1.3rem", md: "1.4rem" } },
                 }}
               >

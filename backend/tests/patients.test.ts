@@ -49,6 +49,34 @@ describe("patients: create, read, update", () => {
     expect(fields).toEqual(expect.arrayContaining(["body.phone", "body.age", "body.gender"]));
   });
 
+  it("takes a phone of 6 to 20 digits, with spaces, dashes and a leading + allowed", async () => {
+    const admin = await createUser();
+    const send = (phone: string) =>
+      api
+        .post("/api/patients")
+        .set(bearer(admin.token))
+        .send({ ...ahmad, phone });
+
+    for (const phone of ["0599123456", "+970 59-912-3456", "059 912"]) {
+      const res = await send(phone);
+      expect(res.status, phone).toBe(201);
+      // Saved as typed, not with the spaces and dashes taken out.
+      expect(res.body.data.phone).toBe(phone);
+    }
+    for (const phone of [
+      "abc-def-ghi",
+      "------",
+      "0599 12a 456",
+      "05991",
+      "059+9123456",
+      "1".repeat(21),
+    ]) {
+      const res = await send(phone);
+      expect(res.status, phone).toBe(400);
+      expect(res.body.error.details[0].field).toBe("body.phone");
+    }
+  });
+
   it("updates, changes status, and returns 404 for unknown ids", async () => {
     const admin = await createUser();
     const patient = await makePatient();

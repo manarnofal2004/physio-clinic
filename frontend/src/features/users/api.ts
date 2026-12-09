@@ -10,6 +10,7 @@ import type {
   User,
 } from "@shared/api-types";
 import { apiClient } from "@/lib/api/client";
+import { changeCachedItem } from "@/lib/optimistic";
 
 const USERS_KEY = ["users"];
 
@@ -92,9 +93,18 @@ export const useUserMutations = () => {
         apiClient.put(`/users/${id}/access`, input),
       onSettled,
     }),
+    // The "can log in" switch moves at once, on every cached page of the table, and
+    // goes back if the request fails. See lib/optimistic.ts.
     status: useMutation({
       mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
         apiClient.patch(`/users/${id}/status`, { isActive }),
+      onMutate: async ({ id, isActive }) => ({
+        rollback: await changeCachedItem<User>(queryClient, USERS_KEY, id, (user) => ({
+          ...user,
+          isActive,
+        })),
+      }),
+      onError: (_error, _vars, context) => context?.rollback(),
       onSettled,
     }),
   };

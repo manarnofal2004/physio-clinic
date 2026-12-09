@@ -85,7 +85,8 @@ export const LoginPage = () => {
   // Covers both a successful login and opening this page while already logged in.
   if (user) {
     const from = (location.state as { from?: Location } | null)?.from;
-    return <Navigate to={from ?? homePathFor(user.role)} replace />;
+    // "afterLogin": if the page was left by someone else, RequireAuth sends this user home.
+    return <Navigate to={from ?? homePathFor(user.role)} replace state={{ afterLogin: true }} />;
   }
 
   // The clinic's open door fills the screen; the form sits on a see-through sheet
@@ -169,7 +170,7 @@ export const LoginPage = () => {
               textAlign: "center",
               fontFamily: '"Caveat", "Aref Ruqaa", cursive',
               fontSize: "1.9rem",
-              color: "warning.main",
+              color: "accent.main",
             }}
           >
             {t("login.welcome")}

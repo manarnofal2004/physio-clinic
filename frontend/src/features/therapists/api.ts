@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ApiPaginated, ApiSuccess, Therapist, TherapistInput } from "@shared/api-types";
 import { ApiError } from "@/lib/api/apiError";
 import { apiClient } from "@/lib/api/client";
+import { changeCachedItem } from "@/lib/optimistic";
 
 const THERAPISTS_KEY = ["therapists"];
 
@@ -72,9 +73,20 @@ export const useTherapistMutations = () => {
         apiClient.post<ApiSuccess<Therapist>>("/therapists", input),
       onSettled,
     }),
+    // Shown at once in the list (the "takes new sessions" switch reacts on click), and
+    // put back if the request fails. See lib/optimistic.ts.
     update: useMutation({
       mutationFn: ({ id, input }: { id: string; input: TherapistInput }) =>
         apiClient.put<ApiSuccess<Therapist>>(`/therapists/${id}`, input),
+      onMutate: async ({ id, input }) => ({
+        rollback: await changeCachedItem<Therapist>(
+          queryClient,
+          [...THERAPISTS_KEY, "admin"],
+          id,
+          (therapist) => ({ ...therapist, ...input }),
+        ),
+      }),
+      onError: (_error, _vars, context) => context?.rollback(),
       onSettled,
     }),
     setPhoto: useMutation({

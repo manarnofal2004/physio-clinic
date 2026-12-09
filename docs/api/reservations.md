@@ -95,13 +95,13 @@ POST /api/public/reservations
 }
 ```
 
-| Field         | Rules                                       |
-| ------------- | ------------------------------------------- |
-| `fullName`    | Required, 2-120 chars                       |
-| `phone`       | Required, 6-30 chars                        |
-| `age`         | Required, 0-120                             |
-| `scheduledAt` | Required, a `scheduledAt` from availability |
-| `notes`       | Optional, max 2000                          |
+| Field         | Rules                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| `fullName`    | Required, 2-120 chars                                                                                      |
+| `phone`       | Required. Spaces and dashes are dropped, then 6-20 digits with an optional leading `+`. Saved without them |
+| `age`         | Required, 0-120                                                                                            |
+| `scheduledAt` | Required, a `scheduledAt` from availability                                                                |
+| `notes`       | Optional, max 2000                                                                                         |
 
 Returns the reservation with `status: "pending"`. If the slot was taken in the meantime: `SLOT_UNAVAILABLE`. If a valid token is sent, the reservation is linked to that user.
 

@@ -153,7 +153,7 @@ export const RescheduleNews = () => {
             <IconButton
               aria-label={t("reservationsAdmin.news.previousDay")}
               onClick={() => setDay(shiftDay(day, -1))}
-              sx={{ color: "warning.main" }}
+              sx={{ color: "accent.main" }}
             >
               <PrevIcon color="currentColor" />
             </IconButton>
@@ -168,7 +168,7 @@ export const RescheduleNews = () => {
                 aria-label={t("reservationsAdmin.news.nextDay")}
                 onClick={() => setDay(shiftDay(day, 1))}
                 disabled={day >= today}
-                sx={{ color: "warning.main" }}
+                sx={{ color: "accent.main" }}
               >
                 <NextIcon color="currentColor" />
               </IconButton>

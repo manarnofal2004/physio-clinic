@@ -34,7 +34,7 @@ const PenCircle = ({ className }: { className?: string }) => (
       inset: "-6px -10px",
       width: "calc(100% + 20px)",
       height: "calc(100% + 12px)",
-      color: "warning.main",
+      color: "accent.main",
       pointerEvents: "none",
       overflow: "visible",
     }}
@@ -181,7 +181,7 @@ export const DayPage = ({
           </Typography>
           <Box sx={{ textAlign: "end" }}>
             <Typography
-              sx={{ fontFamily: HAND, fontSize: "1.6rem", lineHeight: 1.1, color: "warning.dark" }}
+              sx={{ fontFamily: HAND, fontSize: "1.6rem", lineHeight: 1.1, color: "accent.dark" }}
             >
               {note}
             </Typography>
@@ -321,7 +321,7 @@ export const DayPage = ({
               sx={{
                 position: "absolute",
                 pointerEvents: "none",
-                borderColor: "warning.main",
+                borderColor: "accent.main",
                 // Phones: across the page, after the margin.
                 insetInlineStart: { xs: 34, md: `${nowTop}%` },
                 insetInlineEnd: { xs: 0, md: "auto" },
@@ -342,7 +342,7 @@ export const DayPage = ({
                   whiteSpace: "nowrap",
                   fontFamily: HAND,
                   fontSize: "1.2rem",
-                  color: "warning.dark",
+                  color: "accent.dark",
                 }}
               >
                 {t("availability.now", { time: clinicTime(overview.now) })}
@@ -370,7 +370,7 @@ export const DayPage = ({
               px: 0.5,
               fontFamily: HAND,
               fontSize: "1.45rem",
-              color: "warning.dark",
+              color: "accent.dark",
               "&:hover .arrow": { transform: "translateY(3px)" },
               "&.Mui-focusVisible": { outline: 2, outlineColor: "primary.main" },
             }}

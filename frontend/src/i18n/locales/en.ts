@@ -54,7 +54,7 @@ export const en = {
       loadOne: "We couldn't load this patient.",
       notFound: "This patient could not be found.",
       fullName: "Write 2 to 120 characters.",
-      phone: "Enter a valid phone number (6 to 30 characters).",
+      phone: "Enter a valid phone number (6 to 20 digits).",
       age: "Enter an age from 0 to 120.",
       gender: "Choose the gender.",
       condition: "Write 2 to 200 characters.",
@@ -153,6 +153,7 @@ export const en = {
     close: "Close",
     save: "Save",
     saved: "Reservation updated",
+    samePhone: "Already a patient with this phone:",
     empty: "No reservations match",
     emptyHint: "Try another status or day, or clear the filters.",
     none: "No reservations from today on",
@@ -458,7 +459,6 @@ export const en = {
     navigation: "Panel navigation",
     collapse: "Narrow the menu",
     expand: "Widen the menu",
-    home: "Home",
     dashboard: "Dashboard",
     patients: "Patients",
     reports: "Reports",
@@ -746,7 +746,7 @@ export const en = {
   },
   therapist: {
     welcome: "Welcome, {{name}}",
-    welcomeText: "This is your panel. The menu shows the pages you have access to.",
+    welcomeText: "No pages are open to you yet. Ask the admin to give you access.",
     pageNotReady: "This page is not ready yet.",
   },
   availability: {

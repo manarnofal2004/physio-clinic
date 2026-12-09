@@ -19,6 +19,8 @@ const colors = {
     textMuted: "#5d6656",
     line: "#d9ddd2",
     warning: "#9a6b1f", // pending and waiting states
+    accent: "#9a6b1f", // icons and decoration: small lines, dots, handwriting
+    accentDark: "#6b4a15", // accent text, darker so it stays readable
     panel: "#5f7a45", // softer olive for large coloured panels (services)
     // One frame colour everywhere (sheets, the gallery mat, the chat, the wave bands):
     // the dark olive, mostly see-through.
@@ -34,17 +36,33 @@ const colors = {
     textMuted: "#a3ad98",
     line: "#2c3426",
     warning: "#e0b45f",
+    accent: "#e0b45f",
+    accentDark: "#c19c5e",
     panel: "#2e3a22",
     frame: "rgba(169, 194, 122, 0.3)",
   },
 } as const;
 
-// Adds the stone "wash" colour to the palette, used as bgcolor: "background.wash".
+// Adds the stone "wash" colour to the palette, used as bgcolor: "background.wash",
+// and the accent colour (icons and decoration), used as color: "accent.main".
 declare module "@mui/material/styles" {
   interface TypeBackground {
     wash: string;
     panel: string;
     frame: string;
+  }
+  interface Palette {
+    accent: { main: string; dark: string };
+  }
+  interface PaletteOptions {
+    accent?: { main: string; dark: string };
+  }
+}
+
+// Lets icon buttons take the accent colour: <IconButton color="accent">.
+declare module "@mui/material/IconButton" {
+  interface IconButtonPropsColorOverrides {
+    accent: true;
   }
 }
 
@@ -77,6 +95,9 @@ export const createAppTheme = (
         // lighter, so they keep a 4.5:1 contrast on the dark cards. The red button keeps
         // the old red as its hover, so its dark text stays readable there too.
         warning: { main: c.warning, ...(mode === "dark" && { dark: "#c19c5e" }) },
+        // Icons and decoration. Starts as the same honey as "warning", but a rebrand can
+        // change it alone, without changing what pending and waiting states look like.
+        accent: { main: c.accent, dark: c.accentDark },
         ...(mode === "dark" && { error: { main: "#f6685e", dark: "#f44336" } }),
         background: {
           default: mode === "light" ? c.wash : c.paper,

@@ -27,10 +27,13 @@ import {
 // so every opening starts with a fresh form.
 export const PatientDialog = ({
   patient,
+  prefill,
   onClose,
   onSaved,
 }: {
   patient: Patient | null;
+  // Values to start a new patient with, such as the details from a booking.
+  prefill?: Partial<PatientValues>;
   onClose: () => void;
   onSaved: (patient: Patient) => void;
 }) => {
@@ -46,7 +49,7 @@ export const PatientDialog = ({
     formState: { isSubmitting },
   } = useForm<PatientValues>({
     resolver: zodResolver(schema),
-    defaultValues: patient ? toPatientValues(patient) : emptyPatientValues,
+    defaultValues: patient ? toPatientValues(patient) : { ...emptyPatientValues, ...prefill },
   });
 
   const genderOptions = GENDERS.map((gender) => ({
