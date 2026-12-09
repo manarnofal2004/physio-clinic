@@ -127,6 +127,14 @@ export const NotificationBell = () => {
   const items = list.data?.pages.flatMap((page) => page.data) ?? [];
   const count = unread.data ?? 0;
 
+  // Switching between separate browser windows can leave both tabs visible.
+  const { refetch: refreshUnread } = unread;
+  useEffect(() => {
+    const onFocus = () => void refreshUnread({ cancelRefetch: false });
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [refreshUnread]);
+
   // When something new arrives, the pages it belongs to load again too, so a new booking
   // shows on the dashboard and in the reservations list without reloading the page.
   const queryClient = useQueryClient();
