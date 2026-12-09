@@ -58,7 +58,7 @@ export const ReportsTrend = ({
   // On phones twelve month names don't fit side by side, in either language.
   const narrow = useMediaQuery(theme.breakpoints.down("sm"));
   const primary = theme.palette.primary.main;
-  const honey = theme.palette.warning.main;
+  const honey = theme.palette.accent.main;
 
   if (data.every((d) => d.count === 0)) return <EmptyState title={t("dashboard.overTime.empty")} />;
 
@@ -103,7 +103,7 @@ export const ReportsTrend = ({
         />
       </Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mt: 0.5 }}>
-        <Box sx={{ width: 10, height: 10, borderRadius: "3px", bgcolor: "warning.main" }} />
+        <Box sx={{ width: 10, height: 10, borderRadius: "3px", bgcolor: "accent.main" }} />
         <Typography variant="caption" color="text.secondary">
           {t("dashboard.overTime.soFar")}
         </Typography>

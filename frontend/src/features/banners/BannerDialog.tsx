@@ -80,7 +80,7 @@ export const BannerDialog = ({ open, banner, saving, onSave, onClose }: BannerDi
                 textAlign: "center",
               }}
             >
-              <Box component="span" sx={{ display: "flex", color: "warning.main" }}>
+              <Box component="span" sx={{ display: "flex", color: "accent.main" }}>
                 <BannerTypeIcon type={type} size={17} />
               </Box>
               <Typography sx={{ fontSize: "0.95rem" }}>{previewText || "…"}</Typography>

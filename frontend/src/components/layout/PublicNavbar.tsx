@@ -149,7 +149,7 @@ export const PublicNavbar = () => {
                       width: 6,
                       height: 6,
                       borderRadius: "50%",
-                      bgcolor: "warning.main",
+                      bgcolor: "accent.main",
                       marginInlineEnd: 1,
                       verticalAlign: "middle",
                     },

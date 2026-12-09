@@ -142,7 +142,7 @@ export const AnnouncementBar = () => {
           "@media (prefers-reduced-motion: reduce)": { animation: "none" },
         }}
       >
-        <Box component="span" aria-hidden sx={{ display: "flex", color: "warning.main" }}>
+        <Box component="span" aria-hidden sx={{ display: "flex", color: "accent.main" }}>
           <BannerTypeIcon type={banner.type} size={17} />
         </Box>
         <Typography sx={{ fontSize: "0.95rem", lineHeight: 1.4 }}>

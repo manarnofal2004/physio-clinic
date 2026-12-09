@@ -53,8 +53,8 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
       <CacheProvider value={direction === "rtl" ? rtlCache : ltrCache}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
-          {/* Every Lucide icon in the app: thin honey outline, one size. */}
-          <LucideProvider size={22} strokeWidth={1.75} color={theme.palette.warning.main}>
+          {/* Every Lucide icon in the app: a thin outline in the accent colour, one size. */}
+          <LucideProvider size={22} strokeWidth={1.75} color={theme.palette.accent.main}>
             {children}
           </LucideProvider>
         </ThemeProvider>

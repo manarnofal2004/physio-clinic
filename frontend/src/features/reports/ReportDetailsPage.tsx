@@ -151,7 +151,7 @@ export const ReportDetailsPage = () => {
 
         {r.attachments.length > 0 && (
           <Box>
-            <Typography variant="body2" sx={{ color: "warning.dark", fontWeight: 700, mb: 1 }}>
+            <Typography variant="body2" sx={{ color: "accent.dark", fontWeight: 700, mb: 1 }}>
               {t("reportsAdmin.files.title")}
             </Typography>
             <Box
