@@ -7,7 +7,7 @@ The endpoints and error codes come from the API contract in [docs/api/](../api/R
 **Who is who in the diagrams**
 
 - **Website:** the React app in the browser (`frontend/`).
-- **API:** the Express server (`backend/`). Every request passes its checks in this order: login, privilege, patient scope, then the request's own validation.
+- **API:** the Express server (`backend/`). Protected routes check login and required privileges before running their handlers. For report creation, the route validates the request fields before the handler checks patient scope.
 - **MongoDB:** the database, including GridFS, where uploaded files are kept.
 
 ## 1. A visitor books a session
@@ -179,14 +179,14 @@ sequenceDiagram
         API-->>Web: 404 NOT_FOUND
         Note over API: 404, not 403, so the patient's existence is not revealed
     else In scope
-        API->>DB: Save the report
-        API->>DB: Attach the uploaded files to it
+        API->>DB: Claim the uploaded files using the new report ID
+        API->>DB: Save the report with its attachments
         API->>DB: Update the patient's last visit
         API-->>Web: 201, the report
         Web-->>Therapist: Report saved
     end
 
-    Note over API,DB: Every hour, the server deletes uploaded files<br/>that were never attached to a report within 24 hours
+    Note over API,DB: The standalone server checks at startup and hourly<br/>for unattached uploads older than 24 hours.<br/>The Vercel handler does not run this job.
 ```
 
 - The admin has every privilege and sees every patient. A physiotherapist sees all patients or only a chosen list, as the admin set on the Users page.
