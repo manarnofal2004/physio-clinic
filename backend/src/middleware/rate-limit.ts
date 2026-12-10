@@ -15,6 +15,7 @@ function limiter(limit: number, windowMinutes: number) {
   });
 }
 
-// Per IP. Both are off in tests.
+// Per IP. Limits are off in tests.
 export const loginLimiter = limiter(10, 15);
+export const changePasswordLimiter = limiter(10, 15);
 export const bookingLimiter = limiter(5, 60);
