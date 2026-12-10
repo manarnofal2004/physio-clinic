@@ -93,7 +93,6 @@ Good to know:
 
 - The new admin's name is "Clinic Admin".
 - The script also adds the sample data (therapists, patients, reports) if it is missing. That is fine on your computer, but do not run it against the live database. For an admin on the live site, ask Manar.
-- There is no password change yet (see section 6), so choose the password carefully.
 
 ## 5. The admin panel
 
@@ -113,7 +112,7 @@ Good to know:
 - **What a physiotherapist may do:** on the Users page, choose their privileges (for example view patients, edit reports, take reservations) and which patients they see: all, or a chosen list.
 - **A patient's login:** the same way, from an existing patient on the Patients page.
 - **Turning an account off:** on the Users page. The person can no longer log in; nothing is deleted.
-- **Passwords:** there is no way to change or reset a password yet, for any account, including the admin's. Ask the developers.
+- **Passwords:** open your account menu and choose **Change password**. Enter your current password and confirm the new one. After saving, log in again with your new password. If you forgot your password, contact the developers.
 - **Google:** if the clinic set up "Sign in with Google", a person can also log in with the Google account that has the same email.
 
 ## 7. Change the clinic's name or colours
