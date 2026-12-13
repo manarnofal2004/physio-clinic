@@ -683,6 +683,7 @@ export const en = {
       finished: "Done for today",
       off: "Not working today",
       error: "We couldn't load today's sessions.",
+      empty: "No active physiotherapists yet",
     },
     schedule: {
       title: "Sessions on {{day}}",
