@@ -2,6 +2,7 @@ import { Box, useTheme } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { BarChart } from "@mui/x-charts/BarChart";
 import { useTranslation } from "react-i18next";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { clinicDay, dateLocale } from "@/lib/dates";
@@ -44,6 +45,8 @@ export const WeekBookings = () => {
     );
   const sessions = [...(a.data ?? []), ...(lastMonth !== firstMonth ? (b.data ?? []) : [])];
   const counts = days.map((d) => sessions.filter((r) => clinicDay(r.scheduledAt) === d).length);
+  // A week with no bookings says so, instead of an empty chart.
+  if (counts.every((count) => count === 0)) return <EmptyState title={t("dashboard.week.empty")} />;
   const label = (d: string, long = false) =>
     new Intl.DateTimeFormat(dateLocale(i18n.language), {
       weekday: long ? "long" : "short",
