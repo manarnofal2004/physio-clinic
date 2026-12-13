@@ -10,6 +10,7 @@ import {
   TextField,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import type { ChangePasswordRequest } from "@shared/api-types";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/apiError";
 
@@ -45,7 +46,8 @@ export const ChangePasswordDialog = ({
     setError("");
     setSaving(true);
     try {
-      await apiClient.post("/auth/change-password", { currentPassword, newPassword });
+      const request: ChangePasswordRequest = { currentPassword, newPassword };
+      await apiClient.post("/auth/change-password", request);
     } catch (cause) {
       const code = cause instanceof ApiError ? cause.code : null;
       setError(
