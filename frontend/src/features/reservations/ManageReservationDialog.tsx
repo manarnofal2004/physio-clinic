@@ -64,6 +64,8 @@ export const ManageReservationDialog = ({
   const can = (privilege: Privilege) =>
     user?.role === "admin" || Boolean(user?.privileges.includes(privilege));
   const [addingPatient, setAddingPatient] = useState(false);
+  // Set once a patient is saved from here, so the same person isn't added twice.
+  const [patientAdded, setPatientAdded] = useState(false);
   const samePhone = usePatientsByPhone(r.phone, can("patients.view"));
   const patientsPath = `${pathname.startsWith("/therapist") ? "/therapist" : "/admin"}/patients`;
 
@@ -166,7 +168,7 @@ export const ManageReservationDialog = ({
               <bdi>{r.notes}</bdi>
             </Typography>
           )}
-          {samePhone.data && samePhone.data.length > 0 && (
+          {!patientAdded && samePhone.data && samePhone.data.length > 0 && (
             <Alert severity="info" sx={{ mt: 1.5 }}>
               {t("reservationsAdmin.samePhone")}{" "}
               {samePhone.data.map((p, i) => (
@@ -184,7 +186,7 @@ export const ManageReservationDialog = ({
               ))}
             </Alert>
           )}
-          {can("patients.edit") && (
+          {can("patients.edit") && !patientAdded && (
             <Button
               size="small"
               startIcon={<UserPlus size={18} />}
@@ -313,11 +315,13 @@ export const ManageReservationDialog = ({
             fullName: r.fullName,
             phone: r.phone,
             age: String(r.age),
-            notes: r.notes ?? "",
+            // Staff see where the text came from, and can edit or remove it.
+            notes: r.notes ? `${t("reservationsAdmin.fromBooking")}\n${r.notes}` : "",
           }}
           onClose={() => setAddingPatient(false)}
           onSaved={() => {
             setAddingPatient(false);
+            setPatientAdded(true);
             notify.success(t("patientsAdmin.saved"));
           }}
         />
