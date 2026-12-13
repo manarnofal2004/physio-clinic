@@ -51,6 +51,40 @@ describe("POST /api/auth/login", () => {
   });
 });
 
+describe("POST /api/auth/change-password", () => {
+  it("checks the current password and invalidates previous sessions after a change", async () => {
+    const { user, password, token } = await createUser();
+    const newPassword = "NewPassword123";
+    const change = (currentPassword: string) =>
+      api.post("/api/auth/change-password").set(bearer(token)).send({
+        currentPassword,
+        newPassword,
+      });
+
+    const wrong = await change("wrong-password");
+    expect(wrong.status).toBe(401);
+    expect(wrong.body.error.code).toBe("INVALID_CREDENTIALS");
+    expect((await change(password)).status).toBe(204);
+    expect((await api.get("/api/auth/me").set(bearer(token))).status).toBe(401);
+
+    const login = (value: string) =>
+      api.post("/api/auth/login").send({ email: user.email, password: value });
+    expect((await login(password)).status).toBe(401);
+    const renewed = await login(newPassword);
+    expect(renewed.status).toBe(200);
+    expect((await api.get("/api/auth/me").set(bearer(renewed.body.data.token))).status).toBe(200);
+  });
+
+  it("rejects unauthenticated attempts and passwords bcrypt would truncate", async () => {
+    const { password, token } = await createUser();
+    const body = { currentPassword: password, newPassword: "é".repeat(37) };
+    expect((await api.post("/api/auth/change-password").send(body)).status).toBe(401);
+    expect((await api.post("/api/auth/change-password").set(bearer(token)).send(body)).status).toBe(
+      400,
+    );
+  });
+});
+
 describe("GET /api/auth/me", () => {
   it("returns the logged-in user", async () => {
     const { user, token } = await createUser();

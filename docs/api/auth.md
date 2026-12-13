@@ -2,11 +2,12 @@
 
 Admins, therapists and patients log in with email and password, or with Google when their account uses the same email. There is no sign-up: the admin creates every account (see [users.md](users.md)).
 
-| Method | Path           | Who       | Returns         |
-| ------ | -------------- | --------- | --------------- |
-| POST   | `/auth/login`  | Anyone    | `LoginResponse` |
-| POST   | `/auth/google` | Anyone    | `LoginResponse` |
-| GET    | `/auth/me`     | Logged in | `User`          |
+| Method | Path                    | Who       | Returns          |
+| ------ | ----------------------- | --------- | ---------------- |
+| POST   | `/auth/login`           | Anyone    | `LoginResponse`  |
+| POST   | `/auth/google`          | Anyone    | `LoginResponse`  |
+| GET    | `/auth/me`              | Logged in | `User`           |
+| POST   | `/auth/change-password` | Logged in | `204 No Content` |
 
 ## Log in
 
@@ -61,3 +62,26 @@ POST /api/auth/google
 
 - **Admin:** `privileges` lists every privilege and `patientScope` is `{ "all": true }`.
 - **Patient:** `privileges` is `[]` and `patientScope` is `null`.
+
+## Change your password
+
+Send a bearer token for your own active account and a `ChangePasswordRequest` body.
+
+```
+POST /api/auth/change-password
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{ "currentPassword": "current-password", "newPassword": "new-password" }
+```
+
+`currentPassword` must contain 1–128 characters. `newPassword` must differ from it, contain at least 8 characters, and fit within 72 UTF-8 bytes.
+
+A successful change returns `204 No Content` and invalidates all previously issued tokens for that account, including the token used for this request. Log in again to obtain a new token.
+
+| Status | Code                  | When                                                                                                    |
+| ------ | --------------------- | ------------------------------------------------------------------------------------------------------- |
+| 400    | `VALIDATION_ERROR`    | The request body fails validation.                                                                      |
+| 401    | `INVALID_CREDENTIALS` | The current password is incorrect.                                                                      |
+| 401    | `UNAUTHORIZED`        | The token is missing, invalid or expired, the account is inactive, or another change ended the session. |
+| 429    | `TOO_MANY_REQUESTS`   | More than 10 attempts in 15 minutes from the same IP address.                                           |

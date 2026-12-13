@@ -10,6 +10,7 @@ export interface IUser {
   fullName: string;
   email: string;
   password: string;
+  sessionVersion: number;
   role: Role;
   isActive: boolean;
   patientId: Types.ObjectId | null;
@@ -36,6 +37,7 @@ const userSchema = new Schema<IUser>(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     // Never returned by queries unless asked for with .select("+password").
     password: { type: String, required: true, select: false },
+    sessionVersion: { type: Number, default: 0 },
     role: { type: String, enum: ROLES, required: true },
     isActive: { type: Boolean, default: true },
     patientId: { type: Schema.Types.ObjectId, ref: "Patient", default: null },

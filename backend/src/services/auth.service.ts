@@ -16,21 +16,40 @@ export function hashPassword(plain: string): Promise<string> {
   return bcrypt.hash(plain, SALT_ROUNDS);
 }
 
-export function signToken(userId: string): string {
-  return jwt.sign({}, env.JWT_SECRET, {
+export function signToken(userId: string, sessionVersion = 0): string {
+  return jwt.sign({ sessionVersion }, env.JWT_SECRET, {
     algorithm: JWT_ALGORITHM,
     subject: userId,
     expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
   });
 }
 
-// Returns the user id from a valid token, or null for a missing, invalid or expired one.
-export function readToken(token: string): string | null {
+export function readToken(token: string): { userId: string; sessionVersion: number } | null {
   try {
     const payload = jwt.verify(token, env.JWT_SECRET, { algorithms: [JWT_ALGORITHM] });
-    return typeof payload === "object" && typeof payload.sub === "string" ? payload.sub : null;
+    if (typeof payload !== "object" || typeof payload.sub !== "string") return null;
+    return { userId: payload.sub, sessionVersion: payload.sessionVersion ?? 0 };
   } catch {
     return null;
+  }
+}
+
+export async function changePassword(
+  userId: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  const user = await User.findOne({ _id: userId, isActive: true }).select("+password");
+  if (!user || !(await bcrypt.compare(currentPassword, user.password))) {
+    throw new AppError(401, "INVALID_CREDENTIALS", "Incorrect current password");
+  }
+  const password = await hashPassword(newPassword);
+  const result = await User.updateOne(
+    { _id: userId, isActive: true, password: user.password },
+    { $set: { password }, $inc: { sessionVersion: 1 } },
+  );
+  if (result.matchedCount === 0) {
+    throw new AppError(401, "UNAUTHORIZED", "Log in to continue");
   }
 }
 
