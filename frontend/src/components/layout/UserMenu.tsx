@@ -10,10 +10,12 @@ import {
   Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
+import { ChevronDown, KeyRound, LayoutDashboard, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import type { User } from "@shared/api-types";
+import { useNotify } from "@/components/notifications/useNotify";
+import { ChangePasswordDialog } from "@/features/auth/ChangePasswordDialog";
 import { homePathFor } from "@/features/auth/homePath";
 import { useAuth } from "@/features/auth/useAuth";
 import { useTherapistPhotoById } from "@/features/therapists/api";
@@ -62,7 +64,9 @@ export const UserMenu = ({ user }: { user: User }) => {
   const { t } = useTranslation();
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const notify = useNotify();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [changingPassword, setChangingPassword] = useState(false);
   // The menu lines up with the outer edge of the button: right in English, left in Arabic.
   const side = useTheme().direction === "rtl" ? "left" : "right";
   const home = homePathFor(user.role);
@@ -122,6 +126,17 @@ export const UserMenu = ({ user }: { user: User }) => {
         <MenuItem
           onClick={() => {
             close();
+            setChangingPassword(true);
+          }}
+        >
+          <ListItemIcon>
+            <KeyRound size={18} />
+          </ListItemIcon>
+          {t("changePassword.title")}
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            close();
             logout();
             navigate("/");
           }}
@@ -132,6 +147,17 @@ export const UserMenu = ({ user }: { user: User }) => {
           {t("nav.logOut")}
         </MenuItem>
       </Menu>
+      {changingPassword && (
+        <ChangePasswordDialog
+          onClose={() => setChangingPassword(false)}
+          onChanged={() => {
+            setChangingPassword(false);
+            logout();
+            navigate("/login");
+            notify.success(t("changePassword.changed"));
+          }}
+        />
+      )}
     </>
   );
 };

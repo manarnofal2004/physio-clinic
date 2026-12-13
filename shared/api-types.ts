@@ -140,6 +140,11 @@ export interface LoginResponse {
   user: User;
 }
 
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 // Nobody signs up: the admin creates therapist and patient accounts.
 interface NewAccount {
   fullName: string; // 2-120

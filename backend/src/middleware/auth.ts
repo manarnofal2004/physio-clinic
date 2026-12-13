@@ -18,11 +18,11 @@ async function userFromRequest(req: Request): Promise<UserDocument | null> {
   const header = req.headers.authorization;
   if (!header?.startsWith("Bearer ")) return null;
 
-  const userId = readToken(header.slice("Bearer ".length));
-  if (!userId) return null;
+  const session = readToken(header.slice("Bearer ".length));
+  if (!session) return null;
 
-  const user = await User.findById(userId);
-  return user?.isActive ? user : null;
+  const user = await User.findById(session.userId);
+  return user?.isActive && user.sessionVersion === session.sessionVersion ? user : null;
 }
 
 // 401 unless the request has a valid token for an active account.

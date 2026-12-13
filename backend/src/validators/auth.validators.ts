@@ -9,6 +9,21 @@ export const loginBody = z.object({
 
 export type LoginBody = z.infer<typeof loginBody>;
 
+export const changePasswordBody = z
+  .object({
+    currentPassword: z.string().min(1).max(128),
+    newPassword: z
+      .string()
+      .min(8)
+      .refine((value) => Buffer.byteLength(value, "utf8") <= 72),
+  })
+  .refine(({ currentPassword, newPassword }) => currentPassword !== newPassword, {
+    path: ["newPassword"],
+    message: "Choose a different password",
+  });
+
+export type ChangePasswordBody = z.infer<typeof changePasswordBody>;
+
 // The ID token the Google button hands the page.
 export const googleLoginBody = z.object({
   credential: z.string().min(1).max(4096),
