@@ -18,13 +18,13 @@ const retryUnlessNotFound = (failureCount: number, error: Error) =>
 
 // The patient's own record. NOT_FOUND when the account has no patient record, or
 // the admin has hidden it.
-export const useMyPatient = () =>
+export const useMyPatient = (enabled = true) =>
   useQuery({
     queryKey: [...PORTAL_KEY, "patient"],
     queryFn: async () => (await apiClient.get<ApiSuccess<Patient>>("/me/patient")).data.data,
     retry: retryUnlessNotFound,
+    enabled,
   });
-
 // One page of the patient's reports, newest first.
 export const useMyReports = (page: number) =>
   useQuery({
