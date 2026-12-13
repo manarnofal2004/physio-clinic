@@ -154,6 +154,7 @@ export const en = {
     save: "Save",
     saved: "Reservation updated",
     samePhone: "Already a patient with this phone:",
+    fromBooking: "From the booking:",
     empty: "No reservations match",
     emptyHint: "Try another status or day, or clear the filters.",
     none: "No reservations from today on",

@@ -315,7 +315,8 @@ export const ManageReservationDialog = ({
             fullName: r.fullName,
             phone: r.phone,
             age: String(r.age),
-            notes: r.notes ?? "",
+            // Staff see where the text came from, and can edit or remove it.
+            notes: r.notes ? `${t("reservationsAdmin.fromBooking")}\n${r.notes}` : "",
           }}
           onClose={() => setAddingPatient(false)}
           onSaved={() => {
