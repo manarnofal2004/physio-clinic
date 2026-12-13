@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Box, Paper, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import type { Reservation, Therapist } from "@shared/api-types";
@@ -84,8 +85,6 @@ export const TherapistsToday = ({ therapists }: { therapists: Therapist[] }) => 
     .map((th) => ({ th, ...statusOf(th, todays, now) }))
     .sort((a, b) => ORDER.indexOf(a.status.kind) - ORDER.indexOf(b.status.kind));
 
-  if (rows.length === 0) return null;
-
   const label = (s: Status) => {
     switch (s.kind) {
       case "inSession":
@@ -120,6 +119,8 @@ export const TherapistsToday = ({ therapists }: { therapists: Therapist[] }) => 
           retryLabel={t("dashboard.retry")}
           onRetry={() => void month.refetch()}
         />
+      ) : rows.length === 0 ? (
+        <EmptyState title={t("dashboard.team.empty")} />
       ) : (
         <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
           {rows.map(({ th, hours, status }) => (
