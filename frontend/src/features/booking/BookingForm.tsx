@@ -8,6 +8,8 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { FormTextField } from "@/components/form/FormTextField";
 import type { Translation } from "@/i18n/locales/en";
+import { useAuth } from "@/features/auth/useAuth";
+import { useMyPatient } from "@/features/portal/api";
 import { ApiError } from "@/lib/api/apiError";
 import { calendarDayName } from "@/lib/dates";
 import { AppointmentCard } from "./AppointmentCard";
@@ -57,10 +59,33 @@ export const BookingForm = () => {
     control,
     handleSubmit,
     reset,
+    getValues,
     setValue,
     trigger,
     formState: { isSubmitted, isSubmitting },
   } = useForm<BookingValues>({ resolver: zodResolver(schema), defaultValues: EMPTY_FORM });
+
+  // A logged-in patient starts with their own name, phone and age, so they don't type
+  // them again. Visitors and staff start with an empty form.
+  const { user } = useAuth();
+  const me = useMyPatient(user?.role === "patient");
+  const startValues = (): BookingValues =>
+    me.data
+      ? {
+          ...EMPTY_FORM,
+          fullName: me.data.fullName,
+          phone: me.data.phone,
+          age: String(me.data.age),
+        }
+      : EMPTY_FORM;
+
+  // Fills the details in once the record arrives, but never over what was typed already.
+  useEffect(() => {
+    if (!me.data) return;
+    if (!getValues("fullName")) setValue("fullName", me.data.fullName);
+    if (!getValues("phone")) setValue("phone", me.data.phone);
+    if (!getValues("age")) setValue("age", String(me.data.age));
+  }, [me.data, getValues, setValue]);
 
   const date = useWatch({ control, name: "date" });
   const fullName = useWatch({ control, name: "fullName" });
@@ -129,7 +154,7 @@ export const BookingForm = () => {
         ...(values.notes && { notes: values.notes }),
       });
       setBooked({ name: values.fullName, date: values.date, time });
-      reset(EMPTY_FORM);
+      reset(startValues());
     } catch (error) {
       const code = bookingErrorFor(error);
       setBookingError(code);
