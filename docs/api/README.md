@@ -8,18 +8,19 @@ The agreement between `frontend/` and `backend/`: every endpoint, what it takes 
 
 ## Sections
 
-| File                               | Covers                                              |
-| ---------------------------------- | --------------------------------------------------- |
-| [auth.md](auth.md)                 | Login, current user                                 |
-| [users.md](users.md)               | Accounts, privileges and patient scope (admin)      |
-| [me.md](me.md)                     | Patient portal: own record, reports and files       |
-| [patients.md](patients.md)         | Patients, status, hiding, CSV export                |
-| [therapists.md](therapists.md)     | Therapists and their working hours                  |
-| [reports.md](reports.md)           | Treatment reports and file uploads                  |
-| [reservations.md](reservations.md) | Public booking, slot rules, managing reservations   |
-| [banners.md](banners.md)           | Announcement banners                                |
-| [dashboard.md](dashboard.md)       | Dashboard stats                                     |
-| [decisions.md](decisions.md)       | Supervisor's decisions and remaining open questions |
+| File                                 | Covers                                              |
+| ------------------------------------ | --------------------------------------------------- |
+| [auth.md](auth.md)                   | Login, current user                                 |
+| [users.md](users.md)                 | Accounts, privileges and patient scope (admin)      |
+| [me.md](me.md)                       | Patient portal: own record, reports and files       |
+| [patients.md](patients.md)           | Patients, status, hiding, CSV export                |
+| [therapists.md](therapists.md)       | Therapists and their working hours                  |
+| [reports.md](reports.md)             | Treatment reports and file uploads                  |
+| [reservations.md](reservations.md)   | Public booking, slot rules, managing reservations   |
+| [banners.md](banners.md)             | Announcement banners                                |
+| [dashboard.md](dashboard.md)         | Dashboard stats                                     |
+| [notifications.md](notifications.md) | The admin's notification bell                       |
+| [decisions.md](decisions.md)         | Supervisor's decisions and remaining open questions |
 
 ## Basics
 

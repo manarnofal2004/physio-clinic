@@ -26,7 +26,7 @@ export const listNotifications: RequestHandler = async (req, res) => {
   );
 };
 
-// The number on the bell. Asked every minute, so it is one count and nothing else.
+// The number on the bell. The panel asks every few seconds, so it is one count and nothing else.
 export const countUnread: RequestHandler = async (req, res) => {
   const user = currentUser(req);
   const count = await Notification.countDocuments({

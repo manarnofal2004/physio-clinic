@@ -26,7 +26,7 @@ const patientBody = {
   fullName: "Rami Haddad",
   phone: "0599111222",
   age: 40,
-  gender: "male",
+  gender: "male" as const,
   condition: "Knee pain",
 };
 
