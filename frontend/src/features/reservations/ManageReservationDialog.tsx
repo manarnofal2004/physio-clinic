@@ -64,6 +64,8 @@ export const ManageReservationDialog = ({
   const can = (privilege: Privilege) =>
     user?.role === "admin" || Boolean(user?.privileges.includes(privilege));
   const [addingPatient, setAddingPatient] = useState(false);
+  // Set once a patient is saved from here, so the same person isn't added twice.
+  const [patientAdded, setPatientAdded] = useState(false);
   const samePhone = usePatientsByPhone(r.phone, can("patients.view"));
   const patientsPath = `${pathname.startsWith("/therapist") ? "/therapist" : "/admin"}/patients`;
 
@@ -184,7 +186,7 @@ export const ManageReservationDialog = ({
               ))}
             </Alert>
           )}
-          {can("patients.edit") && (
+          {can("patients.edit") && !patientAdded && (
             <Button
               size="small"
               startIcon={<UserPlus size={18} />}
@@ -318,6 +320,7 @@ export const ManageReservationDialog = ({
           onClose={() => setAddingPatient(false)}
           onSaved={() => {
             setAddingPatient(false);
+            setPatientAdded(true);
             notify.success(t("patientsAdmin.saved"));
           }}
         />
