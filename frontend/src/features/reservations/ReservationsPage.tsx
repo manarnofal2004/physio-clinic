@@ -60,7 +60,10 @@ export const ReservationsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const openId = canManage ? searchParams.get("open") : null;
   const linked = useReservation(openId);
-  const shown = managing ?? (openId ? (linked.data ?? null) : null);
+  // Only data fetched for this opening shows, never a copy kept from before. (A refresh
+  // while the dialog is open keeps it open, so typed notes are not lost.)
+  const fresh = linked.isFetchedAfterMount ? linked.data : undefined;
+  const shown = managing ?? (openId ? (fresh ?? null) : null);
   const closeManage = () => {
     setManaging(null);
     if (searchParams.has("open")) {

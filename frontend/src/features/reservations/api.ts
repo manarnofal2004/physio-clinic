@@ -49,6 +49,8 @@ export const useReservations = (filter: ReservationsFilter) =>
   });
 
 // One reservation by id, for a link that opens it (?open=<id>, from a notification).
+// Not kept after the dialog closes (gcTime 0): someone else may change it meanwhile,
+// and the dialog must never open with an old copy it could save back.
 export const useReservation = (id: string | null) =>
   useQuery({
     queryKey: [...RESERVATIONS_KEY, "one", id],
@@ -56,6 +58,7 @@ export const useReservation = (id: string | null) =>
       (await apiClient.get<ApiSuccess<Reservation>>(`/reservations/${id}`)).data.data,
     enabled: Boolean(id),
     retry: false,
+    gcTime: 0,
   });
 
 // Sessions that were moved to another time on one clinic day ("YYYY-MM-DD"),
