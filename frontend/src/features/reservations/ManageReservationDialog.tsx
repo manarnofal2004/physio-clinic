@@ -168,7 +168,7 @@ export const ManageReservationDialog = ({
               <bdi>{r.notes}</bdi>
             </Typography>
           )}
-          {samePhone.data && samePhone.data.length > 0 && (
+          {!patientAdded && samePhone.data && samePhone.data.length > 0 && (
             <Alert severity="info" sx={{ mt: 1.5 }}>
               {t("reservationsAdmin.samePhone")}{" "}
               {samePhone.data.map((p, i) => (
