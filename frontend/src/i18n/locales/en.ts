@@ -673,6 +673,7 @@ export const en = {
       subtitle: "Waiting and confirmed, Sunday to Thursday; today is the darker bar.",
       bookings: "Bookings",
       error: "We couldn't load this week's bookings.",
+      empty: "No bookings this week",
     },
     team: {
       title: "Physiotherapists today",
@@ -683,6 +684,7 @@ export const en = {
       finished: "Done for today",
       off: "Not working today",
       error: "We couldn't load today's sessions.",
+      empty: "No active physiotherapists yet",
     },
     schedule: {
       title: "Sessions on {{day}}",
