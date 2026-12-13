@@ -154,7 +154,6 @@ export const BookingForm = () => {
         ...(values.notes && { notes: values.notes }),
       });
       setBooked({ name: values.fullName, date: values.date, time });
-      reset(startValues());
     } catch (error) {
       const code = bookingErrorFor(error);
       setBookingError(code);
@@ -206,7 +205,15 @@ export const BookingForm = () => {
             time: booked.time,
           })}
         </Typography>
-        <Button variant="outlined" onClick={() => setBooked(null)}>
+        <Button
+          variant="outlined"
+          onClick={() => {
+            // Clearing here, not in onSubmit: after onSubmit the form marks itself as
+            // submitted again, and every empty field would show its error.
+            reset(startValues());
+            setBooked(null);
+          }}
+        >
           {t("booking.success.another")}
         </Button>
       </Stack>,
