@@ -120,6 +120,9 @@ export const ar: Translation = {
     },
   },
   reservationsAdmin: {
+    changedElsewhere: "شخص آخر عدّل هذا الحجز وهو مفتوح.",
+    showNewer: "اعرض النسخة الجديدة",
+    openFailed: "تعذّر فتح هذا الحجز، ربما تم حذفه.",
     title: "الحجوزات",
     subtitle: "طلبات الحجز والجلسات: اقبلها، عيّن الأخصائي، انقلها أو ارفضها.",
     when: "اليوم والوقت",
