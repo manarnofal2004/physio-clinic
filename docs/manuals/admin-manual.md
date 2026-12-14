@@ -106,6 +106,17 @@ Good to know:
 | Users            | Create logins for physiotherapists and patients, choose what each physiotherapist may do and which patients they see, and turn accounts on or off. |
 | Banners          | The announcement bar at the top of the website: add, edit, turn on or off, change the order.                                                       |
 
+### The bell
+
+At the top of every admin page, the bell shows how many notifications you have not read. It tells you when:
+
+- someone books a session (on the website, or a colleague books one for a caller);
+- a booking is cancelled;
+- a new report is written;
+- a new patient is added.
+
+You are not told about the things you did yourself. Click the bell to see the list, newest first. Filter it by bookings, reports or patients. Click a notification to open what it is about: a booking opens in its own window on the Reservations page. **Mark all as read** clears the number. The number updates by itself every few seconds while the page is open. Notifications are kept for 90 days.
+
 ## 6. Accounts and passwords
 
 - **A physiotherapist's login:** first add them on the Physiotherapists page, then create their account on the Users page with an email and a password of at least 8 characters. Give the password to them privately.
