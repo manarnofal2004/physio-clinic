@@ -48,6 +48,19 @@ export const useReservations = (filter: ReservationsFilter) =>
     enabled: !(filter.from && filter.to && filter.from > filter.to),
   });
 
+// One reservation by id, for a link that opens it (?open=<id>, from a notification).
+// Not kept after the dialog closes (gcTime 0): someone else may change it meanwhile,
+// and the dialog must never open with an old copy it could save back.
+export const useReservation = (id: string | null) =>
+  useQuery({
+    queryKey: [...RESERVATIONS_KEY, "one", id],
+    queryFn: async () =>
+      (await apiClient.get<ApiSuccess<Reservation>>(`/reservations/${id}`)).data.data,
+    enabled: Boolean(id),
+    retry: false,
+    gcTime: 0,
+  });
+
 // Sessions that were moved to another time on one clinic day ("YYYY-MM-DD"),
 // the latest move first.
 export const useRescheduleNews = (date: string) =>

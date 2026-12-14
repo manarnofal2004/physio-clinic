@@ -16,6 +16,7 @@ import { Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "@/features/auth/useAuth";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
@@ -242,6 +243,7 @@ export const PanelLayout = ({ navItems }: { navItems: PanelNavItem[] }) => {
             </IconButton>
           )}
           <Box sx={{ flexGrow: 1 }} />
+          {user?.role === "admin" && <NotificationBell />}
           <LanguageSwitcher />
           <ThemeToggle />
           {user && <UserMenu user={user} />}

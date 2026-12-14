@@ -8,6 +8,7 @@ import type {
   StaffReservationBody,
 } from "../validators/reservations.validators.js";
 import { hasPrivileges } from "./access.service.js";
+import { notify } from "./notifications.service.js";
 import { assertBookableTime, freeTherapists, isTherapistFree } from "./schedule.service.js";
 
 const isStaff = (user: UserDocument | undefined) =>
@@ -96,8 +97,15 @@ export async function createReservation(
     );
   }
 
-  return Reservation.create({
+  const reservation = await Reservation.create({
     ...body,
     userId: user?.role === "patient" ? user._id : null,
   });
+  await notify("reservation_new", {
+    targetId: reservation._id,
+    name: reservation.fullName,
+    at: reservation.scheduledAt,
+    actor: user,
+  });
+  return reservation;
 }

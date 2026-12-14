@@ -11,6 +11,7 @@ import {
   toReportDtos,
 } from "../services/reports.service.js";
 import { claimFiles, deleteFiles } from "../services/uploads.service.js";
+import { notify } from "../services/notifications.service.js";
 import { AppError } from "../utils/app-error.js";
 import { sendCsv, toCsv } from "../utils/csv.js";
 import { exportDay, sendXlsx, toXlsx } from "../utils/xlsx.js";
@@ -115,6 +116,7 @@ export const createReport: RequestHandler = async (req, res) => {
   report.attachments = await claimFiles(attachmentIds, report._id, user);
   await report.save();
   await syncLastVisit(patient._id);
+  await notify("report_new", { targetId: report._id, name: patient.fullName, actor: user });
 
   const [dto] = await toReportDtos([report]);
   sendSuccess(res, dto, { status: 201 });

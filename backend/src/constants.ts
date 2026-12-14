@@ -59,5 +59,15 @@ export const BANNER_TYPES = ["announcement", "schedule_update"] as const;
 export type BannerType = (typeof BANNER_TYPES)[number];
 export const BANNER_MESSAGE_MAX = 300;
 
+// What happened, for the admin's notification bell. The panel groups them:
+// reservations (new, cancelled), reports and patients.
+export const NOTIFICATION_TYPES = [
+  "reservation_new",
+  "reservation_cancelled",
+  "report_new",
+  "patient_new",
+] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
 export const RESERVATION_STATUSES = ["pending", "accepted", "rejected", "cancelled"] as const;
 export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
