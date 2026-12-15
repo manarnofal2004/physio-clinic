@@ -16,8 +16,10 @@ One technical report per page of the Sanad web app: what the page does, who buil
 | 10  | [Dashboard](10-dashboard.md)               | `/admin`, `/therapist/dashboard`                   | Manar                         |
 | 11  | [Patients](11-patients.md)                 | `/admin/patients`, `/therapist/patients`, `/…/:id` | Bayan                         |
 | 12  | [Privacy policy](12-privacy.md)            | `/privacy`                                         | Manar                         |
+| 13  | [Notifications](13-notifications.md)       | the bell in the admin top bar                      | Manar                         |
+| 14  | [Change password](14-change-password.md)   | the user menu                                      | Manar                         |
 
-Not built yet (they show a "This page is not ready yet" message): the reservations page and the patient portal pages.
+No report yet for the reservations page and the patient portal pages (built by Bayan).
 
 ## Stack
 
