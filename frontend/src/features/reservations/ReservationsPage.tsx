@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Box,
   Button,
@@ -60,18 +60,40 @@ export const ReservationsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const openId = canManage ? searchParams.get("open") : null;
   const linked = useReservation(openId);
-  // Only data fetched for this opening shows, never a copy kept from before. (A refresh
-  // while the dialog is open keeps it open, so typed notes are not lost.)
+  // Only data fetched for this opening shows, never a copy kept from before.
   const fresh = linked.isFetchedAfterMount ? linked.data : undefined;
-  const shown = managing ?? (openId ? (fresh ?? null) : null);
-  const closeManage = () => {
-    setManaging(null);
+  // The dialog keeps the copy it opened with: a refresh behind it must not change the
+  // chip and time at the top while the fields below keep the old values (or lose what
+  // was typed). If the booking changed meanwhile, the dialog says so (see `newer`).
+  const [opened, setOpened] = useState<Reservation | null>(null);
+  if (fresh && opened?.id !== fresh.id) setOpened(fresh);
+  if (!openId && opened) setOpened(null);
+  const shown = managing ?? (openId ? opened : null);
+  // Someone else saved this booking after it opened: the dialog offers the new version.
+  const newer = !managing && opened && fresh && fresh.updatedAt !== opened.updatedAt ? fresh : null;
+  const dropOpenParam = () => {
     if (searchParams.has("open")) {
       const next = new URLSearchParams(searchParams);
       next.delete("open");
       setSearchParams(next, { replace: true });
     }
   };
+  const closeManage = () => {
+    setManaging(null);
+    setOpened(null);
+    dropOpenParam();
+  };
+  // A notification for a booking that can't be loaded (a wrong link, or the network
+  // failed) says so instead of showing nothing. Only before it opens: a failed refresh
+  // behind an open dialog keeps the dialog and what was typed.
+  const openFailed = Boolean(openId) && linked.isError && !opened;
+  useEffect(() => {
+    if (!openFailed) return;
+    notify.error(t("reservationsAdmin.openFailed"));
+    dropOpenParam();
+    // dropOpenParam changes every render; this runs once per failed opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openFailed]);
   // Booking for someone on the phone, from the button in the header.
   const [booking, setBooking] = useState(false);
   // The list, or one day as a calendar with a column per physiotherapist.
@@ -350,9 +372,10 @@ export const ReservationsPage = () => {
       )}
       {shown && (
         <ManageReservationDialog
-          key={shown.id}
+          key={`${shown.id}-${shown.updatedAt}`}
           reservation={shown}
           onClose={closeManage}
+          onShowNewer={newer ? () => setOpened(newer) : undefined}
           onSaved={() => {
             closeManage();
             notify.success(t("reservationsAdmin.saved"));

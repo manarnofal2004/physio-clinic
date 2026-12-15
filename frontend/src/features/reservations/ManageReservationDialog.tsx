@@ -39,10 +39,13 @@ export const ManageReservationDialog = ({
   reservation: r,
   onClose,
   onSaved,
+  onShowNewer,
 }: {
   reservation: Reservation;
   onClose: () => void;
   onSaved: (reservation: Reservation) => void;
+  // Set when someone else changed this booking while the dialog was open.
+  onShowNewer?: () => void;
 }) => {
   const { t, i18n } = useTranslation();
   const { update } = useReservationMutations();
@@ -127,6 +130,19 @@ export const ManageReservationDialog = ({
     <Dialog open onClose={update.isPending ? undefined : onClose} maxWidth="sm" fullWidth>
       <DialogTitle>{t("reservationsAdmin.manageTitle")}</DialogTitle>
       <DialogContent>
+        {onShowNewer && (
+          <Alert
+            severity="warning"
+            sx={{ mb: 2 }}
+            action={
+              <Button color="inherit" size="small" onClick={onShowNewer}>
+                {t("reservationsAdmin.showNewer")}
+              </Button>
+            }
+          >
+            {t("reservationsAdmin.changedElsewhere")}
+          </Alert>
+        )}
         {/* Who and when, read only */}
         <Box sx={{ mb: 3 }}>
           <Stack
