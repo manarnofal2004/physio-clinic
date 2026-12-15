@@ -693,7 +693,8 @@ export const en = {
     trendSame: "= the same in {{month}}",
     week: {
       title: "Bookings this week",
-      subtitle: "Waiting and confirmed, Sunday to Thursday; today is the darker bar.",
+      subtitle: "Waiting and confirmed, Sunday to Thursday.",
+      todayHint: "Today is the darker bar.",
       bookings: "Bookings",
       error: "We couldn't load this week's bookings.",
       empty: "No bookings this week",

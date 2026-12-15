@@ -1,4 +1,4 @@
-import { Box, useTheme } from "@mui/material";
+import { Box, Typography, useTheme } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { BarChart } from "@mui/x-charts/BarChart";
 import { useTranslation } from "react-i18next";
@@ -96,6 +96,9 @@ export const WeekBookings = () => {
           }}
         />
       </Box>
+      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+        {t("dashboard.week.todayHint")}
+      </Typography>
       <Box component="table" sx={srOnly}>
         <caption>{t("dashboard.week.title")}</caption>
         <tbody>
