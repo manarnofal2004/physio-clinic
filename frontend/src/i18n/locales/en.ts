@@ -121,7 +121,7 @@ export const en = {
   reservationsAdmin: {
     changedElsewhere: "Someone else changed this booking while it was open.",
     showNewer: "Show the new version",
-    openFailed: "This booking could not be opened. It may have been removed.",
+    openFailed: "This booking could not be opened. Check the link or try again.",
     title: "Reservations",
     subtitle: "Booking requests and sessions: accept, assign, move or decline them.",
     when: "Day and time",

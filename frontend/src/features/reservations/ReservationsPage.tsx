@@ -83,15 +83,17 @@ export const ReservationsPage = () => {
     setOpened(null);
     dropOpenParam();
   };
-  // A notification for a booking that can't be loaded (removed, or the network failed)
-  // says so instead of showing nothing.
+  // A notification for a booking that can't be loaded (a wrong link, or the network
+  // failed) says so instead of showing nothing. Only before it opens: a failed refresh
+  // behind an open dialog keeps the dialog and what was typed.
+  const openFailed = Boolean(openId) && linked.isError && !opened;
   useEffect(() => {
-    if (!openId || !linked.isError) return;
+    if (!openFailed) return;
     notify.error(t("reservationsAdmin.openFailed"));
     dropOpenParam();
     // dropOpenParam changes every render; this runs once per failed opening.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openId, linked.isError]);
+  }, [openFailed]);
   // Booking for someone on the phone, from the button in the header.
   const [booking, setBooking] = useState(false);
   // The list, or one day as a calendar with a column per physiotherapist.
